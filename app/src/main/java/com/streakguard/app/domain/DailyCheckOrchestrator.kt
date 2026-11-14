@@ -165,6 +165,15 @@ class DailyCheckOrchestrator(
         }
     }
 
+    suspend fun finishProfileAccessCheck(account: UsernameAccount,
+        access: com.streakguard.app.platform.leetcode.ProfileAccess) = checkMutex.withLock {
+        if (settings.finishProfileAccessCheck(account, access) &&
+            access != com.streakguard.app.platform.leetcode.ProfileAccess.PUBLIC) {
+            notifications.cancelReminders("leetcode")
+            alarm.stop()
+        }
+    }
+
     /** Serialize deletion with checks so an in-flight fetch cannot restore deleted data. */
     suspend fun clearUserData() = checkMutex.withLock {
         settings.clearUserData()

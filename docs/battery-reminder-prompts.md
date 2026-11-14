@@ -1,6 +1,6 @@
 # Battery and reminder permissions
 
-Current behavior in version **0.4.7** (Android version code **15**): native
+Current behavior in version **0.4.8** (Android version code **16**): native
 notification and exact-alarm setup, Android's direct battery-exemption request,
 and one battery reminder on later foreground visits. The battery flow was
 introduced in 0.4.6; 0.4.7 removes the old onboarding dialog and adds the direct

@@ -21,3 +21,6 @@ and conditional Settings permission section on branch `optimizartions`.
 The user explicitly approved `0.4.7` with `versionCode` `15` for the Today username
 warning and direct username dialog, together with the startup permission,
 repository cleanup, LeetCode app-opening, and permission navigation changes.
+
+The user explicitly approved `0.4.8` with `versionCode` `16` for the separate
+post-save submission-access check and Today privacy-settings warning/link.

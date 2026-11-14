@@ -1,6 +1,6 @@
 # StreakGuard docs
 
-Documentation for the current repository build: **0.4.7** (`versionCode` **15**).
+Documentation for the current repository build: **0.4.8** (`versionCode` **16**).
 Current behavior is distinguished from the implemented but disabled ringing system.
 Pending work and verification are tracked in [TODO.md](../TODO.md).
 

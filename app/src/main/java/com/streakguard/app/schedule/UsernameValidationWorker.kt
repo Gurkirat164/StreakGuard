@@ -31,6 +31,7 @@ class UsernameValidationWorker(context: Context, parameters: WorkerParameters) :
         val container = (applicationContext as StreakGuardApp).container
         return try {
             if (!container.usernameManager.validatePending()) return Result.retry()
+            if (!container.usernameManager.checkSavedProfileAccess()) return Result.retry()
             container.alarmScheduler.rescheduleFromSettings("username_validated")
             container.syncScheduler.schedule(container.settingsStore.syncInterval.first())
             val statuses = container.checkOrchestrator.runCheck(manual = false)

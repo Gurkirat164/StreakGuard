@@ -63,6 +63,8 @@ class AppContainer(context: Context,
             readAccount = { settingsStore.usernameAccount.first() },
             completeValidation = { account, exists -> checkOrchestrator.finishUsernameValidation(account, exists) },
             enqueueRefresh = usernameValidationScheduler::enqueue,
+            checkProfileAccess = leetCodeApi::checkProfile,
+            completeAccessCheck = { account, access -> checkOrchestrator.finishProfileAccessCheck(account, access) },
         )
     }
 

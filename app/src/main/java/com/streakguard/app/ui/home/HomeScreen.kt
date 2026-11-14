@@ -47,12 +47,20 @@ import com.streakguard.app.ui.theme.DangerLight
 import com.streakguard.app.ui.theme.TextMuted
 import com.streakguard.app.ui.theme.Tertiary
 import com.streakguard.app.ui.theme.TextPrimary
+import com.streakguard.app.platform.leetcode.ProfileAccess
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.widget.Toast
+import androidx.core.net.toUri
+import androidx.compose.ui.platform.LocalContext
 
-internal enum class HomeWarning { PERMISSIONS, USERNAME }
+internal enum class HomeWarning { PERMISSIONS, USERNAME, PRIVACY }
 
-internal fun homeWarning(notificationsGranted: Boolean, exactAlarmsGranted: Boolean, username: String?): HomeWarning? = when {
+internal fun homeWarning(notificationsGranted: Boolean, exactAlarmsGranted: Boolean, username: String?,
+    profileAccess: ProfileAccess = ProfileAccess.UNAVAILABLE): HomeWarning? = when {
     !notificationsGranted || !exactAlarmsGranted -> HomeWarning.PERMISSIONS
     username != null && username.isBlank() -> HomeWarning.USERNAME
+    !username.isNullOrBlank() && profileAccess in setOf(ProfileAccess.RESTRICTED, ProfileAccess.NO_SUBMISSIONS) -> HomeWarning.PRIVACY
     else -> null
 }
 
@@ -74,10 +82,15 @@ fun HomeScreen(container: AppContainer, onOpenPermissions: () -> Unit) {
         notificationsGranted = container.notificationHelper.notificationsEnabled()
         exactAlarmsGranted = container.alarmScheduler.isExactAlarmAllowed()
     }
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { refreshPermissions() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        refreshPermissions()
+        vm.refreshProfileAccess()
+    }
     val permissionSetupComplete by container.settingsStore.permissionSetupComplete.collectAsState(initial = false)
     LaunchedEffect(permissionSetupComplete) { refreshPermissions() }
     val username by remember(container) { container.settingsStore.username("leetcode") }.collectAsState(initial = null)
+    val profileAccess by container.settingsStore.leetCodeProfileAccess.collectAsState(initial = ProfileAccess.UNAVAILABLE)
+    val context = LocalContext.current
     var editUsername by rememberSaveable { mutableStateOf(false) }
     if (editUsername) {
         val settings: SettingsViewModel = viewModel(
@@ -101,7 +114,7 @@ fun HomeScreen(container: AppContainer, onOpenPermissions: () -> Unit) {
         Spacer(Modifier.height(16.dp))
         AppHeader()
         Spacer(Modifier.height(16.dp))
-        when (homeWarning(notificationsGranted, exactAlarmsGranted, username)) {
+        when (homeWarning(notificationsGranted, exactAlarmsGranted, username, profileAccess)) {
             HomeWarning.PERMISSIONS -> {
                 ReminderPermissionWarning(notificationsGranted, exactAlarmsGranted, onOpenPermissions)
                 Spacer(Modifier.height(16.dp))
@@ -112,6 +125,17 @@ fun HomeScreen(container: AppContainer, onOpenPermissions: () -> Unit) {
                     message = "Add your public LeetCode username to track your streak and receive daily reminders.",
                     actionLabel = "Add username", icon = R.drawable.ic_settings_account_circle,
                     onAction = { editUsername = true },
+                )
+                Spacer(Modifier.height(16.dp))
+            }
+            HomeWarning.PRIVACY -> {
+                SetupWarning(
+                    title = "LeetCode submission history unavailable",
+                    message = if (profileAccess == ProfileAccess.NO_SUBMISSIONS)
+                        "No public accepted submissions are visible. Review your LeetCode privacy settings. If your account is new, make your first accepted submission."
+                    else "Your public submission history couldn't be read. Review your LeetCode privacy settings, then return to StreakGuard to retry.",
+                    actionLabel = "Open LeetCode privacy", icon = R.drawable.ic_settings_account_circle,
+                    onAction = { openLeetCodePrivacy(context) },
                 )
                 Spacer(Modifier.height(16.dp))
             }
@@ -143,6 +167,22 @@ fun HomeScreen(container: AppContainer, onOpenPermissions: () -> Unit) {
             Text(it, color = DangerLight, fontSize = 13.sp)
         }
         Spacer(Modifier.height(24.dp))
+    }
+}
+
+private fun openLeetCodePrivacy(context: android.content.Context) {
+    val uri = "https://leetcode.com/profile/privacy/".toUri()
+    fun launch(intent: Intent): Boolean = try {
+        context.startActivity(intent)
+        true
+    } catch (_: ActivityNotFoundException) { false }
+      catch (_: SecurityException) { false }
+
+    val appLink = Intent(Intent.ACTION_VIEW, uri).setPackage("com.leetcode.android")
+    if (appLink.resolveActivity(context.packageManager) != null && launch(appLink)) return
+    // Older app versions may not support privacy links; preserve the destination on web.
+    if (!launch(Intent(Intent.ACTION_VIEW, uri))) {
+        Toast.makeText(context, "No app available to open LeetCode privacy settings.", Toast.LENGTH_LONG).show()
     }
 }
 

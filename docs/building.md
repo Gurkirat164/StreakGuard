@@ -11,7 +11,7 @@
 | Java/JVM target | 17 |
 | Android compile / target SDK | 37 / 37 |
 | Minimum Android SDK | 26 (Android 8.0) |
-| App version | 0.4.7 (`versionCode` 15) |
+| App version | 0.4.8 (`versionCode` 16) |
 
 Use JDK 17 and an Android Studio version compatible with the configured Android
 Gradle Plugin. Install Android SDK platform 37 and let Gradle resolve dependencies.
@@ -44,7 +44,21 @@ with `bundleRelease`; a distributable release must be signed.
 
 ## Assets and release notes
 
-### Current repository validation (2026-11-05)
+### Current repository validation (2026-11-15)
+
+Version **0.4.8** (`versionCode` **16**) passed `testDebugUnitTest`, `assembleDebug`,
+and `lintDebug`: **78 tests, zero failures, and zero errors**. The optimized QA
+variant also built successfully. On an I2127 device, the isolated QA install
+accepted an existing username with empty public submissions, showed the separate
+Today warning after saving, rejected a nonexistent username, and cleared the
+warning after switching to a readable profile. The warning's privacy action
+reached LeetCode's privacy page in Chrome; the installed LeetCode app does not
+resolve that URL. A successful native-app privacy deep link remains unverified.
+The signed-in privacy page lacked a submission-history toggle, so an actual
+privacy off/on recovery test was not possible and no account settings were changed.
+The ordinary app was updated in place, preserving its account and history.
+
+### Previous repository validation (2026-11-05)
 
 For version **0.4.7** (`versionCode` **15**), `testDebugUnitTest`, `assembleDebug`,
 and `lintDebug` completed successfully using JBR 21.0.11. Gradle reused up-to-date

@@ -57,6 +57,7 @@ matches the active username. Today can reuse the most recent streak across days.
 | `permission_setup_complete` | `false` | Native notification and exact-alarm request flow completed |
 | `username_status` | `VALID` for legacy installs | LeetCode profile state: `PENDING`, `VALID`, or `INVALID`; pending/invalid accounts have checks disabled |
 | `username_revision` | Empty | Random revision changed on each save; rejects stale deferred validation results |
+| `leetcode_profile_access` | `UNAVAILABLE` | Separate post-save submission access result: `PUBLIC`, `RESTRICTED` (null history), `NO_SUBMISSIONS` (empty history), or `NOT_FOUND`; reset on account changes |
 
 The former `check_hour` / `check_minute` daily-time setting is no longer used.
 There is no current "confirm when done" setting. Legacy `reminder_hours` values are read as minutes without shifting delivery times; saving custom times writes `reminder_minutes` and removes the legacy key. Malformed settings fall back to the defaults. The ringing toggle is present but disabled pending approval.
@@ -72,6 +73,13 @@ There is no current "confirm when done" setting. Legacy `reminder_hours` values 
   retries unavailable servers, validates pending profiles, and refreshes account
   data. Pending validation is also recovered on app open and reboot. Deleting
   local data cancels this work and clears its account state.
+- The same worker checks submission access after validating the saved username.
+  Access results apply only to the matching username/revision/status and never
+  change username validity or the platform-enabled preference. Returning to Today
+  enqueues another check, including after opening LeetCode privacy settings.
+  Failed requests retry without replacing the last result. Clearing app data
+  removes the access result along with the account. Empty history can mean hidden
+  submissions or a new account; the Today warning explains both possibilities.
 - SharedPreferences `reminder_delivery`: delivered keys, finished attempts, and
   continuous-outage notice state. Delivery keys include UTC day, tier, and username.
 - SharedPreferences `reminder_retries`: pending retry day, attempt, timestamp, and

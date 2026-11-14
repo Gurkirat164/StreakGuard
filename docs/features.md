@@ -21,6 +21,20 @@ No automatic report upload is configured. See [Debug diagnostics](diagnostics.md
   and post a single **LeetCode username not valid** notification. Notifications
   require Android notification access. Account revisions prevent late validation
   results from changing a newer account. Settings displays pending/invalid status.
+- Submission access is checked separately by background work **after** a username
+  is saved; it never blocks username entry. Username validity and Settings'
+  connection test continue to check account existence only. Restricted or empty
+  submission history shows **LeetCode submission history unavailable** at the top of Today,
+  in the same warning area as device permissions (permission warnings take priority).
+  **Open LeetCode privacy** targets `https://leetcode.com/profile/privacy/` in the
+  installed LeetCode app when it handles that link, with a web fallback when the
+  app is absent or cannot open the destination. Returning to Today rechecks access
+  and clears the warning once submissions are visible. No privacy notification is
+  posted. Empty history is ambiguous: users are guided to review LeetCode privacy
+  settings, or make their first accepted submission if the account is
+  new. It does not prevent saving the username. Daily checks treat empty or malformed
+  history as unknown instead of incorrectly sending an incomplete-challenge reminder.
+  Temporary server failures remain retryable and preserve the last access result.
 - **Direct Solve Daily** opens the official LeetCode Android app when available,
   passing today's challenge link if the app supports it. Otherwise it opens the
   app's main screen. If the app is unavailable, the challenge opens on the website.

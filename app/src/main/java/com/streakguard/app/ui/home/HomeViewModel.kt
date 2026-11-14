@@ -121,6 +121,14 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
+    fun refreshProfileAccess() {
+        viewModelScope.launch {
+            if (container.settingsStore.usernameAccount.first().username.isNotBlank()) {
+                container.usernameValidationScheduler.enqueue()
+            }
+        }
+    }
+
     fun checkNow() {
         if (isChecking) return
         viewModelScope.launch {

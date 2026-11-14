@@ -22,6 +22,12 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(na
  * the registry get their own settings automatically.
  */
 class SettingsStore(private val context: Context) {
+    val leetCodeProfileAccess = context.dataStore.data.map {
+        runCatching { com.streakguard.app.platform.leetcode.ProfileAccess.valueOf(
+            it[stringPreferencesKey("leetcode_profile_access")] ?: "UNAVAILABLE")
+        }.getOrDefault(com.streakguard.app.platform.leetcode.ProfileAccess.UNAVAILABLE)
+    }.distinctUntilChanged()
+
     val usernameAccount = context.dataStore.data.map {
         com.streakguard.app.domain.UsernameAccount(
             it[stringPreferencesKey("username_leetcode")] ?: "",
@@ -39,6 +45,7 @@ class SettingsStore(private val context: Context) {
             prefs[stringPreferencesKey("username_status")] = if (verified) "VALID" else "PENDING"
             prefs[stringPreferencesKey("verified_username_leetcode")] = if (verified) username else ""
             prefs[stringPreferencesKey("checked_username_leetcode")] = ""
+            prefs.remove(stringPreferencesKey("leetcode_profile_access"))
             prefs[booleanPreferencesKey("enabled_leetcode")] = verified
         }
     }
@@ -52,6 +59,20 @@ class SettingsStore(private val context: Context) {
                 it[stringPreferencesKey("username_status")] = if (exists) "VALID" else "INVALID"
                 it[stringPreferencesKey("verified_username_leetcode")] = if (exists) account.username else ""
                 it[booleanPreferencesKey("enabled_leetcode")] = exists
+                applied = true
+            }
+        }
+        return applied
+    }
+
+    suspend fun finishProfileAccessCheck(account: com.streakguard.app.domain.UsernameAccount,
+        access: com.streakguard.app.platform.leetcode.ProfileAccess): Boolean {
+        var applied = false
+        context.dataStore.edit {
+            if (it[stringPreferencesKey("username_leetcode")] == account.username &&
+                (it[stringPreferencesKey("username_revision")] ?: "") == account.revision &&
+                (it[stringPreferencesKey("username_status")] ?: "VALID") == account.status.name) {
+                it[stringPreferencesKey("leetcode_profile_access")] = access.name
                 applied = true
             }
         }
