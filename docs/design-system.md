@@ -44,7 +44,19 @@ captions, buttons and timers via `JetBrainsMonoFontFamily`.
 - **Status banner** — platform card: icon tile, name + status pill
   (SOLVED = secondary, PENDING = tertiary, UNKNOWN = muted), mono inspection
   line, SOLVE NOW button (primary), "day closes in" live countdown strip.
-- **Bottom nav** — Today / Settings. The former LeetCode detail tab has been removed.
+- **Bottom nav** — Today / Platforms / Settings.
+
+## Today cards
+
+The LeetCode streaks and Upcoming contests cards use the LeetCode Daily card’s
+warm accents on dark, rounded surfaces. The backgrounds blend navy into copper
+and use a soft glow near the top-right edge. Geist carries the titles and streak
+counts. JetBrains Mono carries the units, date tiles, and contest start times.
+
+- **LeetCode streaks** uses two inset metric tiles for Daily POTD and Activity.
+  Each tile pairs the label with an icon and makes the day count the largest text.
+- **Upcoming contests** pairs each local date and weekday with its start time.
+  The soonest event uses an amber accent and a warmer inset row.
 
 ## Settings-specific styling
 

@@ -11,7 +11,7 @@
 | Java/JVM target | 17 |
 | Android compile / target SDK | 37 / 37 |
 | Minimum Android SDK | 26 (Android 8.0) |
-| App version | 0.4.8 (`versionCode` 16) |
+| App version | 0.5.0 (`versionCode` 17) |
 
 Use JDK 17 and an Android Studio version compatible with the configured Android
 Gradle Plugin. Install Android SDK platform 37 and let Gradle resolve dependencies.
@@ -44,7 +44,14 @@ with `bundleRelease`; a distributable release must be signed.
 
 ## Assets and release notes
 
-### Current repository validation (2026-11-15)
+### Repository validation for 0.5.0 (2026-11-26)
+
+The debug APK, all 78 unit tests, and Android lint passed. Lint reported zero
+errors. A Pixel 10a emulator running API 37 rendered both Today cards with
+their reminder settings enabled. The contest card showed a future weekly
+contest in local time and a placeholder for a missing biweekly schedule.
+
+### Repository validation for 0.4.8 (2026-11-15)
 
 Version **0.4.8** (`versionCode` **16**) passed `testDebugUnitTest`, `assembleDebug`,
 and `lintDebug`: **78 tests, zero failures, and zero errors**. The optimized QA

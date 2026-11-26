@@ -3,7 +3,7 @@
 StreakGuard is an Android app that checks LeetCode's Problem of the Day (POTD)
 and reminds you before the daily reset when it is still unsolved.
 
-Current app version: **0.4.8** (`versionCode` **16**).
+Current app version **0.5.0** (`versionCode` **17**).
 
 ## How it works
 
@@ -11,8 +11,9 @@ Current app version: **0.4.8** (`versionCode` **16**).
    or Settings. Saving checks the public profile; offline saves remain pending
    until a network-backed validation can finish. **Test Connection** is also
    available in Settings.
-2. Reminder tiers default to **6, 3, and 1 hours before 00:00 UTC**. Use **Edit** to
-   set three exact UTC clock times, including minutes, in the Notification times popup. Keep them in stage order and more than 30 minutes apart.
+2. Daily POTD reminders default to **6, 3, and 1 hours before 00:00 UTC**. Use
+   **Platforms → LeetCode** to enable daily, activity streak, or contest reminders
+   and customize their offsets. **Edit** in Settings also opens the Daily POTD schedule.
 3. At each tier, the app fetches the daily challenge and checks recent accepted
    submissions for its slug since the start of the current UTC day.
 4. A confirmed unsolved result posts a notification that opens the challenge in
@@ -31,12 +32,18 @@ when available, with a website fallback. Changing usernames clears the previous
 account's cached status and reminder state. A confirmed invalid profile keeps
 checks disabled until a valid username is saved.
 
+Today shows Daily POTD and activity streak counts when activity reminders are
+on. With contest reminders on, it shows the next weekly and biweekly contests,
+soonest first, with dates and start times in your device timezone.
+
 ## Timezones
 
 LeetCode resets at **UTC midnight** (5:30 AM in India). Reminder offsets always
 refer to that reset. The Settings display-timezone picker defaults to UTC and
 only changes the reminder times shown there; it does not move scheduled reminders.
-The compact 12 hr / 24 hr selector under Others controls reminder and popup formatting and Today timestamps. Today timestamps use the device timezone.
+The 12 hr / 24 hr selector under Others controls reminder, last-checked, and
+contest time formatting. Today shows the last check and contest starts in the
+device timezone.
 
 The original timezone selector and single-line time/timezone layout are retained.
 Further timezone redesign work is deferred; see [TODO.md](TODO.md).
@@ -52,7 +59,8 @@ Further timezone redesign work is deferred; see [TODO.md](TODO.md).
   exemption requests. Enter your username in Today or Settings. Settings provides
   shortcuts for missing permissions and a test notification; Today's permission
   warning opens that section directly.
-- Settings switches save automatically; custom reminder times require **Save times**. Reminder and username changes re-arm the
+- Reminder switches save automatically. Schedule edits require **Save reminders**.
+  Reminder and username changes re-arm the
   scheduled checks. Reboot, clock/timezone changes, and app updates also re-arm them.
 
 ## Reminder retries and alarm status
@@ -75,7 +83,7 @@ three-ring limit are implemented but inactive; see [Features](docs/features.md).
 - `schedule/` and `receiver/` — UTC reminder tiers, workers, retries, and midnight refresh.
 - `notify/` — notification channels and the disabled ringing system.
 - `data/` — Room history, DataStore settings, and related state.
-- `ui/` — Today and Settings screens, native permission setup, splash, and theme.
+- `ui/` — Today, Platforms, and Settings screens, native permission setup, splash, and theme.
 - [Documentation index](docs/README.md) — features, architecture, storage, design, build, and versioning.
 
 Paths after the first bullet are relative to the same application package directory.
