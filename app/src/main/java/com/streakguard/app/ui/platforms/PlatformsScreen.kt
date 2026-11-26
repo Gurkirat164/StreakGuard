@@ -8,6 +8,8 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -15,10 +17,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -50,52 +57,189 @@ internal fun PlatformsScreen(vm: PlatformsViewModel, openReminder: (ReminderKind
     val reminderSwitches by vm.reminderSwitches.collectAsState()
     val saving by vm.saving.collectAsState()
     val error by vm.error.collectAsState()
-    val shape = RoundedCornerShape(18.dp)
+    val platformEnabled = enabled == true
+    val controlsEnabled = platformEnabled && !saving
 
     Column(
         Modifier.fillMaxSize().background(AppBackground).verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp),
     ) {
         AppHeader(Modifier.padding(start = 4.dp, end = 4.dp, top = 16.dp), showDate = true)
-        Text("Platforms", color = TextPrimary, fontSize = 28.sp, fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(top = 18.dp, bottom = 16.dp))
-        Column(Modifier.fillMaxWidth().background(PlatformSurface, shape).border(1.dp, PlatformOutline, shape)
-            .padding(horizontal = 16.dp)) {
-            Row(Modifier.fillMaxWidth().heightIn(min = 80.dp), verticalAlignment = Alignment.CenterVertically) {
-                PlatformIconTile(R.drawable.ic_platform_brand, if (enabled == false) PlatformMuted else PlatformAccent)
-                Text("LeetCode", color = TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f).padding(start = 12.dp))
-                PlatformSwitch("LeetCode", enabled == true, enabled != null && !saving, 50.dp, 26.dp,
-                    vm::setPlatformEnabled)
-            }
-            HorizontalDivider(color = PlatformOutline)
-            ReminderKind.entries.forEach { kind ->
-                val controlsEnabled = enabled == true && !saving
-                Row(Modifier.fillMaxWidth().heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(painterResource(kind.icon), null, tint = if (enabled == true) PlatformAccent else PlatformMuted,
-                        modifier = Modifier.size(22.dp))
-                    Text(kind.title, color = if (enabled == true) TextPrimary else PlatformMuted,
-                        fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.weight(1f).padding(start = 10.dp))
-                    IconButton(onClick = { openReminder(kind) }, enabled = controlsEnabled,
-                        modifier = Modifier.size(48.dp)) {
-                        Icon(painterResource(R.drawable.ic_platform_gear), kind.title + " settings",
-                            tint = if (controlsEnabled) PlatformMuted else PlatformMuted.copy(alpha = 0.5f),
-                            modifier = Modifier.size(20.dp))
-                    }
-                    PlatformSwitch(kind.title, enabled == true && reminderSwitches[kind] == true,
-                        controlsEnabled && kind in reminderSwitches, 42.dp, 23.dp) {
-                        vm.setReminderEnabled(kind, it)
-                    }
+        Text(
+            "Platforms",
+            color = TextPrimary,
+            fontSize = 28.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(top = 18.dp, bottom = 16.dp).semantics { heading() },
+        )
+        Column(
+            Modifier.fillMaxWidth().leetcodeCardSurface(platformEnabled)
+                .padding(start = 12.dp, end = 12.dp, bottom = 18.dp),
+        ) {
+            LeetCodeHeader(platformEnabled, enabled != null && !saving, vm::setPlatformEnabled)
+            HorizontalDivider(
+                Modifier.padding(horizontal = 4.dp),
+                color = if (platformEnabled) Color(0xFF454051) else Color(0xFF313B4E),
+            )
+            Text(
+                "Reminders",
+                color = if (platformEnabled) WarmText else DisabledTitle,
+                fontSize = 18.sp,
+                lineHeight = 22.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(start = 4.dp, top = 11.dp, bottom = 10.dp)
+                    .semantics { heading() },
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                ReminderKind.entries.forEach { kind ->
+                    val minutes by remember(vm, kind) { vm.minutes(kind) }.collectAsState(initial = null)
+                    PlatformReminderRow(
+                        kind = kind,
+                        summary = reminderSummary(kind, minutes, platformEnabled),
+                        checked = platformEnabled && reminderSwitches[kind] == true,
+                        platformEnabled = platformEnabled,
+                        settingsEnabled = controlsEnabled,
+                        switchEnabled = controlsEnabled && kind in reminderSwitches,
+                        onOpenSettings = { openReminder(kind) },
+                        onCheckedChange = { vm.setReminderEnabled(kind, it) },
+                    )
                 }
             }
             if (enabled == false) {
-                Text("Turn on LeetCode to manage reminders.", color = PlatformMuted, fontSize = 12.sp,
-                    modifier = Modifier.padding(bottom = 16.dp, top = 2.dp))
+                HorizontalDivider(Modifier.padding(horizontal = 4.dp, vertical = 10.dp), color = Color(0xFF2D3547))
+                Row(
+                    Modifier.padding(start = 6.dp, end = 4.dp, top = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.Outlined.Info, null, tint = PlatformMuted, modifier = Modifier.size(16.dp))
+                    Text(
+                        "Turn on LeetCode to manage reminders.",
+                        color = Color(0xFFAFBBD1),
+                        fontSize = 12.sp,
+                        lineHeight = 16.sp,
+                    )
+                }
             }
         }
         error?.let { Text(it, color = DangerLight, modifier = Modifier.padding(top = 12.dp)) }
+        Spacer(Modifier.height(16.dp))
     }
+}
+
+@Composable
+private fun LeetCodeHeader(checked: Boolean, enabled: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    val shape = RoundedCornerShape(13.dp)
+    val tile = Modifier.size(46.dp)
+    val background = if (checked) tile.background(CoralTile, shape) else tile.background(Color(0xFF253044), shape)
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 95.dp).padding(horizontal = 4.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(13.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            background.border(1.dp, if (checked) Color(0xFF76504A) else Color(0xFF354258), shape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painterResource(R.drawable.ic_platform_brand), null,
+                tint = if (checked) Color(0xFFFF9B7A) else Color(0xFFA9B4C8),
+                modifier = Modifier.size(27.dp),
+            )
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                "LeetCode", color = if (checked) WarmText else TextPrimary,
+                fontSize = 22.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold,
+            )
+            Text(
+                "Streaks, daily problems & contests",
+                color = if (checked) Color(0xFFD6C0C0) else Color(0xFFA9B6CD),
+                fontSize = 12.sp, lineHeight = 16.sp,
+            )
+        }
+        PlatformSwitch("LeetCode", checked, enabled, 49.dp, 27.dp, onCheckedChange)
+    }
+}
+
+@Composable
+private fun PlatformReminderRow(
+    kind: ReminderKind,
+    summary: String,
+    checked: Boolean,
+    platformEnabled: Boolean,
+    settingsEnabled: Boolean,
+    switchEnabled: Boolean,
+    onOpenSettings: () -> Unit,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    val rowShape = RoundedCornerShape(10.dp)
+    val tileShape = RoundedCornerShape(8.dp)
+    val row = Modifier.fillMaxWidth().heightIn(min = 55.dp)
+    val surface = if (checked) row.background(ActiveReminderSurface, rowShape)
+        else row.background(Color(0xFF171D2A), rowShape)
+    val outline = when {
+        checked -> Color(0xFF3C384A)
+        platformEnabled -> Color(0xFF30394C)
+        else -> Color(0xFF262D3F)
+    }
+    val isContest = kind == ReminderKind.CONTESTS
+    val tile = Modifier.size(32.dp)
+    val tileBackground = if (checked) tile.background(if (isContest) AmberTile else CoralTile, tileShape)
+        else tile.background(Color(0xFF242D3E), tileShape)
+
+    Row(
+        surface.border(1.dp, outline, rowShape).padding(start = 9.dp, end = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(tileBackground, contentAlignment = Alignment.Center) {
+            Icon(
+                painterResource(kind.icon), null,
+                tint = when {
+                    !platformEnabled -> Color(0xFF93A1BA)
+                    isContest -> Color(0xFFFFC27C)
+                    else -> Color(0xFFFFA68C)
+                },
+                modifier = Modifier.size(18.dp),
+            )
+        }
+        Column(
+            Modifier.weight(1f).padding(start = 10.dp, end = 3.dp, top = 6.dp, bottom = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                kind.title, color = if (platformEnabled) TextPrimary else Color(0xFFAEB9CF),
+                fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold,
+            )
+            Text(
+                summary, color = if (platformEnabled) Color(0xFFB7B7C7) else Color(0xFF99A7BE),
+                fontSize = 11.sp, lineHeight = 14.sp,
+            )
+        }
+        IconButton(onClick = onOpenSettings, enabled = settingsEnabled, modifier = Modifier.size(48.dp)) {
+            Box(
+                Modifier.size(36.dp)
+                    .background(if (platformEnabled) Color(0xFF232B3D) else Color(0xFF1C2434), tileShape)
+                    .border(1.dp, if (platformEnabled) Color(0xFF384256) else Color(0xFF293244), tileShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painterResource(R.drawable.ic_platform_gear), kind.title + " settings",
+                    tint = if (settingsEnabled) Color(0xFFCAD0E0) else Color(0xFF737F99),
+                    modifier = Modifier.size(17.dp),
+                )
+            }
+        }
+        PlatformSwitch(kind.title, checked, switchEnabled, 42.dp, 23.dp, onCheckedChange)
+    }
+}
+
+private fun reminderSummary(kind: ReminderKind, minutes: List<Int>?, platformEnabled: Boolean): String {
+    if (!platformEnabled || minutes == null) return kind.subtitle
+    if (minutes.isEmpty()) return "No reminder times set"
+
+    val offsets = minutes.joinToString(", ") { timingLabel(kind, it, compact = true) }
+    return offsets + if (kind == ReminderKind.CONTESTS) " before start" else " before reset"
 }
 
 @Composable
@@ -107,20 +251,68 @@ internal fun PlatformIconTile(icon: Int, tint: Color = PlatformAccent, size: Dp 
 }
 
 @Composable
-private fun PlatformSwitch(label: String, checked: Boolean, enabled: Boolean, width: Dp, height: Dp,
-    onCheckedChange: (Boolean) -> Unit) {
-    val track = when {
-        !enabled -> Color(0xFF263044)
-        checked -> Primary
-        else -> Color(0xFF3A455A)
+private fun PlatformSwitch(
+    label: String,
+    checked: Boolean,
+    enabled: Boolean,
+    width: Dp,
+    height: Dp,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    val track = Modifier.size(width, height)
+    val surface = when {
+        !enabled -> track.background(Color(0xFF242C3C), CircleShape)
+        checked -> track.background(SwitchGradient, CircleShape)
+        else -> track.background(Color(0xFF313B4D), CircleShape)
     }
-    Box(Modifier.size(width.coerceAtLeast(48.dp), 48.dp)
-        .semantics { contentDescription = label }
-        .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange),
-        contentAlignment = Alignment.CenterEnd) {
-        Box(Modifier.size(width, height).background(track, CircleShape).padding(3.dp)) {
-            Box(Modifier.align(if (checked) Alignment.CenterEnd else Alignment.CenterStart)
-                .size(height - 6.dp).background(if (enabled) Color.White else PlatformMuted, CircleShape))
+    val thumb = when {
+        !enabled -> Color(0xFF788297)
+        checked -> Color(0xFF311515)
+        else -> Color(0xFFC7D1E2)
+    }
+    Box(
+        Modifier.size(width.coerceAtLeast(48.dp), 48.dp)
+            .semantics { contentDescription = label }
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange),
+        contentAlignment = Alignment.CenterEnd,
+    ) {
+        Box(surface.padding(3.dp)) {
+            Box(
+                Modifier.align(if (checked) Alignment.CenterEnd else Alignment.CenterStart)
+                    .size(height - 6.dp).background(thumb, CircleShape),
+            )
         }
     }
 }
+
+private fun Modifier.leetcodeCardSurface(enabled: Boolean): Modifier {
+    val shape = RoundedCornerShape(17.dp)
+    if (!enabled) return background(Color(0xFF171E2D), shape).border(1.dp, Color(0xFF2D384C), shape)
+
+    return clip(shape).drawWithCache {
+        val glow = Brush.radialGradient(
+            0f to Color(0x47FF7443),
+            0.55f to Color(0x1FC85A41),
+            1f to Color(0x00C85A41),
+            center = Offset(size.width * 0.92f, 17.dp.toPx()),
+            radius = size.width * 0.55f,
+        )
+        onDrawBehind {
+            drawRect(LeetCodeCardSurface)
+            drawRect(glow)
+        }
+    }.border(1.dp, LeetCodeCardOutline, shape)
+}
+
+private fun platformGradient(colors: List<Color>): Brush = Brush.linearGradient(
+    colors, start = Offset(0f, Float.POSITIVE_INFINITY), end = Offset(Float.POSITIVE_INFINITY, 0f),
+)
+
+private val WarmText = Color(0xFFFFF0E9)
+private val DisabledTitle = Color(0xFFD7DEEB)
+private val LeetCodeCardSurface = platformGradient(listOf(Color(0xFF141A28), Color(0xFF1A2030), Color(0xFF322735)))
+private val LeetCodeCardOutline = platformGradient(listOf(Color(0xFF30394B), Color(0xFF553E4A), Color(0xFF8B503C)))
+private val ActiveReminderSurface = platformGradient(listOf(Color(0xFF191E2C), Color(0xFF262635)))
+private val CoralTile = platformGradient(listOf(Color(0xFF3B2731), Color(0xFF5C3736)))
+private val AmberTile = platformGradient(listOf(Color(0xFF392B30), Color(0xFF604332)))
+private val SwitchGradient = Brush.horizontalGradient(listOf(Primary, Color(0xFFFFA88D)))

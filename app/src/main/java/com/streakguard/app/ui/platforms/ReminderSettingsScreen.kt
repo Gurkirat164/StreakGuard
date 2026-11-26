@@ -238,14 +238,18 @@ private fun ReminderButton(label: String, modifier: Modifier, secondary: Boolean
     }
 }
 
-private fun timingLabel(kind: ReminderKind, minutes: Int): String = when {
+internal fun timingLabel(kind: ReminderKind, minutes: Int, compact: Boolean = false): String = when {
     kind == ReminderKind.CONTESTS && minutes % 1440 == 0 -> {
         val days = minutes / 1440
         days.toString() + if (days == 1) " day" else " days"
     }
     minutes % 60 == 0 -> {
         val hours = minutes / 60
-        hours.toString() + if (hours == 1) " hour" else " hours"
+        hours.toString() + when {
+            compact -> " hr"
+            hours == 1 -> " hour"
+            else -> " hours"
+        }
     }
     else -> minutes.toString() + " min"
 }
