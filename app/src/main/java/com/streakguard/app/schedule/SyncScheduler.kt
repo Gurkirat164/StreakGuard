@@ -112,8 +112,8 @@ class ReminderCheckWorker(context: Context, parameters: WorkerParameters) : Coro
         val key = scheduler.deliveryKey(day, tier)
         val attemptKey = "$key:$signature"
         suspend fun inactiveReason(): String? = when {
-            tier !in 0..2 -> "invalid_tier"
-            attempt < 0 || (tier == 2 && attempt > ReminderPolicy.MAX_FINAL_RETRIES) -> "invalid_attempt"
+            tier !in minutes.indices -> "invalid_tier"
+            attempt < 0 || (tier == minutes.lastIndex && attempt > ReminderPolicy.MAX_FINAL_RETRIES) -> "invalid_attempt"
             day != TimeUtils.utcToday() -> "wrong_platform_day"
             !settings.remindersEnabled.first() -> "reminders_disabled"
             signature != scheduler.signature() -> "settings_changed"
@@ -152,7 +152,7 @@ class ReminderCheckWorker(context: Context, parameters: WorkerParameters) : Coro
             Diagnostics.checkpoint(traceId, "delivery_claimed", "completed" to status.completed)
             scheduler.cancelReminderRetry(tier)
             if (status.completed == false) {
-                if (tier == 2 && com.streakguard.app.notify.AlarmFeature.ENABLED && settings.alarmsEnabled.first()) container.challengeAlarm.start(day, status.platformId,
+                if (tier == minutes.lastIndex && com.streakguard.app.notify.AlarmFeature.ENABLED && settings.alarmsEnabled.first()) container.challengeAlarm.start(day, status.platformId,
                     settings.username(status.platformId).first(), status.challengeTitle ?: "Today's challenge")
                 else container.notificationHelper.notifyMissed(status.displayName, status.platformId,
                     status.challengeTitle ?: "Today's challenge", status.challengeUrl ?: "https://leetcode.com",
@@ -178,7 +178,7 @@ class ReminderCheckWorker(context: Context, parameters: WorkerParameters) : Coro
             val cache = container.database.checkLogDao().getForDate(status.platformId, day)
                 .takeIf { settings.checkedUsername(status.platformId).first() == username }
             val lastCompleted = cache?.takeIf { it.known }?.completed
-            if (com.streakguard.app.notify.AlarmFeature.ENABLED && settings.alarmsEnabled.first() && ReminderPolicy.shouldRingAfterFailure(tier, attempt, lastCompleted)) {
+            if (com.streakguard.app.notify.AlarmFeature.ENABLED && settings.alarmsEnabled.first() && ReminderPolicy.shouldRingAfterFailure(tier, attempt, lastCompleted, minutes.lastIndex)) {
                 container.challengeAlarm.start(day, status.platformId, username,
                     cache?.challengeTitle ?: "Today's challenge status is unknown")
             }

@@ -26,6 +26,9 @@ interface CheckLogDao {
     )
     suspend fun getForDate(platformId: String, date: String): CheckLog?
 
+    @Query("SELECT DISTINCT date FROM check_log WHERE platformId = :platformId AND known = 1 AND completed = 1 ORDER BY date DESC")
+    suspend fun completedDates(platformId: String): List<String>
+
     /** Latest row for a platform across all days (streak fallback). */
     @Query(
         "SELECT * FROM check_log WHERE platformId = :platformId " +

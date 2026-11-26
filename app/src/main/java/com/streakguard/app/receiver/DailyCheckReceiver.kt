@@ -41,7 +41,7 @@ class DailyCheckReceiver : BroadcastReceiver() {
                 val tier = intent.getIntExtra("reminder_tier", -1)
                 val day = intent.getStringExtra("platform_day")
                 val inactiveReason = when {
-                    tier !in 0..2 -> "invalid_tier"
+                    tier !in 0 until com.streakguard.app.schedule.ReminderSchedule.MAX_REMINDERS -> "invalid_tier"
                     day != TimeUtils.utcToday() -> "wrong_platform_day"
                     !app.container.settingsStore.remindersEnabled.first() -> "reminders_disabled"
                     app.container.settingsStore.isCompleted(day = day) -> "already_solved"

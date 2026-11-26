@@ -50,6 +50,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.streakguard.app.R
+import com.streakguard.app.schedule.ReminderSchedule
 import com.streakguard.app.di.AppContainer
 import com.streakguard.app.ui.components.AppHeader
 import com.streakguard.app.ui.theme.*
@@ -94,8 +95,11 @@ fun SettingsScreen(
     container: AppContainer,
     reviewPermissions: Boolean = false,
     onPermissionsShown: () -> Unit = {},
+    onEditReminderSchedule: () -> Unit,
 ) {
     val context = LocalContext.current
+    val reminderMinutes by container.settingsStore.reminderMinutes.collectAsState(initial = ReminderSchedule.defaultMinutes)
+    val dailyRemindersEnabled by container.settingsStore.remindersEnabled.collectAsState(initial = true)
     val activity = LocalActivity.current as androidx.activity.ComponentActivity
     val vm: SettingsViewModel = viewModel(
         viewModelStoreOwner = activity,
@@ -103,7 +107,6 @@ fun SettingsScreen(
     )
     val battery = com.streakguard.app.ui.battery.LocalBatterySettings.current
     var editUsername by remember { mutableStateOf(false) }
-    var editTiers by remember { mutableStateOf(false) }
     var confirmClear by remember { mutableStateOf(false) }
     var showDebug by remember { mutableStateOf(false) }
     val debugAccess by container.diagnostics.availability.collectAsState()
@@ -176,17 +179,6 @@ fun SettingsScreen(
             saving = vm.isSavingUsername, error = vm.usernameSaveError, onEdit = vm::clearUsernameError,
             onSave = { vm.changeUsername(it) { editUsername = false } },
             onDismiss = { editUsername = false; vm.clearUsernameError() },
-        )
-    }
-    if (editTiers) {
-        NotificationTimesDialog(
-            initialMinutes = vm.reminderMinutes,
-            zone = vm.zone,
-            use24HourTime = vm.use24HourTime,
-            saving = vm.isSavingTimes,
-            errorMessage = vm.message,
-            onDismiss = { if (!vm.isSavingTimes) editTiers = false },
-            onSave = { times -> vm.saveReminderTimes(times) { editTiers = false } },
         )
     }
     if (confirmClear) {
@@ -262,7 +254,7 @@ fun SettingsScreen(
             }
         }
         SettingsModule("Streak Reminders", R.drawable.ic_settings_notifications_active) {
-            ToggleRow("Alert Dispatcher", "Reminds you before your streak resets.", vm.remindersEnabled,
+            ToggleRow("Alert Dispatcher", "Reminds you before your streak resets.", dailyRemindersEnabled,
                 { vm.setReminders(it); if (it && !notifGranted) openNotificationSettings() }, vm.initialized)
             Spacer(Modifier.height(28.dp))
             DesignDivider()
@@ -272,14 +264,15 @@ fun SettingsScreen(
                     letterSpacing = .45f)
                 Mono("RESET: 00:00 UTC", SettingsAmber, 9)
                 Spacer(Modifier.width(8.dp))
-                CompactButton("Edit", vm.initialized, icon = R.drawable.ic_settings_tune, small = true) { editTiers = true }
+                CompactButton("Edit", vm.initialized, icon = R.drawable.ic_settings_tune, small = true) { onEditReminderSchedule() }
             }
             Spacer(Modifier.height(12.dp))
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val titles = listOf("Passive ping", "Warning nudge", "Urgent buzzer")
                 val badges = listOf("INFO", "ALERT", "CRITICAL")
                 val colors = listOf(SettingsMuted, SettingsAmber, SettingsUrgent)
-                vm.reminderMinutes.forEachIndexed { tier, minutes ->
+                reminderMinutes.forEachIndexed { tier, minutes ->
+                    val style = if (tier == reminderMinutes.lastIndex) 2 else tier.coerceAtMost(1)
                     val instant = now.atZone(ZoneOffset.UTC).toLocalDate().plusDays(1).atStartOfDay(ZoneOffset.UTC)
                         .minusMinutes(minutes.toLong()).toInstant()
                     val time = com.streakguard.app.util.ClockFormat.format(instant.atZone(zone).toLocalTime(), vm.use24HourTime)
@@ -288,14 +281,14 @@ fun SettingsScreen(
                         .padding(horizontal = 14.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(buildAnnotatedString {
-                            withStyle(SpanStyle(color = colors[tier], fontWeight = FontWeight.Bold)) { append(time) }
+                            withStyle(SpanStyle(color = colors[style], fontWeight = FontWeight.Bold)) { append(time) }
                             withStyle(SpanStyle(color = SettingsMuted, fontWeight = FontWeight.Normal)) {
                                 append(" $timeSuffix")
                             }
                         }, fontFamily = JetBrainsMonoFontFamily, fontSize = 12.sp, lineHeight = 18.sp)
-                        Text(titles[tier], color = Color.White, fontFamily = CountdownDescriptionFont,
+                        Text(titles[style], color = Color.White, fontFamily = CountdownDescriptionFont,
                             fontSize = 13.sp, lineHeight = 19.5.sp, letterSpacing = 0.sp, modifier = Modifier.weight(1f))
-                        Mono(badges[tier], if (tier == 0) SettingsInfo else colors[tier], 11,
+                        Mono(badges[style], if (style == 0) SettingsInfo else colors[style], 11,
                             weight = FontWeight.Bold, letterSpacing = .6f, family = CountdownFont)
                     }
                 }

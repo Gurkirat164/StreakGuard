@@ -54,6 +54,7 @@ class AppContainer(context: Context,
     val notificationHelper: NotificationHelper by lazy { NotificationHelper(appContext) }
 
     val alarmScheduler: AlarmScheduler by lazy { AlarmScheduler(appContext, settingsStore) }
+    val platformReminderScheduler by lazy { com.streakguard.app.schedule.PlatformReminderScheduler(appContext, settingsStore) }
     val syncScheduler by lazy { com.streakguard.app.schedule.SyncScheduler(appContext) }
     val usernameValidationScheduler by lazy { com.streakguard.app.schedule.UsernameValidationScheduler(appContext) }
     val usernameManager by lazy {
@@ -83,7 +84,7 @@ class AppContainer(context: Context,
     suspend fun stopCompletedDayWork() {
         // Keep tomorrow's daily alarms and the UTC-midnight refresh.
         alarmScheduler.rescheduleFromSettings("day_completed")
-        (0..2).forEach(alarmScheduler::cancelReminderRetry)
+        (0 until com.streakguard.app.schedule.ReminderSchedule.MAX_REMINDERS).forEach(alarmScheduler::cancelReminderRetry)
         notificationHelper.cancelReminders("leetcode")
         challengeAlarm.stopFor("leetcode", com.streakguard.app.util.TimeUtils.utcToday())
         syncScheduler.cancel()

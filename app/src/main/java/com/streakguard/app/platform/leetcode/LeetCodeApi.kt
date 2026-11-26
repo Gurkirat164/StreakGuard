@@ -7,6 +7,9 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import java.time.Instant
+
+data class UpcomingContest(val title: String, val slug: String, val start: Instant)
 
 data class Submission(
     val titleSlug: String,
@@ -115,6 +118,19 @@ class LeetCodeApi(private val client: OkHttpClient) {
     }
 
     /** Escape a username so it can be safely inlined into a GraphQL string literal. */
+    suspend fun getUpcomingContests(): List<UpcomingContest>? {
+        val root = postGraphql("{ upcomingContests { title titleSlug startTime } }") ?: return null
+        val contests = root.optJSONObject("data")?.optJSONArray("upcomingContests") ?: return null
+        return (0 until contests.length()).mapNotNull { index ->
+            val contest = contests.optJSONObject(index) ?: return@mapNotNull null
+            val title = contest.optString("title")
+            val slug = contest.optString("titleSlug")
+            val start = contest.optLong("startTime")
+            if (title.isBlank() || slug.isBlank() || start <= 0) return@mapNotNull null
+            UpcomingContest(title, slug, Instant.ofEpochSecond(start))
+        }.sortedBy { it.start }
+    }
+
     private fun safeUsername(username: String): String =
         username.replace("\\", "\\\\").replace("\"", "\\\"")
 

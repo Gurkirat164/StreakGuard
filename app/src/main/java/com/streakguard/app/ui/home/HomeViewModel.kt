@@ -7,6 +7,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.streakguard.app.di.AppContainer
+import com.streakguard.app.platform.leetcode.UpcomingContest
+import java.time.Instant
+import java.time.LocalDate
 import com.streakguard.app.util.TimeUtils
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.combine
@@ -22,6 +25,7 @@ data class PlatformUiState(
     /** null = unknown */
     val completed: Boolean?,
     val streak: Int?,
+    val dailyStreak: Int? = null,
     val difficulty: String?,
     val questionNumber: String?,
     /** True when today's question details were never fetched. */
@@ -44,6 +48,21 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
 
     var platforms by mutableStateOf<List<PlatformUiState>>(emptyList())
         private set
+    var upcomingContests by mutableStateOf<List<UpcomingContest>>(emptyList())
+        private set
+    private var contestsUpdatedAt: Instant? = null
+
+    fun refreshUpcomingContests() {
+        viewModelScope.launch {
+            val now = Instant.now()
+            if (contestsUpdatedAt?.isAfter(now.minusSeconds(900)) == true) return@launch
+            container.leetCodeApi.getUpcomingContests()?.let { contests ->
+                upcomingContests = contests
+                contestsUpdatedAt = now
+            }
+        }
+    }
+
     var isChecking by mutableStateOf(false)
         private set
     var lastCheckedText by mutableStateOf<String?>(null)
@@ -101,6 +120,15 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
                 challengeUrl = cached?.challengeUrl,
                 completed = if (completedDay) true else if (known) cached?.completed else null,
                 streak = cached?.streak ?: latest?.streak,
+                dailyStreak = if (matchesUsername && username.isNotBlank()) {
+                    val dates = container.database.checkLogDao().completedDates(platform.id).toSet()
+                    val today = LocalDate.parse(todayUtc)
+                    val start = if (completedDay || todayUtc in dates) today else today.minusDays(1)
+                    if (dates.isEmpty() && !completedDay) null else
+                        generateSequence(start) { it.minusDays(1) }
+                            .takeWhile { it.toString() in dates || (it == today && completedDay) }
+                            .count()
+                } else null,
                 difficulty = cached?.difficulty,
                 questionNumber = cached?.questionNumber,
                 questionMissing = cached?.challengeTitle.isNullOrBlank(),

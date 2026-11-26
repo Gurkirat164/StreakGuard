@@ -27,6 +27,7 @@ class BootReceiver : BroadcastReceiver() {
             try {
                 app.container.alarmScheduler.rescheduleFromSettings("system_${intent.action?.substringAfterLast('.')}")
                 app.container.alarmScheduler.scheduleMidnightRefresh()
+                app.container.platformReminderScheduler.refresh()
                 if (intent.action != Intent.ACTION_TIMEZONE_CHANGED) app.container.challengeAlarm.restore()
                 app.container.syncScheduler.schedule(app.container.settingsStore.syncInterval.first())
                 if (app.container.settingsStore.usernameAccount.first().status == com.streakguard.app.domain.UsernameStatus.PENDING) {

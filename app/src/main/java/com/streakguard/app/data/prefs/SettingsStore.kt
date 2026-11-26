@@ -123,9 +123,34 @@ class SettingsStore(private val context: Context) {
         it[booleanPreferencesKey("battery_request_attempted")] ?: false
     }.distinctUntilChanged()
     val reminderMinutes = context.dataStore.data.map { prefs ->
+        val custom = prefs[stringPreferencesKey("platform_reminder_daily-potd_minutes")]
+        if (custom != null) return@map platformReminderValues(custom, com.streakguard.app.schedule.ReminderKind.DAILY_POTD)
         com.streakguard.app.schedule.ReminderSchedule.fromStoredValues(
             prefs[stringPreferencesKey("reminder_minutes")], prefs[stringPreferencesKey("reminder_hours")])
     }
+
+    fun platformRemindersEnabled(kind: com.streakguard.app.schedule.ReminderKind): Flow<Boolean> =
+        if (kind == com.streakguard.app.schedule.ReminderKind.DAILY_POTD) remindersEnabled
+        else context.dataStore.data.map { it[booleanPreferencesKey("platform_reminder_${kind.key}_enabled")] ?: false }
+
+    suspend fun setPlatformRemindersEnabled(kind: com.streakguard.app.schedule.ReminderKind, enabled: Boolean) {
+        if (kind == com.streakguard.app.schedule.ReminderKind.DAILY_POTD) setRemindersEnabled(enabled)
+        else context.dataStore.edit { it[booleanPreferencesKey("platform_reminder_${kind.key}_enabled")] = enabled }
+    }
+
+    fun platformReminderMinutes(kind: com.streakguard.app.schedule.ReminderKind): Flow<List<Int>> =
+        if (kind == com.streakguard.app.schedule.ReminderKind.DAILY_POTD) reminderMinutes
+        else context.dataStore.data.map { platformReminderValues(it[stringPreferencesKey("platform_reminder_${kind.key}_minutes")], kind) }
+
+    suspend fun setPlatformReminderMinutes(kind: com.streakguard.app.schedule.ReminderKind, minutes: List<Int>) {
+        require(minutes.size <= com.streakguard.app.schedule.ReminderSchedule.MAX_REMINDERS)
+        require(minutes.distinct().size == minutes.size && minutes.all { it in 1..kind.maxMinutes })
+        context.dataStore.edit { it[stringPreferencesKey("platform_reminder_${kind.key}_minutes")] = minutes.sortedDescending().joinToString(",") }
+    }
+
+    private fun platformReminderValues(raw: String?, kind: com.streakguard.app.schedule.ReminderKind): List<Int> =
+        raw?.split(',')?.mapNotNull(String::toIntOrNull)?.filter { it in 1..kind.maxMinutes }
+            ?.distinct()?.sortedDescending()?.take(com.streakguard.app.schedule.ReminderSchedule.MAX_REMINDERS) ?: kind.defaults
 
     suspend fun setRemindersEnabled(value: Boolean) { context.dataStore.edit { it[booleanPreferencesKey("reminders_enabled")] = value } }
     suspend fun setHapticsEnabled(value: Boolean) { context.dataStore.edit { it[booleanPreferencesKey("haptics_enabled")] = value } }
@@ -149,6 +174,7 @@ class SettingsStore(private val context: Context) {
     suspend fun setReminderMinutes(value: List<Int>) {
         require(com.streakguard.app.schedule.ReminderSchedule.valid(value))
         context.dataStore.edit {
+            it.remove(stringPreferencesKey("platform_reminder_daily-potd_minutes"))
             it[stringPreferencesKey("reminder_minutes")] = value.joinToString(",")
             it.remove(stringPreferencesKey("reminder_hours"))
         }

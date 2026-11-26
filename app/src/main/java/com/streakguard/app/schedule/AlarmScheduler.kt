@@ -52,13 +52,15 @@ class AlarmScheduler(
         cancelDaily(reason)
         if (!settings.remindersEnabled.first() || !settings.enabled("leetcode").first() ||
             settings.username("leetcode").first().isBlank()) {
-            (0..2).forEach(::cancelReminderRetry)
+            (0 until ReminderSchedule.MAX_REMINDERS).forEach(::cancelReminderRetry)
             return
         }
         val signature = signature()
         val now = Instant.now()
         val completed = settings.isCompleted()
-        settings.reminderMinutes.first().forEachIndexed { tier, minutes ->
+        val offsets = settings.reminderMinutes.first()
+        (offsets.size until ReminderSchedule.MAX_REMINDERS).forEach { if (retryPrefs.contains("day_$it")) cancelReminderRetry(it) }
+        offsets.forEachIndexed { tier, minutes ->
             val trigger = ReminderSchedule.nextTrigger(now, minutes, completedToday = completed)
             val traceId = java.util.UUID.randomUUID().toString()
             val intent = Intent(context, DailyCheckReceiver::class.java).apply {
@@ -76,7 +78,7 @@ class AlarmScheduler(
             if (day != null) {
                 val valid = !completed && retryPrefs.getString("signature_$tier", null) == signature &&
                     day == TimeUtils.utcToday() &&
-                    now.isBefore(ReminderPolicy.cutoff(day, settings.reminderMinutes.first(), tier))
+                    now.isBefore(ReminderPolicy.cutoff(day, offsets, tier))
                 if (valid) {
                     scheduleReminderRetry(day, tier, retryPrefs.getInt("attempt_$tier", 1),
                         maxOf(now.toEpochMilli() + 1000, retryPrefs.getLong("at_$tier", 0)), signature)
@@ -142,12 +144,12 @@ class AlarmScheduler(
 
     fun cancel() {
         cancelDaily("reminders_cancelled")
-        (0..2).forEach(::cancelReminderRetry)
+        (0 until ReminderSchedule.MAX_REMINDERS).forEach(::cancelReminderRetry)
     }
 
     private fun cancelDaily(reason: String) {
         val alarmManager = context.getSystemService(AlarmManager::class.java) ?: return
-        for (code in listOf(REQUEST_CODE) + (REQUEST_TIER_BASE..REQUEST_TIER_BASE + 2)) {
+        for (code in listOf(REQUEST_CODE) + (REQUEST_TIER_BASE until REQUEST_TIER_BASE + ReminderSchedule.MAX_REMINDERS)) {
         Diagnostics.critical(DiagnosticEvent.REMINDER_TRACE, "stage" to "cancel_requested", "slot" to code, "reason" to reason)
         val pendingIntent = PendingIntent.getBroadcast(
             context,

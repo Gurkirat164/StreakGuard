@@ -3,6 +3,8 @@ package com.streakguard.app.ui.home
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Spacer
@@ -38,6 +40,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.streakguard.app.R
 import com.streakguard.app.di.AppContainer
+import com.streakguard.app.schedule.ReminderKind
 import com.streakguard.app.ui.components.AppHeader
 import com.streakguard.app.ui.components.PlatformCard
 import com.streakguard.app.ui.settings.LeetCodeUsernameDialog
@@ -65,7 +68,7 @@ internal fun homeWarning(notificationsGranted: Boolean, exactAlarmsGranted: Bool
 }
 
 @Composable
-fun HomeScreen(container: AppContainer, onOpenPermissions: () -> Unit) {
+fun HomeScreen(container: AppContainer, onOpenPlatforms: () -> Unit, onOpenPermissions: () -> Unit) {
     androidx.compose.runtime.LaunchedEffect(Unit) {
         com.streakguard.app.diagnostics.Diagnostics.log(com.streakguard.app.diagnostics.DiagnosticEvent.SCREEN_OPENED, "screen" to "today")
     }
@@ -76,6 +79,25 @@ fun HomeScreen(container: AppContainer, onOpenPermissions: () -> Unit) {
         factory = remember { HomeViewModel.Factory(container) },
     )
 
+    val leetCodeEnabled by remember(container) {
+        container.settingsStore.enabled("leetcode")
+    }.collectAsState(initial = null)
+    val activityEnabled by remember(container) {
+        container.settingsStore.platformRemindersEnabled(ReminderKind.ACTIVITY)
+    }.collectAsState(initial = false)
+    val contestsEnabled by remember(container) {
+        container.settingsStore.platformRemindersEnabled(ReminderKind.CONTESTS)
+    }.collectAsState(initial = false)
+    val use24Hour by container.settingsStore.use24HourTime.collectAsState(initial = true)
+    LaunchedEffect(leetCodeEnabled, contestsEnabled) {
+        if (leetCodeEnabled == true && contestsEnabled) vm.refreshUpcomingContests()
+    }
+    if (leetCodeEnabled != true) {
+        if (leetCodeEnabled == false) EmptyTodayScreen(onOpenPlatforms)
+        else Box(Modifier.fillMaxSize().background(AppBackground))
+        return
+    }
+
     var notificationsGranted by remember { mutableStateOf(container.notificationHelper.notificationsEnabled()) }
     var exactAlarmsGranted by remember { mutableStateOf(container.alarmScheduler.isExactAlarmAllowed()) }
     fun refreshPermissions() {
@@ -85,6 +107,7 @@ fun HomeScreen(container: AppContainer, onOpenPermissions: () -> Unit) {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         refreshPermissions()
         vm.refreshProfileAccess()
+        if (contestsEnabled) vm.refreshUpcomingContests()
     }
     val permissionSetupComplete by container.settingsStore.permissionSetupComplete.collectAsState(initial = false)
     LaunchedEffect(permissionSetupComplete) { refreshPermissions() }
@@ -107,12 +130,13 @@ fun HomeScreen(container: AppContainer, onOpenPermissions: () -> Unit) {
 
     Column(
         modifier = Modifier
+            .fillMaxSize()
             .background(AppBackground)
             .padding(horizontal = 12.dp)
             .verticalScroll(rememberScrollState()),
     ) {
         Spacer(Modifier.height(16.dp))
-        AppHeader()
+        AppHeader(Modifier.padding(horizontal = 4.dp), showDate = true, compact = true)
         Spacer(Modifier.height(16.dp))
         when (homeWarning(notificationsGranted, exactAlarmsGranted, username, profileAccess)) {
             HomeWarning.PERMISSIONS -> {
@@ -154,13 +178,24 @@ fun HomeScreen(container: AppContainer, onOpenPermissions: () -> Unit) {
             PlatformCard(
                 platform = platform,
                 isChecking = vm.isChecking,
-                onRefresh = { vm.checkNow() },
+                onRefresh = {
+                    vm.checkNow()
+                    if (contestsEnabled) vm.refreshUpcomingContests()
+                },
             )
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(12.dp))
+            if (activityEnabled) {
+                TodayStreaksCard(platform.dailyStreak, platform.streak)
+                Spacer(Modifier.height(10.dp))
+            }
+            if (contestsEnabled) {
+                TodayContestsCard(vm.upcomingContests, use24Hour)
+                Spacer(Modifier.height(10.dp))
+            }
         }
 
         vm.lastCheckedText?.let {
-            Text(it, color = TextMuted, fontSize = 12.sp)
+            Text(it, color = TextMuted, fontSize = 11.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
         }
         vm.errorMessage?.let {
             Spacer(Modifier.height(8.dp))

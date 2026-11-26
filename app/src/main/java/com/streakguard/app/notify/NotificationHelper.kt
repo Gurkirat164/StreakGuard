@@ -1,5 +1,7 @@
 package com.streakguard.app.notify
 
+import com.streakguard.app.schedule.ReminderKind
+
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -128,7 +130,8 @@ class NotificationHelper(private val context: Context) {
         // for on/off so old channel settings do not retain the former tier-only policy.
         val id = "${baseId}_v2_${if (haptics) "haptic" else "quiet"}"
         val channel = NotificationChannel(id, name, importance).apply {
-            description = "Countdown reminders before the daily UTC reset"
+            description = if (baseId == ReminderKind.CONTESTS.key) "Reminders before LeetCode contests"
+                else "Reminders before the daily UTC reset"
             enableVibration(haptics)
             if (haptics) vibrationPattern = longArrayOf(0, 180, 120, 180)
             if (silent) setSound(null, null)
@@ -187,6 +190,24 @@ class NotificationHelper(private val context: Context) {
         Diagnostics.log(DiagnosticEvent.NOTIFICATION_CANCELLED, "kind" to "reminder")
         cancelFailure()
     }
+
+    fun notifyPlatformReminder(kind: ReminderKind, title: String, body: String, url: String, haptics: Boolean) {
+        if (!canPost(kind.key)) return
+        val channel = vibrationChannel(kind.key, kind.title, NotificationManager.IMPORTANCE_DEFAULT, haptics)
+        post(kind.notificationId, NotificationCompat.Builder(context, channel)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setContentIntent(challengeIntent(url))
+            .setAutoCancel(true)
+            .build(), kind.key)
+    }
+
+    fun cancelPlatformReminder(kind: ReminderKind) { manager.cancel(kind.notificationId) }
+
+    private val ReminderKind.notificationId: Int
+        get() = 7000 + ordinal
 
     fun checkingNotification(): android.app.Notification {
         val channel = "reminder_checks"

@@ -5,6 +5,7 @@ import java.time.ZoneOffset
 
 /** Tier offsets always refer to the platform's UTC reset, never the display timezone. */
 object ReminderSchedule {
+    const val MAX_REMINDERS = 8
     val defaultMinutes = listOf(360, 180, 60)
 
     // Earlier stages must have a delivery window before the next stage's 30-minute cutoff.
@@ -13,7 +14,7 @@ object ReminderSchedule {
             minutes.zipWithNext().all { (a, b) -> a - b > 30 }
 
     fun nextTrigger(now: Instant, minutesBeforeReset: Int, completedToday: Boolean = false): Instant {
-        require(minutesBeforeReset in 1..1439)
+        require(minutesBeforeReset in 1..1440)
         val reset = now.atZone(ZoneOffset.UTC).toLocalDate().plusDays(1)
             .atStartOfDay(ZoneOffset.UTC).toInstant()
         val trigger = reset.minusSeconds(minutesBeforeReset * 60L)
