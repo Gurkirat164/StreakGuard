@@ -11,6 +11,7 @@ import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import com.streakguard.app.R
+import com.streakguard.app.platform.contests.ContestPlatform
 import com.streakguard.app.diagnostics.Diagnostics
 import com.streakguard.app.diagnostics.DiagnosticEvent
 
@@ -191,10 +192,17 @@ class NotificationHelper(private val context: Context) {
         cancelFailure()
     }
 
-    fun notifyPlatformReminder(kind: ReminderKind, title: String, body: String, url: String, haptics: Boolean) {
+    fun notifyPlatformReminder(
+        kind: ReminderKind,
+        title: String,
+        body: String,
+        url: String,
+        haptics: Boolean,
+        platform: ContestPlatform = ContestPlatform.LEETCODE,
+    ) {
         if (!canPost(kind.key)) return
         val channel = vibrationChannel(kind.key, kind.title, NotificationManager.IMPORTANCE_DEFAULT, haptics)
-        post(kind.notificationId, NotificationCompat.Builder(context, channel)
+        post(kind.notificationId(platform), NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setContentText(body)
@@ -204,10 +212,11 @@ class NotificationHelper(private val context: Context) {
             .build(), kind.key)
     }
 
-    fun cancelPlatformReminder(kind: ReminderKind) { manager.cancel(kind.notificationId) }
+    fun cancelPlatformReminder(kind: ReminderKind, platform: ContestPlatform = ContestPlatform.LEETCODE) {
+        manager.cancel(kind.notificationId(platform))
+    }
 
-    private val ReminderKind.notificationId: Int
-        get() = 7000 + ordinal
+    private fun ReminderKind.notificationId(platform: ContestPlatform): Int = 7000 + platform.ordinal * 10 + ordinal
 
     fun checkingNotification(): android.app.Notification {
         val channel = "reminder_checks"

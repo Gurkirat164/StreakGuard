@@ -7,6 +7,8 @@ import com.streakguard.app.data.prefs.SettingsStore
 import com.streakguard.app.domain.DailyCheckOrchestrator
 import com.streakguard.app.notify.NotificationHelper
 import com.streakguard.app.platform.PlatformRegistry
+import com.streakguard.app.platform.contests.ContestApi
+import com.streakguard.app.platform.contests.ContestRepository
 import com.streakguard.app.platform.leetcode.LeetCodeApi
 import com.streakguard.app.platform.leetcode.LeetCodePlatform
 import com.streakguard.app.schedule.AlarmScheduler
@@ -34,6 +36,7 @@ class AppContainer(context: Context,
     }
 
     val leetCodeApi: LeetCodeApi by lazy { LeetCodeApi(okHttpClient) }
+    internal val contestRepository by lazy { ContestRepository(ContestApi(okHttpClient, leetCodeApi), settingsStore) }
 
     val platformRegistry: PlatformRegistry by lazy {
         PlatformRegistry(

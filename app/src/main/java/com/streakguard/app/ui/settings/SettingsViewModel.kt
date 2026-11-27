@@ -176,6 +176,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                     container.usernameValidationScheduler.cancel()
                     container.alarmScheduler.cancel()
                     container.checkOrchestrator.clearUserData()
+                    container.platformReminderScheduler.refresh()
                     container.diagnostics.clear()
                     loadSettings()
                     connectionOk = null

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.streakguard.app.di.AppContainer
+import com.streakguard.app.platform.contests.ContestPlatform
 import com.streakguard.app.schedule.ReminderKind
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,7 +26,16 @@ internal class PlatformsViewModel(private val container: AppContainer) : ViewMod
         ReminderKind.entries.zip(values.toList()).toMap()
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
-    fun minutes(kind: ReminderKind) = store.platformReminderMinutes(kind)
+    fun minutes(kind: ReminderKind, platform: ContestPlatform = ContestPlatform.LEETCODE) =
+        if (kind == ReminderKind.CONTESTS) store.contestReminderMinutes(platform) else store.platformReminderMinutes(kind)
+
+    fun contestRemindersEnabled(platform: ContestPlatform) = store.contestRemindersEnabled(platform)
+
+    fun setContestRemindersEnabled(platform: ContestPlatform, value: Boolean) = update {
+        store.setContestRemindersEnabled(platform, value)
+        container.platformReminderScheduler.refresh()
+        if (!value) container.notificationHelper.cancelPlatformReminder(ReminderKind.CONTESTS, platform)
+    }
 
     fun setPlatformEnabled(value: Boolean) = update {
         store.setEnabled("leetcode", value)
@@ -50,8 +60,9 @@ internal class PlatformsViewModel(private val container: AppContainer) : ViewMod
         }
     }
 
-    fun save(kind: ReminderKind, minutes: List<Int>, onSaved: () -> Unit) = update {
-        store.setPlatformReminderMinutes(kind, minutes)
+    fun save(kind: ReminderKind, minutes: List<Int>, platform: ContestPlatform, onSaved: () -> Unit) = update {
+        if (kind == ReminderKind.CONTESTS) store.setContestReminderMinutes(platform, minutes)
+        else store.setPlatformReminderMinutes(kind, minutes)
         if (kind == ReminderKind.DAILY_POTD) {
             container.alarmScheduler.rescheduleFromSettings("platform_reminder_times_saved")
         } else {

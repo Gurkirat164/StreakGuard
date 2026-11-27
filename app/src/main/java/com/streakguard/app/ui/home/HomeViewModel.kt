@@ -7,8 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.streakguard.app.di.AppContainer
-import com.streakguard.app.platform.leetcode.UpcomingContest
-import java.time.Instant
+import com.streakguard.app.platform.contests.ContestPlatform
 import java.time.LocalDate
 import com.streakguard.app.util.TimeUtils
 import kotlinx.coroutines.flow.first
@@ -48,17 +47,14 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
 
     var platforms by mutableStateOf<List<PlatformUiState>>(emptyList())
         private set
-    var upcomingContests by mutableStateOf<List<UpcomingContest>>(emptyList())
-        private set
-    private var contestsUpdatedAt: Instant? = null
-
-    fun refreshUpcomingContests() {
+    internal fun refreshTodayContests(platforms: Set<ContestPlatform>, force: Boolean = false) {
+        if (platforms.isEmpty()) return
         viewModelScope.launch {
-            val now = Instant.now()
-            if (contestsUpdatedAt?.isAfter(now.minusSeconds(900)) == true) return@launch
-            container.leetCodeApi.getUpcomingContests()?.let { contests ->
-                upcomingContests = contests
-                contestsUpdatedAt = now
+            platforms.forEach { platform ->
+                launch {
+                    val schedule = container.contestRepository.refresh(platform, force)
+                    if (schedule != null) container.platformReminderScheduler.scheduleContests(platform, schedule)
+                }
             }
         }
     }

@@ -1,7 +1,11 @@
 package com.streakguard.app.ui.home
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -11,10 +15,13 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -25,8 +32,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.streakguard.app.R
-import com.streakguard.app.platform.leetcode.UpcomingContest
+import com.streakguard.app.platform.contests.ScheduledContest
+import com.streakguard.app.ui.components.ControlMotionMillis
+import com.streakguard.app.ui.components.animatedClickable
+import com.streakguard.app.ui.platforms.icon
 import com.streakguard.app.ui.components.AppHeader
+import com.streakguard.app.ui.components.pressScale
+import com.streakguard.app.ui.components.statusContentMotion
 import com.streakguard.app.ui.platforms.PlatformAccent
 import com.streakguard.app.ui.platforms.PlatformIconTile
 import com.streakguard.app.ui.platforms.PlatformMuted
@@ -37,14 +49,11 @@ import com.streakguard.app.ui.theme.GeistFontFamily
 import com.streakguard.app.ui.theme.JetBrainsMonoFontFamily
 import com.streakguard.app.ui.theme.TextPrimary
 import com.streakguard.app.util.ClockFormat
-import java.time.Instant
 import java.time.ZoneId
-import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 @Composable
 internal fun EmptyTodayScreen(onOpenPlatforms: () -> Unit) {
+    val interactions = remember { MutableInteractionSource() }
     BoxWithConstraints(Modifier.fillMaxSize().background(AppBackground)) {
         val topSpace = (maxHeight * 0.24f).coerceAtLeast(28.dp)
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
@@ -56,10 +65,12 @@ internal fun EmptyTodayScreen(onOpenPlatforms: () -> Unit) {
                 PlatformIconTile(R.drawable.ic_platform_layers, size = 54.dp)
                 Text("Nothing enabled yet", color = TextPrimary, fontSize = 21.sp, fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center, modifier = Modifier.padding(top = 12.dp))
-                Text("Enable LeetCode features in Platforms to see your progress and upcoming contests.",
+                Text("Enable LeetCode features or contest reminders in Platforms to see them here.",
                     color = PlatformMuted, fontSize = 13.sp, lineHeight = 19.sp, textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = 8.dp, bottom = 16.dp))
-                Button(onClick = onOpenPlatforms, modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
+                Button(onClick = onOpenPlatforms,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).pressScale(interactions),
+                    interactionSource = interactions,
                     shape = RoundedCornerShape(8.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = PlatformAccent, contentColor = Color(0xFF17110E))) {
                     Text("Open Platforms", fontWeight = FontWeight.Bold, fontFamily = GeistFontFamily, letterSpacing = 0.sp)
@@ -119,124 +130,124 @@ private fun StreakMetric(
             Icon(painterResource(icon), null, tint = accent, modifier = Modifier.size(13.dp))
             Text(label, color = Color(0xFFE3C8C3), fontSize = 11.sp, lineHeight = 14.sp)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(
-                days?.toString() ?: "—",
-                modifier = Modifier.alignByBaseline(),
-                color = CardWarmWhite,
-                fontSize = 27.sp,
-                lineHeight = 28.sp,
-                fontWeight = FontWeight.Bold,
-            )
-            if (days != null) {
+        AnimatedContent(days, transitionSpec = { statusContentMotion() }, label = "Streak days") { count ->
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    if (days == 1) "day" else "days",
+                    count?.toString() ?: "-",
                     modifier = Modifier.alignByBaseline(),
-                    color = Color(0xFFCEAAA4),
-                    fontFamily = JetBrainsMonoFontFamily,
-                    fontSize = 9.sp,
-                    lineHeight = 12.sp,
+                    color = CardWarmWhite,
+                    fontSize = 27.sp,
+                    lineHeight = 28.sp,
+                    fontWeight = FontWeight.Bold,
                 )
+                if (count != null) {
+                    Text(
+                        if (count == 1) "day" else "days",
+                        modifier = Modifier.alignByBaseline(),
+                        color = Color(0xFFCEAAA4),
+                        fontFamily = JetBrainsMonoFontFamily,
+                        fontSize = 9.sp,
+                        lineHeight = 12.sp,
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-internal fun TodayContestsCard(contests: List<UpcomingContest>, use24Hour: Boolean) {
-    val now = Instant.now()
-    val upcoming = contests.filter { it.start.isAfter(now) }.sortedBy(UpcomingContest::start)
-    val nextContests = listOf(
-        "Weekly Contest" to upcoming.firstOrNull { it.slug.startsWith("weekly-contest-") },
-        "Biweekly Contest" to upcoming.firstOrNull { it.slug.startsWith("biweekly-contest-") },
-    ).sortedBy { (_, contest) -> contest?.start ?: Instant.MAX }
-    val zone = ZoneId.systemDefault()
-
-    TodayPanel("Upcoming contests", R.drawable.ic_platform_contest, ContestsPalette, label = "Local time") {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            nextContests.forEachIndexed { index, (title, contest) ->
-                ContestRow(
-                    title = title,
-                    start = contest?.start?.atZone(zone),
-                    use24Hour = use24Hour,
-                    highlighted = index == 0 && contest != null,
+internal fun TodayContestsCard(
+    contests: List<ScheduledContest>,
+    emptyMessage: String,
+    use24Hour: Boolean,
+    zone: ZoneId,
+    onOpenContests: () -> Unit,
+    onOpenContest: (ScheduledContest) -> Unit,
+) {
+    TodayPanel(
+        title = "Today’s contests",
+        icon = R.drawable.ic_platform_contest,
+        palette = ContestsPalette,
+        action = {
+            Row(
+                Modifier.clip(RoundedCornerShape(6.dp)).animatedClickable(onClick = onOpenContests)
+                    .heightIn(min = 44.dp).padding(horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    "All contests", color = ContestsPalette.accent, fontFamily = JetBrainsMonoFontFamily,
+                    fontSize = 10.sp, fontWeight = FontWeight.SemiBold,
                 )
+                Icon(
+                    painterResource(R.drawable.ic_settings_expand_more), null, tint = ContestsPalette.accent,
+                    modifier = Modifier.size(14.dp).rotate(-90f),
+                )
+            }
+        },
+    ) {
+        Column(
+            Modifier.animateContentSize(tween(ControlMotionMillis)),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            if (contests.isEmpty()) {
+                AnimatedContent(emptyMessage, transitionSpec = { statusContentMotion() }, label = "Today contest status") { message ->
+                    Text(message, color = PlatformMuted, fontSize = 12.sp, modifier = Modifier.padding(vertical = 6.dp))
+                }
+            }
+            contests.forEachIndexed { index, entry ->
+                key(entry.platform, entry.contest.id) {
+                    ContestRow(entry, use24Hour, zone, highlighted = index == 0) { onOpenContest(entry) }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun ContestRow(title: String, start: ZonedDateTime?, use24Hour: Boolean, highlighted: Boolean) {
+private fun ContestRow(
+    entry: ScheduledContest,
+    use24Hour: Boolean,
+    zone: ZoneId,
+    highlighted: Boolean,
+    onOpen: () -> Unit,
+) {
+    val (platform, contest) = entry
     val shape = RoundedCornerShape(8.dp)
     val outline = if (highlighted) Color(0xFF56404A) else Color(0xFF313749)
-    val row = Modifier.fillMaxWidth().border(1.dp, outline, shape)
-    val background = if (highlighted) row.background(NextContestBackground, shape)
-        else row.background(Color(0xFF191D2C), shape)
+    val row = Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(shape)
+    val background = if (highlighted) row.background(NextContestBackground)
+        else row.background(Color(0xFF191D2C))
+    val accent = if (highlighted) ContestsPalette.accent else Color(0xFFE6BC95)
 
     Row(
-        background.padding(start = 4.dp, end = 11.dp, top = 3.dp, bottom = 3.dp),
-        horizontalArrangement = Arrangement.spacedBy(9.dp),
+        background.border(1.dp, outline, shape).animatedClickable(onClick = onOpen)
+            .padding(horizontal = 7.dp, vertical = 5.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ContestDate(start, highlighted)
+        Box(
+            Modifier.size(24.dp).background(
+                if (highlighted) Color(0xFF4A3437) else Color(0xFF2B3042), RoundedCornerShape(6.dp),
+            ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(painterResource(platform.icon), null, tint = accent, modifier = Modifier.size(16.dp))
+        }
         Column(Modifier.weight(1f)) {
             Text(
-                title,
-                color = if (highlighted) CardWarmWhite else TextPrimary,
-                fontSize = 12.sp,
-                lineHeight = 14.sp,
-                fontWeight = FontWeight.Bold,
+                contest.title, color = if (highlighted) CardWarmWhite else TextPrimary,
+                fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.Bold,
             )
-            if (start != null) {
-                Text(
-                    start.format(ContestWeekdayFormat),
-                    color = if (highlighted) Color(0xFFD9B9AC) else Color(0xFFABB4CB),
-                    fontSize = 10.sp,
-                    lineHeight = 12.sp,
-                )
-            }
+            Text(platform.displayName, color = PlatformMuted, fontSize = 10.sp, lineHeight = 12.sp)
         }
-        Text(
-            start?.let { ClockFormat.format(it.toLocalTime(), use24Hour) } ?: "—",
-            color = if (highlighted) ContestsPalette.accent else Color(0xFFE6BC95),
-            fontFamily = JetBrainsMonoFontFamily,
-            fontSize = 11.sp,
-            lineHeight = 14.sp,
-            fontWeight = FontWeight.Bold,
-            softWrap = false,
-        )
-    }
-}
-
-@Composable
-private fun ContestDate(start: ZonedDateTime?, highlighted: Boolean) {
-    val shape = RoundedCornerShape(5.dp)
-    val tile = Modifier.widthIn(min = 32.dp).heightIn(min = 24.dp)
-    val background = if (highlighted) tile.background(ContestsPalette.iconBackground, shape)
-        else tile.background(Color(0xFF2B3042), shape)
-    Column(
-        background.padding(horizontal = 4.dp, vertical = 2.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text(
-            start?.dayOfMonth?.toString()?.padStart(2, '0') ?: "—",
-            color = if (highlighted) Color(0xFFFFE0B6) else TextPrimary,
-            fontFamily = JetBrainsMonoFontFamily,
-            fontSize = 12.sp,
-            lineHeight = 13.sp,
-            fontWeight = FontWeight.Bold,
-        )
-        if (start != null) {
+        val time = ClockFormat.format(contest.start.atZone(zone).toLocalTime(), use24Hour)
+        AnimatedContent(time, transitionSpec = { statusContentMotion() }, label = "Contest time") { label ->
             Text(
-                start.format(ContestMonthFormat).uppercase(Locale.ROOT),
-                color = if (highlighted) Color(0xFFE9B48D) else Color(0xFFB3BBD0),
-                fontFamily = JetBrainsMonoFontFamily,
-                fontSize = 8.sp,
-                lineHeight = 9.sp,
+                label, color = accent, fontFamily = JetBrainsMonoFontFamily,
+                fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold, softWrap = false,
             )
         }
+        Icon(painterResource(R.drawable.ic_external), null, tint = accent, modifier = Modifier.size(13.dp))
     }
 }
 
@@ -245,7 +256,7 @@ private fun TodayPanel(
     title: String,
     icon: Int,
     palette: TodayCardPalette,
-    label: String? = null,
+    action: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(15.dp)
@@ -292,16 +303,7 @@ private fun TodayPanel(
                 lineHeight = 20.sp,
                 fontWeight = FontWeight.Bold,
             )
-            if (label != null) {
-                Text(
-                    label.uppercase(Locale.ROOT),
-                    color = Color(0xFFDFC1AF),
-                    fontFamily = JetBrainsMonoFontFamily,
-                    fontSize = 9.sp,
-                    lineHeight = 12.sp,
-                    letterSpacing = 0.6.sp,
-                )
-            }
+            action?.invoke()
         }
         content()
     }
@@ -339,5 +341,3 @@ private val ContestsPalette = TodayCardPalette(
 private val NextContestBackground = Brush.horizontalGradient(
     listOf(Color(0xFF392A32), Color(0xFF242432), Color(0xFF2B2733)),
 )
-private val ContestWeekdayFormat = DateTimeFormatter.ofPattern("EEEE", Locale.ENGLISH)
-private val ContestMonthFormat = DateTimeFormatter.ofPattern("MMM", Locale.ENGLISH)

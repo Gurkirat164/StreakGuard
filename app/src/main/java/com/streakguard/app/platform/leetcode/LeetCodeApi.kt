@@ -7,9 +7,9 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import java.time.Duration
 import java.time.Instant
-
-data class UpcomingContest(val title: String, val slug: String, val start: Instant)
+import com.streakguard.app.platform.contests.Contest
 
 data class Submission(
     val titleSlug: String,
@@ -118,17 +118,36 @@ class LeetCodeApi(private val client: OkHttpClient) {
     }
 
     /** Escape a username so it can be safely inlined into a GraphQL string literal. */
-    suspend fun getUpcomingContests(): List<UpcomingContest>? {
-        val root = postGraphql("{ upcomingContests { title titleSlug startTime } }") ?: return null
-        val contests = root.optJSONObject("data")?.optJSONArray("upcomingContests") ?: return null
-        return (0 until contests.length()).mapNotNull { index ->
-            val contest = contests.optJSONObject(index) ?: return@mapNotNull null
-            val title = contest.optString("title")
-            val slug = contest.optString("titleSlug")
-            val start = contest.optLong("startTime")
-            if (title.isBlank() || slug.isBlank() || start <= 0) return@mapNotNull null
-            UpcomingContest(title, slug, Instant.ofEpochSecond(start))
-        }.sortedBy { it.start }
+    internal suspend fun getContestSchedule(): List<Contest>? {
+        val schedule = postGraphql(
+            """{
+                upcomingContests { title titleSlug startTime duration }
+                topTwoContests { title titleSlug startTime duration }
+                pastContests(pageNo: 1, numPerPage: 20) { data { title titleSlug startTime } }
+            }""",
+        )?.let(::parseContestSchedule)
+        return schedule ?: postGraphql("{ upcomingContests { title titleSlug startTime duration } }")
+            ?.let(::parseContestSchedule)
+    }
+
+    internal fun parseContestSchedule(root: JSONObject): List<Contest>? {
+        val data = root.optJSONObject("data") ?: return null
+        val upcoming = data.optJSONArray("upcomingContests") ?: return null
+        return sequenceOf(
+            upcoming,
+            data.optJSONArray("topTwoContests"),
+            data.optJSONObject("pastContests")?.optJSONArray("data"),
+        ).filterNotNull().flatMap { contests ->
+            (0 until contests.length()).asSequence().mapNotNull { index ->
+                val row = contests.optJSONObject(index) ?: return@mapNotNull null
+                val title = row.optString("title")
+                val slug = row.optString("titleSlug")
+                val start = row.optLong("startTime")
+                if (title.isBlank() || slug.isBlank() || start <= 0) return@mapNotNull null
+                val instant = runCatching { Instant.ofEpochSecond(start) }.getOrNull() ?: return@mapNotNull null
+                Contest(slug, title, instant, row.optLong("duration").takeIf { it > 0 }?.let(Duration::ofSeconds))
+            }
+        }.distinctBy(Contest::id).toList()
     }
 
     private fun safeUsername(username: String): String =

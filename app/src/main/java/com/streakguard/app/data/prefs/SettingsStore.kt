@@ -8,9 +8,12 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.streakguard.app.platform.contests.ContestPlatform
+import com.streakguard.app.schedule.ReminderKind
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
@@ -146,6 +149,51 @@ class SettingsStore(private val context: Context) {
         require(minutes.size <= com.streakguard.app.schedule.ReminderSchedule.MAX_REMINDERS)
         require(minutes.distinct().size == minutes.size && minutes.all { it in 1..kind.maxMinutes })
         context.dataStore.edit { it[stringPreferencesKey("platform_reminder_${kind.key}_minutes")] = minutes.sortedDescending().joinToString(",") }
+    }
+
+    fun contestCache(platform: ContestPlatform): Flow<String?> =
+        context.dataStore.data.map { it[stringPreferencesKey("contest_cache_${platform.key}")] }.distinctUntilChanged()
+
+    suspend fun setContestCache(platform: ContestPlatform, value: String) {
+        context.dataStore.edit { it[stringPreferencesKey("contest_cache_${platform.key}")] = value }
+    }
+
+    internal val todayContestPlatforms: Flow<Set<ContestPlatform>>
+        get() = combine(ContestPlatform.entries.map { platform ->
+            val reminders = contestRemindersEnabled(platform)
+            if (platform == ContestPlatform.LEETCODE) {
+                combine(enabled(platform.key), reminders) { active, contests -> active && contests }
+            } else reminders
+        }) { states ->
+            ContestPlatform.entries.filterIndexed { index, _ -> states[index] }.toSet()
+        }.distinctUntilChanged()
+
+    fun contestRemindersEnabled(platform: ContestPlatform): Flow<Boolean> =
+        if (platform == ContestPlatform.LEETCODE) platformRemindersEnabled(ReminderKind.CONTESTS)
+        else context.dataStore.data.map { it[booleanPreferencesKey("contest_reminders_${platform.key}")] ?: false }
+            .distinctUntilChanged()
+
+    suspend fun setContestRemindersEnabled(platform: ContestPlatform, enabled: Boolean) {
+        if (platform == ContestPlatform.LEETCODE) setPlatformRemindersEnabled(ReminderKind.CONTESTS, enabled)
+        else context.dataStore.edit { it[booleanPreferencesKey("contest_reminders_${platform.key}")] = enabled }
+    }
+
+    fun contestReminderMinutes(platform: ContestPlatform): Flow<List<Int>> =
+        if (platform == ContestPlatform.LEETCODE) platformReminderMinutes(ReminderKind.CONTESTS)
+        else context.dataStore.data.map {
+            platformReminderValues(it[stringPreferencesKey("contest_minutes_${platform.key}")], ReminderKind.CONTESTS)
+        }.distinctUntilChanged()
+
+    suspend fun setContestReminderMinutes(platform: ContestPlatform, minutes: List<Int>) {
+        if (platform == ContestPlatform.LEETCODE) {
+            setPlatformReminderMinutes(ReminderKind.CONTESTS, minutes)
+            return
+        }
+        require(minutes.size <= com.streakguard.app.schedule.ReminderSchedule.MAX_REMINDERS)
+        require(minutes.distinct().size == minutes.size && minutes.all { it in 1..ReminderKind.CONTESTS.maxMinutes })
+        context.dataStore.edit {
+            it[stringPreferencesKey("contest_minutes_${platform.key}")] = minutes.sortedDescending().joinToString(",")
+        }
     }
 
     private fun platformReminderValues(raw: String?, kind: com.streakguard.app.schedule.ReminderKind): List<Int> =
