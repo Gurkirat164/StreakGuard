@@ -6,31 +6,52 @@
    </configuration>
    <components>
       <component group="androidx.activity" name="activity-compose" version="1.13.0">
+         <artifact name="activity-compose-1.13.0-samples-sources.jar">
+            <sha256 value="95289ac1dcb6073b439d440fe43935ad8e4a513a5511b66a647e678142dd45f0" origin="Existing Gradle dependency cache" />
+         </artifact>
+         <artifact name="activity-compose-1.13.0-sources.jar">
+            <sha256 value="968cda8fb2bf4c80f952b442d05657773e6e373507700e621d1092d43b6751c5" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="activity-compose-1.13.0.aar">
             <sha256 value="2b5da3033d4924e833868e140c3edfc0c03208710b6b9fb2c9d9a47560ba55fa" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.activity" name="activity-ktx" version="1.13.0">
+         <artifact name="activity-ktx-1.13.0-sources.jar">
+            <sha256 value="e3201cf6c56fade2fc70e2f70408260992b83ddf0ccf4b69221a98ae26c02d74" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="activity-ktx-1.13.0.aar">
             <sha256 value="b5541dc5f74e35389f1e9fdca8b5770c49d2c1360de16f398ce5c1e07a003244" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.activity" name="activity" version="1.13.0">
+         <artifact name="activity-1.13.0-sources.jar">
+            <sha256 value="c7cf1b2e315e08867b10ef4505945d1993d90281445c65b929e81b9420216ce9" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="activity-1.13.0.aar">
             <sha256 value="bd4f19a5f00effed0eecad0a310b1f2169b9fc66236a3ba743a222eb77747ee1" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.annotation" name="annotation-experimental" version="1.4.1">
+         <artifact name="annotation-experimental-1.4.1-sources.jar">
+            <sha256 value="783a221a7c1093ff8932053998a69a24489f7930806a32b55366108146d29c1d" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="annotation-experimental-1.4.1.aar">
             <sha256 value="6bd4c7c7476f8260cd3bdbb81183583e93fc9f790c27dea7dc314181cbf87aa0" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.annotation" name="annotation-experimental" version="1.5.0">
+         <artifact name="annotation-experimental-1.5.0-sources.jar">
+            <sha256 value="14ceae6e5b3c418bb7c295fbff215d20fd177e980a43fd56e86df9efe1a754d6" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="annotation-experimental-1.5.0.aar">
             <sha256 value="02b0a4256618f85386c92e5cec166dc7f300820888a290227a3c0c65b82cbb36" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.annotation" name="annotation-jvm" version="1.10.0">
+         <artifact name="annotation-jvm-1.10.0-sources.jar">
+            <sha256 value="4f093265c2f99d314a5e161d748100588c49663b098a8a031aa173315c530ef7" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="annotation-jvm-1.10.0.jar">
             <sha256 value="ddd072ddbb553178e205517ce777b2f05aa9e412982d9ecb4eedc74f1212f697" origin="Existing Gradle dependency cache" />
          </artifact>
@@ -41,226 +62,412 @@
          </artifact>
       </component>
       <component group="androidx.appcompat" name="appcompat-resources" version="1.7.0">
+         <artifact name="appcompat-resources-1.7.0-sources.jar">
+            <sha256 value="cacf441fbbec0ebf12b4308bbeeb9a7389387c35a66f13bd2551dc328cf33ead" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="appcompat-resources-1.7.0.aar">
             <sha256 value="55b6778602680f3c288ce350a2c2d3dd158d97dbffc63476275826655582c388" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.arch.core" name="core-common" version="2.2.0">
+         <artifact name="core-common-2.2.0-sources.jar">
+            <sha256 value="563d430880d847890029234386ef03adb95403c34f3c9dec3a7002e2f4007ae4" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="core-common-2.2.0.jar">
             <sha256 value="65308a06b1c00ee186cb9e19321383f043b993813f1522c47f4a3e3303bdba41" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.arch.core" name="core-runtime" version="2.2.0">
+         <artifact name="core-runtime-2.2.0-sources.jar">
+            <sha256 value="4adaab3a8ab711634d566d2e239e199af8b5ac92c1de85540dc34c7040754e96" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="core-runtime-2.2.0.aar">
             <sha256 value="a1be5e0caa2b07623862af6ae21b3ab0718123245184d0e30dea81b53f990a47" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.autofill" name="autofill" version="1.0.0">
+         <artifact name="autofill-1.0.0-sources.jar">
+            <sha256 value="05d18219a30b897f96b2eed2480329ce48da34cfba6416ecfde1289674a1f35f" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="autofill-1.0.0.aar">
             <sha256 value="c9468f56e05006ea151a426c54957cd0799b8b83a579d2846dd22061f33e5ecd" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.collection" name="collection-jvm" version="1.5.0">
+         <artifact name="collection-jvm-1.5.0-sources.jar">
+            <sha256 value="bcc6197ec5fb349e86ae3ba6c94b164d3a9ac5a03d9f9c235d7c4eb24e5878b3" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="collection-jvm-1.5.0.jar">
             <sha256 value="70b35924e4babcdffa37d0e575ee039c56a2d97123342624c48b603233704341" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.collection" name="collection-ktx" version="1.5.0">
+         <artifact name="collection-ktx-1.5.0-sources.jar">
+            <sha256 value="335a9cd93dcb4afab7c4daa34d5d4e24b38443ccef4ae5fffdfd6cf4f718b01e" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="collection-ktx-1.5.0.jar">
             <sha256 value="939b4a8697640e77d83e4e8b4c4a9d18f8130198c5961194af8dd9db9dc7c353" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.compose.animation" name="animation-android" version="1.12.1">
+         <artifact name="animation-1.12.1-samples-sources.jar">
+            <sha256 value="f8f99f503f7a662a22078a2eda1e7ed2eceacfcd1191bf22f06ee445da284e9c" origin="Existing Gradle dependency cache" />
+         </artifact>
+         <artifact name="animation-android-1.12.1-sources.jar">
+            <sha256 value="4304de567bb8fedb46b266ee3d3b4abfaddf6b7cbb7e6857475ec7b436e47435" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="animation.aar">
             <sha256 value="4a619ca869b9724e9cf6127ead53d8fb7dd8601a931c4006b15caf5bb3bf19f8" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.compose.animation" name="animation-core-android" version="1.12.1">
+         <artifact name="animation-core-1.12.1-samples-sources.jar">
+            <sha256 value="27b91e37886a30691ab276a1a864dd13b1b570f318caa6a41bba2bba8e6217fe" origin="Existing Gradle dependency cache" />
+         </artifact>
+         <artifact name="animation-core-android-1.12.1-sources.jar">
+            <sha256 value="abe91405f6a604c16f50e66677b584faf2018cc64d236ad23ac0f1c154a89301" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="animation-core.aar">
             <sha256 value="29e26959b2c5645c53a42aa8302570bf8cc3644755d6ca97bf1028d08a665b97" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.compose.foundation" name="foundation-android" version="1.12.1">
+         <artifact name="foundation-1.12.1-samples-sources.jar">
+            <sha256 value="96ff8cb9129ff31a70a0ec19fd5a418576e24b8fa612f072e4207c6ef2f628f6" origin="Existing Gradle dependency cache" />
+         </artifact>
+         <artifact name="foundation-android-1.12.1-sources.jar">
+            <sha256 value="5b58cea5db2583142e4b4b39dce10cbd75722bd06ab35161f06f987be90a53f1" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="foundation.aar">
             <sha256 value="444749ea7b5a563e530504b9035c87e47ed0fb62b9f7ba00e90af8aa81e6bfb8" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.compose.foundation" name="foundation-layout-android" version="1.12.1">
+         <artifact name="foundation-layout-1.12.1-samples-sources.jar">
+            <sha256 value="0cc82c01f01b38f3528a6568c8071d67c50a6215e333eabbbd535d9b386f7381" origin="Existing Gradle dependency cache" />
+         </artifact>
+         <artifact name="foundation-layout-android-1.12.1-sources.jar">
+            <sha256 value="479c11250bf673510788d95e40b971134cdba19599f9d5775d8f14780cfe1b44" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="foundation-layout.aar">
             <sha256 value="274370a88621e001417e76c2d862ffad61ebc8ca2d9f151c7b60dd02d65ebe51" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.compose.material" name="material-icons-core-android" version="1.7.8">
+         <artifact name="material-icons-core-1.7.8-samples-sources.jar">
+            <sha256 value="262d79cf95faf69f89988b01d568d48b69742a95b0959b9238e2e797457938fa" origin="Existing Gradle dependency cache" />
+         </artifact>
+         <artifact name="material-icons-core-android-1.7.8-sources.jar">
+            <sha256 value="14db888d2f698178799a4c18a58bb134b3e98063c6748c443b339044e0145432" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="material-icons-core-release.aar">
             <sha256 value="332c06b25e662cc417fb087e76b8faa5cb249f4992ffa3360084a3d4ab882284" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.compose.material" name="material-ripple-android" version="1.12.1">
+         <artifact name="material-ripple-android-1.12.1-sources.jar">
+            <sha256 value="65b50cad7a19b27d55e319536478069bef9e7b185c55a5363f8660fcef7bab93" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="material-ripple.aar">
             <sha256 value="795d8742165875ee96383ca64ff4cd8bc12b83efb0918f68472e7c2f9d5826df" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.compose.material3" name="material3-android" version="1.4.0">
+         <artifact name="material3-1.4.0-samples-sources.jar">
+            <sha256 value="699d0ca959a2705434836bfac343d20cdb2973e9dc23656fa9c0993a8b54909b" origin="Existing Gradle dependency cache" />
+         </artifact>
+         <artifact name="material3-android-1.4.0-sources.jar">
+            <sha256 value="3e3209422a382566a780e2c1410edd866e4474498098fdbcf942c690ade1ddaa" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="material3.aar">
             <sha256 value="3a37e8b36df3822fe1e6059f0f9fafda8800388860477624ac1b9422c418a36e" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.compose.runtime" name="runtime-android" version="1.12.1">
+         <artifact name="runtime-1.12.1-samples-sources.jar">
+            <sha256 value="e18ea05c4bebbdca433f3578e9e88501222a110883cbc5d5cbb5c7b0e084d7c7" origin="Existing Gradle dependency cache" />
+         </artifact>
+         <artifact name="runtime-android-1.12.1-sources.jar">
+            <sha256 value="645edc8a6d5054f3de00cb097d3fc1f6d0d8e5a75a0f21cec04cbeb77c57d989" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="runtime.aar">
             <sha256 value="1701a61d06d2f6144f2cd8b015abbc5ad6952eacb70c24c208cdfd2bb188dde7" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.compose.runtime" name="runtime-annotation-android" version="1.12.1">
+         <artifact name="runtime-annotation-1.12.1-samples-sources.jar">
+            <sha256 value="728e5ed27524324dc79b771f67891f711058041ef3d6b805edbe0e4c0fea3fd4" origin="Existing Gradle dependency cache" />
+         </artifact>
+         <artifact name="runtime-annotation-android-1.12.1-sources.jar">
+            <sha256 value="faddbe6240e43542fcccfb4106f15b36494facbd81dc18e58124c1327dfe4fb1" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="runtime-annotation.aar">
             <sha256 value="071d6200f5f34ffb5ce69cc19ee8db577c188832bb472779213d4633eca26565" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.compose.runtime" name="runtime-retain-android" version="1.12.1">
+         <artifact name="runtime-retain-1.12.1-samples-sources.jar">
+            <sha256 value="1b76c3cdfc41207bc6f36c7b1a5f60e6917b09fc3bf5f68a090ae878cf2370b7" origin="Existing Gradle dependency cache" />
+         </artifact>
+         <artifact name="runtime-retain-android-1.12.1-sources.jar">
+            <sha256 value="6dab377d2582f7a2b7fcea90dda660ef49f6560081b899bb81e0b597cfa01dfc" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="runtime-retain.aar">
             <sha256 value="6e32111eed0f67ef2ae70c2d9c83cb6bfb54095fe2fb2fdc800febd14d0d7a61" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.compose.runtime" name="runtime-saveable-android" version="1.12.1">
+         <artifact name="runtime-saveable-1.12.1-samples-sources.jar">
+            <sha256 value="d0bd72443e52be73b831a94052e2a1fa733d6dfbbfa9ff57c67075b75c02de0d" origin="Existing Gradle dependency cache" />
+         </artifact>
+         <artifact name="runtime-saveable-android-1.12.1-sources.jar">
+            <sha256 value="305dfb9a5cdad3c53ba6297db6f96ca9c0d9f1856f83874ee12cc7fb7d028699" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="runtime-saveable.aar">
             <sha256 value="0c83d47820fbc8ffb6e3e49311ccd4755676d6f94bb8c6d8564ab4c799df8779" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.compose.ui" name="ui-android" version="1.12.1">
+         <artifact name="ui-1.12.1-samples-sources.jar">
+            <sha256 value="02f60dc62877f0c9fc2ec016dc50f76643477495d9537620ebc4298f977c2f61" origin="Existing Gradle dependency cache" />
+         </artifact>
+         <artifact name="ui-android-1.12.1-sources.jar">
+            <sha256 value="8ddde80690da97cd840c6f8f59c608701f9e42c245f12f0eabc1434db57e0273" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="ui.aar">
             <sha256 value="3f1ae17e237d9dc0a2a0f42cb04b85b8de6e12f67adc5f5c12173fe31e501cb2" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.compose.ui" name="ui-geometry-android" version="1.12.1">
+         <artifact name="ui-geometry-android-1.12.1-sources.jar">
+            <sha256 value="8b4ab7f4776d1e1d78fbdde46637bfe51f01e365d13d5253b905bf3f0361b0e0" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="ui-geometry.aar">
             <sha256 value="09a23c76f5d52ea5ec61d4a78d4876940f0f033c975e5c604246f89a63532754" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.compose.ui" name="ui-graphics-android" version="1.12.1">
+         <artifact name="ui-graphics-1.12.1-samples-sources.jar">
+            <sha256 value="b3340db60b9ef81fc81200ff1d26a8bd662ff5375c9b7ee67e3e5bc9629ca8da" origin="Existing Gradle dependency cache" />
+         </artifact>
+         <artifact name="ui-graphics-android-1.12.1-sources.jar">
+            <sha256 value="f488fa1e995113d6acf9011f66d347f8f0fb12db303460adab72f923de747591" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="ui-graphics.aar">
             <sha256 value="1e6451f05ad569e306e7022b3c41d16aa75080bb2c99b59c4d67e7dbf6f428e7" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.compose.ui" name="ui-text-android" version="1.12.1">
+         <artifact name="ui-text-1.12.1-samples-sources.jar">
+            <sha256 value="2540d3b6b926b0dc2047e93c62b30b954ab865d3f58870463925141323b3c85b" origin="Existing Gradle dependency cache" />
+         </artifact>
+         <artifact name="ui-text-android-1.12.1-sources.jar">
+            <sha256 value="f40f267cc1bbf7315e37916d6baf818dd7791b42db6dc238303a8b48471aa292" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="ui-text.aar">
             <sha256 value="e710a5776966537df09a2e5c4ca1dacc14ca11d7b20a6af16c0e992ddd3aecd3" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.compose.ui" name="ui-tooling-android" version="1.12.1">
+         <artifact name="ui-tooling-1.12.1-samples-sources.jar">
+            <sha256 value="f8f99f503f7a662a22078a2eda1e7ed2eceacfcd1191bf22f06ee445da284e9c" origin="Existing Gradle dependency cache" />
+         </artifact>
+         <artifact name="ui-tooling-android-1.12.1-sources.jar">
+            <sha256 value="e5c109e5620c129fd1451c7aa93dfe51b5aa958bb9a15160222583bd02bbacc7" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="ui-tooling.aar">
             <sha256 value="49584245c4dcba25b0edad0b770c193a6e8fe79da15c2f5be653db5552969bc5" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.compose.ui" name="ui-tooling-data-android" version="1.12.1">
+         <artifact name="ui-tooling-data-android-1.12.1-sources.jar">
+            <sha256 value="15bd233ef3b0a78070336ce95e4831884c8d21e3d3b91295ac7c84e39c081517" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="ui-tooling-data.aar">
             <sha256 value="2b664eb063aedc3c07af2bdd912c8afa097abe323d4b43ee7f03657cd1ca5d22" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.compose.ui" name="ui-tooling-preview-android" version="1.12.1">
+         <artifact name="ui-tooling-preview-1.12.1-samples-sources.jar">
+            <sha256 value="fab70bf50da5a9ed84717ae7d6ee496a44f9ff4deba3624ca840ab390da4ffc6" origin="Existing Gradle dependency cache" />
+         </artifact>
+         <artifact name="ui-tooling-preview-android-1.12.1-sources.jar">
+            <sha256 value="6ed282c27ce7e8032e7ffb4dc4f58cac729dc1ad297a0564e9d1a2a73f30f2dd" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="ui-tooling-preview.aar">
             <sha256 value="e5d8e697fcfda732734e01168296682682d31e085b77ec8245e72badbc673686" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.compose.ui" name="ui-unit-android" version="1.12.1">
+         <artifact name="ui-unit-1.12.1-samples-sources.jar">
+            <sha256 value="fdcf3d785b1f0fad25368f9152c1c1e03c02071ee3e9155f998752f1abfa2300" origin="Existing Gradle dependency cache" />
+         </artifact>
+         <artifact name="ui-unit-android-1.12.1-sources.jar">
+            <sha256 value="c6e2ea6314bfc45e27c5f28fda333afe2ed76748a004eec95f86cbdab099a6ff" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="ui-unit.aar">
             <sha256 value="97d2bf062395d981435bc8d571b1d5d75587a7f26f3444671b2287f233e18ae7" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.compose.ui" name="ui-util-android" version="1.12.1">
+         <artifact name="ui-util-android-1.12.1-sources.jar">
+            <sha256 value="78ecea99219f527b216dc744c4188735fdf5755055d0313f6ea78dcb8f060390" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="ui-util.aar">
             <sha256 value="cd47f06626c19a06086e16823a32e49e0a0c7d903451668da2f777d063507aa5" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.concurrent" name="concurrent-futures-ktx" version="1.1.0">
+         <artifact name="concurrent-futures-ktx-1.1.0-sources.jar">
+            <sha256 value="1490f45d9a2a3781548eca5231629f378828d685b3b035fb07e29a287e930165" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="concurrent-futures-ktx-1.1.0.jar">
             <sha256 value="1968bf52039e38636aa6f114cd17d7256919d1e8997417716fef9d1da1f24d85" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.concurrent" name="concurrent-futures" version="1.1.0">
+         <artifact name="concurrent-futures-1.1.0-sources.jar">
+            <sha256 value="cc06fb6045a6c066f50e237a3c2126bc88c16d358a57b3612ba633c9f530b0a0" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="concurrent-futures-1.1.0.jar">
             <sha256 value="0ce067c514a0d1049d1bebdf709e344ed3266fe9744275682937cdcb13334e9e" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.core" name="core-ktx" version="1.19.1">
+         <artifact name="core-ktx-1.19.1-sources.jar">
+            <sha256 value="fb591a23600d0c3dd2b8ad3c330bf830ff607fd9e751303173a8180af211e2d5" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="core-ktx-1.19.1.aar">
             <sha256 value="9a3e2919e64026ad18b42bf9931e8fea90a6a70e95e13a26519841e926fe5913" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.core" name="core-splashscreen" version="1.2.0">
+         <artifact name="core-splashscreen-1.2.0-sources.jar">
+            <sha256 value="e4adb7d0043ff1caad9e336bc60bfde04191d2e077301a1a98f37335ebc51c0e" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="core-splashscreen-1.2.0.aar">
             <sha256 value="5ace865c4eb7e0f24369790d2c76eddafd0dbb1ebea3288f55c18d9605ea0ee0" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.core" name="core-viewtree" version="1.0.0">
+         <artifact name="core-viewtree-1.0.0-sources.jar">
+            <sha256 value="7026f2086f667720c43d4ca6bc58ab016d122ae0a404ca94e5fef6a7090e0984" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="core-viewtree-1.0.0.aar">
             <sha256 value="dc1b678d58ebcf2bfa1587be68ff826694ce3d221251b9ef30d4d4b36297e6de" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.core" name="core" version="1.19.1">
+         <artifact name="core-1.19.1-samples-sources.jar">
+            <sha256 value="a487797562cc32e1233334574ca1681d36063ec9a4399c44e9d007a633dcd3a3" origin="Existing Gradle dependency cache" />
+         </artifact>
+         <artifact name="core-1.19.1-sources.jar">
+            <sha256 value="dabdcce52939de70764cf967c7844da2222830d6a17ae20eefb41b2051964712" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="core-1.19.1.aar">
             <sha256 value="08108ea780205bd54603088a62a6dd5378f63bd25542674be24cd4cdb8191a09" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.customview" name="customview-poolingcontainer" version="1.0.0">
+         <artifact name="customview-poolingcontainer-1.0.0-sources.jar">
+            <sha256 value="0715571baa86e8f7683fcc1d59fe2881c5e8603af9ff212c82423ae098d34c62" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="customview-poolingcontainer-1.0.0.aar">
             <sha256 value="3584102fc49bf399c56e3b7be4bfe12000c46112320cd8cf85cc0a8f93f3e752" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.databinding" name="databinding-common" version="9.4.1">
+         <artifact name="databinding-common-9.4.1-sources.jar">
+            <sha256 value="1fffe5f560c73547df8c451fe47a7943463be3a8bbe72b9c49683fde9ab2fe21" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="databinding-common-9.4.1.jar">
             <sha256 value="82816382a2a9dec4f0ab17c79cef08a9e4fe4b97d896ac20d7f215b6dd788b18" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.databinding" name="databinding-compiler-common" version="9.4.1">
+         <artifact name="databinding-compiler-common-9.4.1-sources.jar">
+            <sha256 value="af3da8b458222a1a00e83fa969610bdaf9fac9ce13c91232a0bd70681e5522d0" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="databinding-compiler-common-9.4.1.jar">
             <sha256 value="b955b6201867f00dbfc36f781801e908ac601965547f479970f320639b41b77e" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.datastore" name="datastore-android" version="1.2.1">
+         <artifact name="datastore-android-1.2.1-sources.jar">
+            <sha256 value="f0a65afc7aa9cf0aeb2104eccf4fbc038302b8d08aaaf88ddbb54278c04e7b58" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="datastore.aar">
             <sha256 value="c4cc022986cce743a70ef6d0b6f8904c8fcab48ed3a5ff784202788400e0f679" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.datastore" name="datastore-core-android" version="1.2.1">
+         <artifact name="datastore-core-android-1.2.1-sources.jar">
+            <sha256 value="a1afa28704c24bb48d4e9b33aa4456aec8e222d8f7ac4c64ee9441f3eac98886" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="datastore-core.aar">
             <sha256 value="435edad7bcb1fbb1a2a46de7be4d6daf299479b3328ebf757ebdfe02810cbdd8" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.datastore" name="datastore-core-okio-jvm" version="1.2.1">
+         <artifact name="datastore-core-okio-jvm-1.2.1-sources.jar">
+            <sha256 value="0c4f2ea799f747175798b8669e1aab83db7ed2344199bd973a6db640c7cdba46" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="datastore-core-okio-jvm-1.2.1.jar">
             <sha256 value="7ade6239a67674834f5724428e772c4176229ed30be253ac7e52082a2907ee05" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.datastore" name="datastore-preferences-android" version="1.2.1">
+         <artifact name="datastore-preferences-android-1.2.1-sources.jar">
+            <sha256 value="f92e40d8468d322742f4e030d256ac1c496437ab6f3c9cf42212cb325f972655" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="datastore-preferences.aar">
             <sha256 value="de190899336602569b33a31b7fab616a457747a80fc01efc1b0c9f7228d80260" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.datastore" name="datastore-preferences-core-android" version="1.2.1">
+         <artifact name="datastore-preferences-core-android-1.2.1-sources.jar">
+            <sha256 value="1110e6c688b5f9a59158117b0d934933112cf318e41d2c21b26c1572062a9b7d" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="datastore-preferences-core.aar">
             <sha256 value="48c2235e576fb015f861726e79ee9474948e37da31d2c887c16ebeb46817059f" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.datastore" name="datastore-preferences-external-protobuf" version="1.2.1">
+         <artifact name="datastore-preferences-external-protobuf-1.2.1-sources.jar">
+            <sha256 value="c4f5c4b4ea4e5e07aa310349c7914f0c214885def7296c2ad28e81200683be26" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="datastore-preferences-external-protobuf-1.2.1.jar">
             <sha256 value="4f09ba7fca2a073a5c5527a9b637582b93e262c2b6a89977c584d28cea838ebc" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.datastore" name="datastore-preferences-proto" version="1.2.1">
+         <artifact name="datastore-preferences-proto-1.2.1-sources.jar">
+            <sha256 value="99c77605ede131ad7b3babdc5e10baf617003f2d63faa270cbadb6c5db833c54" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="datastore-preferences-proto-1.2.1.jar">
             <sha256 value="d9bbd94f78e9a6c93308eed26b8a7ed46b1f128a19c282fe36f96804e9d7c184" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.emoji2" name="emoji2" version="1.4.0">
+         <artifact name="emoji2-1.4.0-sources.jar">
+            <sha256 value="5db44eec9cee653ba403f0e88a02ce41ab6301a0b7dd7cb35fc32f9747f2228b" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="emoji2-1.4.0.aar">
             <sha256 value="433febd3434a45667176c76a64f3f205ca6335a6b544c5b5d57f25a38a375242" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.graphics" name="graphics-path" version="1.0.1">
+         <artifact name="graphics-path-1.0.1-sources.jar">
+            <sha256 value="9f1b5995b9577a8876525c3411ebb2a49f9ef0e875f6aec3059e807596dc6ca6" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="graphics-path-1.0.1.aar">
             <sha256 value="8ca4032b6d79b351f0b59ad4b580eddbb9423e1652f7c958830687f1eee2ec03" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.interpolator" name="interpolator" version="1.0.0">
+         <artifact name="interpolator-1.0.0-sources.jar">
+            <sha256 value="fa13ada71fe7bd9461f622f418e7c16a18e85da7708fb505c75229a9b8830345" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="interpolator-1.0.0.aar">
             <sha256 value="33193135a64fe21fa2c35eec6688f1a76e512606c0fc83dc1b689e37add7732a" origin="Existing Gradle dependency cache" />
          </artifact>
@@ -274,111 +481,201 @@
          </artifact>
       </component>
       <component group="androidx.lifecycle" name="lifecycle-common-jvm" version="2.11.0">
+         <artifact name="lifecycle-common-jvm-2.11.0-sources.jar">
+            <sha256 value="5865f0584cd7b3d5769a46b4d0ad2486a73ca681450997cea45a574dae5865fc" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="lifecycle-common-jvm-2.11.0.jar">
             <sha256 value="e6a66e67b9f63a0fb6344f165c1d872376e5fe6d235bffb138af45122cf452a9" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.lifecycle" name="lifecycle-livedata-core-ktx" version="2.11.0">
+         <artifact name="lifecycle-livedata-core-ktx-2.11.0-sources.jar">
+            <sha256 value="20e0447343b348bc66275a8601ee4fc95bd83624620155e6ac7b2f80fe0aeafd" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="lifecycle-livedata-core-ktx-2.11.0.aar">
             <sha256 value="408fac99b61a7ca9d0620f4f24891f85c14ee007cfd027abc3df759a31b0086a" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.lifecycle" name="lifecycle-livedata-core" version="2.11.0">
+         <artifact name="lifecycle-livedata-core-2.11.0-sources.jar">
+            <sha256 value="2a7e7f5ac6c3716d214cbeb2b6459c3d9de74e4fa169f99c198210626c701cba" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="lifecycle-livedata-core-2.11.0.aar">
             <sha256 value="39b26ef1e081fc88d7054ff1a63d0a5d71876373c33a711ab789c8228d025ad1" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.lifecycle" name="lifecycle-livedata" version="2.11.0">
+         <artifact name="lifecycle-livedata-2.11.0-sources.jar">
+            <sha256 value="17b5c634db9da69c4d0d50d4d23ec83961a119aa5eb8ae7fce2d75ca9bbd2e89" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="lifecycle-livedata-2.11.0.aar">
             <sha256 value="1bc28e40e06ff5e0478b9276ca6287ce6993415b70910745ac916b14dec9b72f" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.lifecycle" name="lifecycle-process" version="2.11.0">
+         <artifact name="lifecycle-process-2.11.0-sources.jar">
+            <sha256 value="c6b0698468374c6f26b817726d85f32ff8b3a4068d7872a9fe88bf85ed856aa4" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="lifecycle-process-2.11.0.aar">
             <sha256 value="9743f0c7baf27d34497b7e9a1cd497d8260251b03124507963abfaad66c3f552" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.lifecycle" name="lifecycle-runtime-android" version="2.11.0">
+         <artifact name="lifecycle-runtime-android-2.11.0-sources.jar">
+            <sha256 value="2606b753031b51b71d7a5f36ff6596fd410e886bda4ef3487a7ee2bd2bdfab34" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="lifecycle-runtime.aar">
             <sha256 value="8711865f8d3603bc05decc03bb42aab2faa8d8bc55b3b12a0a8e516b562b60ca" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.lifecycle" name="lifecycle-runtime-compose-android" version="2.11.0">
+         <artifact name="lifecycle-runtime-compose-2.11.0-samples-sources.jar">
+            <sha256 value="a704d9a7753899d7fa191e6403cc2bd99e45312a6222794382cddaae81730471" origin="Existing Gradle dependency cache" />
+         </artifact>
+         <artifact name="lifecycle-runtime-compose-android-2.11.0-sources.jar">
+            <sha256 value="cf5f16f185038e6a7b6df511d383713658a6faa2548ca9fded349506cefc0fb9" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="lifecycle-runtime-compose.aar">
             <sha256 value="7b31489e6e162143c481f14e1ae5a4dc089f8ec58e65976a0502b910c641987f" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.lifecycle" name="lifecycle-runtime-ktx-android" version="2.11.0">
+         <artifact name="lifecycle-runtime-ktx-android-2.11.0-sources.jar">
+            <sha256 value="c5df5b7bfa9c6d61ef14047bd9de207db688188c0d5d7b5f5c4ad6613806b1fc" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="lifecycle-runtime-ktx.aar">
             <sha256 value="1fead96607f8b4ebd2bc5840c6fcf08b09fc47ceb1665e4b381dce80b19f32a0" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.lifecycle" name="lifecycle-service" version="2.11.0">
+         <artifact name="lifecycle-service-2.11.0-sources.jar">
+            <sha256 value="410a1cb6445741450582a7a4071537c87912780185eec763911d183b73384584" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="lifecycle-service-2.11.0.aar">
             <sha256 value="262c24e5218c19610c12a07465cf34e2e45b9cf63eb10471013f6ba01ff18522" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.lifecycle" name="lifecycle-viewmodel-android" version="2.11.0">
+         <artifact name="lifecycle-viewmodel-android-2.11.0-sources.jar">
+            <sha256 value="3ba1dccabb890c96053b81817f92065a309ea979e2ef77e4168c4596d966392b" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="lifecycle-viewmodel.aar">
             <sha256 value="509aa5c0711e61a1571024b4f8431dc9aa20960d23cbadb01f21a33fd864352a" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.lifecycle" name="lifecycle-viewmodel-compose-android" version="2.11.0">
+         <artifact name="lifecycle-viewmodel-compose-2.11.0-samples-sources.jar">
+            <sha256 value="4adb019421f16b3889b668acebca94ab37136cc8fe2d3af9c5a994309b279aa4" origin="Existing Gradle dependency cache" />
+         </artifact>
+         <artifact name="lifecycle-viewmodel-compose-android-2.11.0-sources.jar">
+            <sha256 value="1197bae93e66a8c55ab6ff29a2c5a6b30a8d64ad563de874c28a2c0054630dce" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="lifecycle-viewmodel-compose.aar">
             <sha256 value="2bafd402807bd4af05c06cf58c48cbdad09521e2145273faae90908b7712f689" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.lifecycle" name="lifecycle-viewmodel-ktx" version="2.11.0">
+         <artifact name="lifecycle-viewmodel-ktx-2.11.0-sources.jar">
+            <sha256 value="f15c9fbd9ade832f04d2deed9cdc1732697e63b8c34ffae0ada712197abcc6ec" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="lifecycle-viewmodel-ktx-2.11.0.aar">
             <sha256 value="230af6c866076d320d92c22c7c44bb52afca97f6892ddf987e2906ef2919998f" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.lifecycle" name="lifecycle-viewmodel-savedstate-android" version="2.11.0">
+         <artifact name="lifecycle-viewmodel-savedstate-2.11.0-samples-sources.jar">
+            <sha256 value="db875f4851cbc4a6c89085aa0acc8b9517c9df7ad2c987da1c9111c2121247bb" origin="Existing Gradle dependency cache" />
+         </artifact>
+         <artifact name="lifecycle-viewmodel-savedstate-android-2.11.0-sources.jar">
+            <sha256 value="9382c25fea183f742ce34ebce119436e36eb911d60c3a999409831a2941f7b14" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="lifecycle-viewmodel-savedstate.aar">
             <sha256 value="1761707c1ddee002bd97e1a0889a5016f7cd6bd8e0b6b069bcba8b2523d63723" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.navigation" name="navigation-common-android" version="2.10.2">
+         <artifact name="navigation-common-android-2.10.2-sources.jar">
+            <sha256 value="655908c1e630abe26842b2a209ce2dc60073a35c1dbbb2930bb80361a628c40c" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="navigation-common.aar">
             <sha256 value="b231c0345d98d62de551ea5ffd94a955910ac2bb3cc61ae94fca4219e7c323f2" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.navigation" name="navigation-compose-android" version="2.10.2">
+         <artifact name="navigation-compose-2.10.2-samples-sources.jar">
+            <sha256 value="dcc551b65f2251019ee4ca529d0cfe9d0d38d8b9f1c907178ab475d186a9890b" origin="Existing Gradle dependency cache" />
+         </artifact>
+         <artifact name="navigation-compose-android-2.10.2-sources.jar">
+            <sha256 value="0796675d1640a356e8065f69410d9e7c75747cd38f067fd03ea1816f0192a416" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="navigation-compose.aar">
             <sha256 value="659fd5bb30acf15f52c5a21475cf85618af603aca78660110e514b2df7df3110" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.navigation" name="navigation-runtime-android" version="2.10.2">
+         <artifact name="navigation-runtime-android-2.10.2-sources.jar">
+            <sha256 value="bbf09fc4da041b29c915dd19c3d046602b09aec899d54aaee715ce217a4a9b1e" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="navigation-runtime.aar">
             <sha256 value="91a240425d3ea6702e5d8eabef52d23155e5856f6528ea33f06a5f60e3ef4b4f" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.navigationevent" name="navigationevent-android" version="1.0.0">
+         <artifact name="navigationevent-1.0.0-samples-sources.jar">
+            <sha256 value="df63ae9684f469f4538795438481b802b394d365566b5af25487e0eef2f4ac6f" origin="Existing Gradle dependency cache" />
+         </artifact>
+         <artifact name="navigationevent-android-1.0.0-sources.jar">
+            <sha256 value="1771b427dc8974d4dc07975ddb52b611cd0d5bd8115de6e49a6fa8762e0f13a1" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="navigationevent.aar">
             <sha256 value="cda4bb83d1c892a208732e99c2d59e4f247ab5c23a1d2524fc004db2e4e9a780" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.navigationevent" name="navigationevent-android" version="1.1.2">
+         <artifact name="navigationevent-1.1.2-samples-sources.jar">
+            <sha256 value="df63ae9684f469f4538795438481b802b394d365566b5af25487e0eef2f4ac6f" origin="Existing Gradle dependency cache" />
+         </artifact>
+         <artifact name="navigationevent-android-1.1.2-sources.jar">
+            <sha256 value="f089d4ea9953c8db3b00829a751c4997300685cb597d604444952ff3ff130ffe" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="navigationevent.aar">
             <sha256 value="40a357103ab703762bf434f424a8486be18652b4aa25110f0d635a4cef5dcd63" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.navigationevent" name="navigationevent-compose-android" version="1.0.0">
+         <artifact name="navigationevent-compose-1.0.0-samples-sources.jar">
+            <sha256 value="df63ae9684f469f4538795438481b802b394d365566b5af25487e0eef2f4ac6f" origin="Existing Gradle dependency cache" />
+         </artifact>
+         <artifact name="navigationevent-compose-android-1.0.0-sources.jar">
+            <sha256 value="0781754e368262504f08e63eabcf580e58cb73f6126c9484f64da6a1e0d1cfcf" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="navigationevent-compose.aar">
             <sha256 value="5cee018dbe130b538d2c43cc6f383a109a98f19ba9c8d7a6dda8ca90a2034671" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.navigationevent" name="navigationevent-compose-android" version="1.1.2">
+         <artifact name="navigationevent-compose-1.1.2-samples-sources.jar">
+            <sha256 value="df63ae9684f469f4538795438481b802b394d365566b5af25487e0eef2f4ac6f" origin="Existing Gradle dependency cache" />
+         </artifact>
+         <artifact name="navigationevent-compose-android-1.1.2-sources.jar">
+            <sha256 value="d643f7507fcc2ebe67c98bdce1d4b37582154960bf53f0b4ac9c70881e52cdc1" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="navigationevent-compose.aar">
             <sha256 value="ac9773dc9076d3b035ccf5494316d78a5f9abc18a8fa73fb211f92957286e1aa" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.profileinstaller" name="profileinstaller" version="1.4.0">
+         <artifact name="profileinstaller-1.4.0-sources.jar">
+            <sha256 value="7b8637080b47188656fd54dab66e9270334242d277d2a8e3c46691c3afa152a0" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="profileinstaller-1.4.0.aar">
             <sha256 value="d502141fcce902430f62b674c32aecd0f75262e7ee2cd15c74adb617cd13130a" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.room" name="room-common-jvm" version="2.8.5">
+         <artifact name="room-common-jvm-2.8.5-sources.jar">
+            <sha256 value="0fb9ee608cd868370402f0a055e593f5710509fb2cb5ee6a47bd9faf314c244b" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="room-common-jvm-2.8.5.jar">
             <sha256 value="dc7b4e1a75a790f29c97afd5516b8bf8002d9b6e83e295bc569b33566f3b1ec0" origin="Existing Gradle dependency cache" />
          </artifact>
@@ -399,6 +696,9 @@
          </artifact>
       </component>
       <component group="androidx.room" name="room-ktx" version="2.8.5">
+         <artifact name="room-ktx-2.8.5-sources.jar">
+            <sha256 value="8899d9cfe91cf4ba3bfb82dd7510447bc47f01cde9b63cee66429e85ff97ce8f" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="room-ktx-2.8.5.aar">
             <sha256 value="9eddc00f8a23a169b7fbbcec72600f3580e15c92fc4fcdbf48fae6ee69247033" origin="Existing Gradle dependency cache" />
          </artifact>
@@ -409,116 +709,197 @@
          </artifact>
       </component>
       <component group="androidx.room" name="room-runtime-android" version="2.8.5">
+         <artifact name="room-runtime-android-2.8.5-sources.jar">
+            <sha256 value="bab25e3479739fbb6fa855a165ed4e71211fc259b859a05ff90ce52e080f57f2" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="room-runtime.aar">
             <sha256 value="ab6f951f6e7b63ed419eaf740b34dbe51560532f78289fd9c5dadabf46401dba" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.savedstate" name="savedstate-android" version="1.5.0">
+         <artifact name="savedstate-1.5.0-samples-sources.jar">
+            <sha256 value="4abec847d38d8c8da5e49024af13cb979d3987ee64d08333b5168a31fe8ac116" origin="Existing Gradle dependency cache" />
+         </artifact>
+         <artifact name="savedstate-android-1.5.0-sources.jar">
+            <sha256 value="683756e88459e2795bf0742603ce02637a9a1d8348c95d901698fc009156782c" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="savedstate.aar">
             <sha256 value="c191b2b0d3ed2f765743e634f213c0e8150825547810789fc13487332bfc9cd3" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.savedstate" name="savedstate-compose-android" version="1.5.0">
+         <artifact name="savedstate-compose-1.5.0-samples-sources.jar">
+            <sha256 value="2192d4ec5d0be2d60057c3802cc38c1dbe7f504df22f5be5fd3504b19b6ca883" origin="Existing Gradle dependency cache" />
+         </artifact>
+         <artifact name="savedstate-compose-android-1.5.0-sources.jar">
+            <sha256 value="cbafb104e2d82ab3ac6c747bd525b1b25ecfc439fba6203cdfacff408f4e7d23" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="savedstate-compose.aar">
             <sha256 value="01682c0de6796d31f9c7863bb18e65443e512e4dc95a13cc8c3d0d4931c2c10b" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.savedstate" name="savedstate-ktx" version="1.5.0">
+         <artifact name="savedstate-ktx-1.5.0-sources.jar">
+            <sha256 value="b1e8d78600a68fb3c0029793146ac07ea0335819f813554e85c568caa35cb5e4" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="savedstate-ktx-1.5.0.aar">
             <sha256 value="1de99f31e90d55828e1f00f856274410e6e3e997605a40d478e7065c38b3252e" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.sqlite" name="sqlite-android" version="2.6.2">
+         <artifact name="sqlite-android-2.6.2-sources.jar">
+            <sha256 value="b030b10f695d8f3d89aa5058ca8d3207e23502b39bb2a174e4a14fb66282c033" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="sqlite.aar">
             <sha256 value="514f8de4f7bdba2fa8d748d2b22fdcdfb623bd3770a667bf0adc0ad259f03ed2" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.sqlite" name="sqlite-framework-android" version="2.6.2">
+         <artifact name="sqlite-framework-android-2.6.2-sources.jar">
+            <sha256 value="f7df5bd77b3b327986e7c12033d169ecaf7ebdf5a0eeec267496d3672fa2b524" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="sqlite-framework.aar">
             <sha256 value="b19125c7fff34222e0f380361fc179ab214e4d82e1a50b0c068ca26c851a6231" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.startup" name="startup-runtime" version="1.1.1">
+         <artifact name="startup-runtime-1.1.1-sources.jar">
+            <sha256 value="53e03bc065b26b2227b5fdca6776cbfa0d1a69afb8f3c1e96c1743fa54320196" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="startup-runtime-1.1.1.aar">
             <sha256 value="e0a6329a371262fe4c450372b70fdaf33b769ef6917094723787cfce896b1dd3" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.startup" name="startup-runtime" version="1.2.0">
+         <artifact name="startup-runtime-1.2.0-sources.jar">
+            <sha256 value="4b0fbeeb2255823f16a70315c64159d41ed6a752d823ff68e0132fd749c36f82" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="startup-runtime-1.2.0.aar">
             <sha256 value="f51d361d17b30b09cfb9e2aebf301d113f99437cbf462a066092795fb60eddd2" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.tracing" name="tracing-ktx" version="1.2.0">
+         <artifact name="tracing-ktx-1.2.0-sources.jar">
+            <sha256 value="a2998626297e803d410f3b800f04bed974def11ac9936538485a46cd4ff21c6d" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="tracing-ktx-1.2.0.aar">
             <sha256 value="c33f9cbd931e6190ca38aa09bf8a7a8a19391d4b0fb7a7605a6b59f2d42580d1" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.tracing" name="tracing" version="1.2.0">
+         <artifact name="tracing-1.2.0-sources.jar">
+            <sha256 value="3daf3a210e213f1675e6ea9ae2a9c0b9c837b42805835b65d999eca58fbddc90" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="tracing-1.2.0.aar">
             <sha256 value="6faa90390d1fdbf0adb9a99bf99de67b94c6c6f35aea9510593a9d17973736a2" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.vectordrawable" name="vectordrawable-animated" version="1.1.0">
+         <artifact name="vectordrawable-animated-1.1.0-sources.jar">
+            <sha256 value="a3880c595965c55fd1bdee0554b99c66e9c28d3311b7ce6242189fc1f554fcf1" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="vectordrawable-animated-1.1.0.aar">
             <sha256 value="76da2c502371d9c38054df5e2b248d00da87809ed058f3363eae87ce5e2403f8" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.vectordrawable" name="vectordrawable" version="1.1.0">
+         <artifact name="vectordrawable-1.1.0-sources.jar">
+            <sha256 value="a1ae4fccc4ab76a734c10f79adf39262517658a79084bad467c4c6f41c478187" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="vectordrawable-1.1.0.aar">
             <sha256 value="46fd633ac01b49b7fcabc263bf098c5a8b9e9a69774d234edcca04fb02df8e26" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.versionedparcelable" name="versionedparcelable" version="1.1.1">
+         <artifact name="versionedparcelable-1.1.1-sources.jar">
+            <sha256 value="135016af471acf4cd9583d36ceb779710c6b46812ccaaef7c526d5d60eae6b0b" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="versionedparcelable-1.1.1.aar">
             <sha256 value="57e8d93260d18d5b9007c9eed3c64ad159de90c8609ebfc74a347cbd514535a4" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.window" name="window-core-android" version="1.5.0">
+         <artifact name="window-core-1.5.0-samples-sources.jar">
+            <sha256 value="9d380bee44d8ab4077a9e94d116d01cea672c18a68ec9b0b20df618f8bf192f3" origin="Existing Gradle dependency cache" />
+         </artifact>
+         <artifact name="window-core-android-1.5.0-sources.jar">
+            <sha256 value="df2d830a33d04300574b65d7a87904458a910b879af3d13022def0a627a22df6" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="window-core.aar">
             <sha256 value="d0d50db0756194a6d49a66ad8dafd17b24b4c5fbd8379375056e2eb9bdfeaf22" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.window" name="window" version="1.5.0">
+         <artifact name="window-1.5.0-samples-sources.jar">
+            <sha256 value="78d7db2d1392f884e22181fc4692ff360fe007c1fb0131b12f18edaea7ace25f" origin="Existing Gradle dependency cache" />
+         </artifact>
+         <artifact name="window-1.5.0-sources.jar">
+            <sha256 value="37d85fa5e68b3bc28c88b05dc2b0d5d7caf0af3d7692bd0bc0c56a8dc6ca6a33" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="window-1.5.0.aar">
             <sha256 value="5de2d48aa578402f46deb5294a955cee62f0c7d8c1840ef626fc7afb8abe22f9" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.work" name="work-runtime-ktx" version="2.12.0">
+         <artifact name="work-runtime-ktx-2.12.0-sources.jar">
+            <sha256 value="4a5f293a931444d1cb766fb365bfcc2c286cd8ae43fdedad0cdfa2a69362ed15" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="work-runtime-ktx-2.12.0.aar">
             <sha256 value="3289cd418c15179fd0a4e61c4985a691dd9004e3394baba39969f808ae362d78" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="androidx.work" name="work-runtime" version="2.12.0">
+         <artifact name="work-runtime-2.12.0-sources.jar">
+            <sha256 value="aa1897408d15e82d03c388f8e552b13c0d32e976158cc1d33d59a8633a100065" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="work-runtime-2.12.0.aar">
             <sha256 value="a967c776d2c2ff9a7a541679d2fb51cefdc78d4010fcf68f3fdd4c57c29e89dc" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.android" name="signflinger" version="9.4.1">
+         <artifact name="signflinger-9.4.1-sources.jar">
+            <sha256 value="6ea6551350faf30f27845283e2961eed980228efaa1899f1839303b648ac50bb" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="signflinger-9.4.1.jar">
             <sha256 value="7d82126c9483b540173a65b0354fe27f067ec85c8e64676795873640a06b288d" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.android" name="zipflinger" version="9.4.1">
+         <artifact name="zipflinger-9.4.1-sources.jar">
+            <sha256 value="2516f5ce35477329e2ba9e2a99f36b5bc06d6c454ff9a4ce0601826a74424547" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="zipflinger-9.4.1.jar">
             <sha256 value="0a1984d14cc8070f734ddcc5a947f122dfee364cdbe18595afb691aa803890e0" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.android.databinding" name="baseLibrary" version="9.4.1">
+         <artifact name="baseLibrary-9.4.1-sources.jar">
+            <sha256 value="ad96bfd215758fe334d3ad7f33f9bbdb6cf931878aeaeb679c9b3e362d00419c" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="baseLibrary-9.4.1.jar">
             <sha256 value="96ba2a5f000846d317acdd90de6a7429701ac56573de2ccc8423d2ba40446fd9" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.android.tools" name="annotations" version="32.4.1">
+         <artifact name="annotations-32.4.1-sources.jar">
+            <sha256 value="ed67d455a1b4b0ce47d32b546f19f6114e990d574b6bbf276068e79ccf92fbd7" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="annotations-32.4.1.jar">
             <sha256 value="32e90226ae4c7b59ed61b06689ae8356bab080cd79f6569455fd92925439a339" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.android.tools" name="common" version="32.4.1">
+         <artifact name="common-32.4.1-sources.jar">
+            <sha256 value="61c72dfa55d90d38b543d569ca3688037f8a4d948112aa1071a4a287c6a4ba6f" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="common-32.4.1.jar">
             <sha256 value="cace5b28f2342119fe1a2db5baa36f8bd3391a086788e04fb8326bb70d6c4989" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.android.tools" name="dvlib" version="32.4.1">
+         <artifact name="dvlib-32.4.1-sources.jar">
+            <sha256 value="a67a7ad7b7eed6cf08e2d8349fbc5b46e69b609f08da43cd082f56225faf98bc" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="dvlib-32.4.1.jar">
             <sha256 value="ff910a7349bc7f22ed2601ee48ad27a6c5bd27b59f82c4610a12d0a4c468bf45" origin="Existing Gradle dependency cache" />
          </artifact>
@@ -529,41 +910,65 @@
          </artifact>
       </component>
       <component group="com.android.tools" name="repository" version="32.4.1">
+         <artifact name="repository-32.4.1-sources.jar">
+            <sha256 value="770b35ee75031185ffe53637b98bc400494b2837bf6ab8731f798bb5208bb7a4" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="repository-32.4.1.jar">
             <sha256 value="9fd419f3307be633aaf7b02b52832521c1300d4bf9058cee83bb11139990a7f9" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.android.tools" name="sdk-common" version="32.4.1">
+         <artifact name="sdk-common-32.4.1-sources.jar">
+            <sha256 value="e09a0de2b21ff620c8a5e91ec129b142e3833968fc4e7ce93a692033c10e9b02" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="sdk-common-32.4.1.jar">
             <sha256 value="0ef83f5f212f2fce8300a167ba256d1cd81e4cda6adc868f7025a8dbdd2ae14f" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.android.tools" name="sdklib" version="32.4.1">
+         <artifact name="sdklib-32.4.1-sources.jar">
+            <sha256 value="eb7d9fc8866c645f399ad2fc9c34b075b46e3a439031416255612600b1631b24" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="sdklib-32.4.1.jar">
             <sha256 value="d0bbe0e03155a7bdd9bac03567b6b26797f81a778f55d5eadc3e71e7a0a27434" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.android.tools.analytics-library" name="crash" version="32.4.1">
+         <artifact name="crash-32.4.1-sources.jar">
+            <sha256 value="19b696222be9f571e337ca66ed1b2728110439d896e86410fb3530a07a874816" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="crash-32.4.1.jar">
             <sha256 value="79c0e7d5332631bbad3c0058685e90270a4c2e307cb704d931fafc0d8fb03ad8" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.android.tools.analytics-library" name="protos" version="32.4.1">
+         <artifact name="protos-32.4.1-sources.jar">
+            <sha256 value="5ebdaa81bf5cf184bd94f7ad9f9984af1de1cd306f214b4eff5ab8127c344b12" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="protos-32.4.1.jar">
             <sha256 value="54a932e1559e3b4a68dfd0d52f22bcf436802f063fef6cb32003f91c7dd43c60" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.android.tools.analytics-library" name="shared" version="32.4.1">
+         <artifact name="shared-32.4.1-sources.jar">
+            <sha256 value="dc889127eebdb2151a44a1bc64b501f622018c5c29c4632023be228f0d0009da" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="shared-32.4.1.jar">
             <sha256 value="6d1e9fe43d27fc1aa99e5792285905c7f8d081d96747aadb1e76cc08dffdb53d" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.android.tools.analytics-library" name="tracker" version="32.4.1">
+         <artifact name="tracker-32.4.1-sources.jar">
+            <sha256 value="a59ea291312286f1a7c7f34902803455044e286ba4affe9f197f1dbd75673a95" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="tracker-32.4.1.jar">
             <sha256 value="a9b02daac32d0f5908a5ea62fbd140f9d3a6ba513ad71867dbeefbb2e2bfdd13" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.android.tools.build" name="aapt2-proto" version="9.4.1-15978811">
+         <artifact name="aapt2-proto-9.4.1-15978811-sources.jar">
+            <sha256 value="4b0bb9f065c6826a014c06f34c111998f423875a2fdd14f711a819ad8b782b4d" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="aapt2-proto-9.4.1-15978811.jar">
             <sha256 value="5bcdd71fde7863c68c67ee4a69cf86206fbd3a2de66f5a3e4625ce5fb4ead2b5" origin="Existing Gradle dependency cache" />
          </artifact>
@@ -574,31 +979,49 @@
          </artifact>
       </component>
       <component group="com.android.tools.build" name="aaptcompiler" version="9.4.1">
+         <artifact name="aaptcompiler-9.4.1-sources.jar">
+            <sha256 value="60237e90334d6db447c37a825e35f7ff83337c1542ea0e9f0aee06b6e0484336" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="aaptcompiler-9.4.1.jar">
             <sha256 value="e2ada323692450b6fdddb3e97bd6595c038d7a5808377b1c0f0b63ae2792d2dd" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.android.tools.build" name="apksig" version="9.4.1">
+         <artifact name="apksig-9.4.1-sources.jar">
+            <sha256 value="c7a0f43d1e40fdf39725ac090f5c7bbaeae82d1e0bfd9cf2ee507a70eb5136b5" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="apksig-9.4.1.jar">
             <sha256 value="7ae2e5980c77d853e3513074ee7c822bbdcdcde1668889d17faa7fe8bc8aa821" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.android.tools.build" name="apkzlib" version="9.4.1">
+         <artifact name="apkzlib-9.4.1-sources.jar">
+            <sha256 value="6a6b5982b18e3646a1d1ddd1ab1538798909af3240d87ea4d07465317e2cb0e6" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="apkzlib-9.4.1.jar">
             <sha256 value="4b16189ee60a63ab2b04ddfade4e851c8597fad917923c4db1406c105724107e" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.android.tools.build" name="builder-model" version="9.4.1">
+         <artifact name="builder-model-9.4.1-sources.jar">
+            <sha256 value="693dfab33520c576f9f3177b7ab2f32e45dba0ed2f3f980f3d95c64e22405b0f" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="builder-model-9.4.1.jar">
             <sha256 value="6fcae3cf38fa06c4b2d5eabe5616c8e0f5c9da86512cb9b1efbb69b2f8019b60" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.android.tools.build" name="builder-test-api" version="9.4.1">
+         <artifact name="builder-test-api-9.4.1-sources.jar">
+            <sha256 value="0a3772d5aa670cd5f732a784524af66a898d18896f14fa8197dd9ea178f5eba3" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="builder-test-api-9.4.1.jar">
             <sha256 value="3cdf0caf8b2a104eb6239d4ea3e95a6c20ba2e76fa0ad1134c8e93e7757bd432" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.android.tools.build" name="builder" version="9.4.1">
+         <artifact name="builder-9.4.1-sources.jar">
+            <sha256 value="384e5cfd3aa1292a85145c40f0b4b9f4af6f963c3c93d38ef8c19eff374b159a" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="builder-9.4.1.jar">
             <sha256 value="3ac6cce8e9aaa42683d66cf3b0d10b0bb44e40f9dea4a4db512481e858197b75" origin="Existing Gradle dependency cache" />
          </artifact>
@@ -609,41 +1032,65 @@
          </artifact>
       </component>
       <component group="com.android.tools.build" name="gradle-api" version="9.4.1">
+         <artifact name="gradle-api-9.4.1-sources.jar">
+            <sha256 value="33ee0ff442a91077803eecdf46481390ba8b7c2c51727b61d650461261bd00e1" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="gradle-api-9.4.1.jar">
             <sha256 value="f2996c141c2b36dd8a02075395f7abc3d2a7a648d6b08f867700ba88d29b18e8" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.android.tools.build" name="gradle-common-api" version="9.4.1">
+         <artifact name="gradle-common-api-9.4.1-sources.jar">
+            <sha256 value="6bc327118717201217695378b6ebcdad1b0f09787c5989cabda1b033d724efa0" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="gradle-common-api-9.4.1.jar">
             <sha256 value="5f8ceb1738037707d166f79b13bde052024a63fc52b8ad11ad2cbc780efbb8d2" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.android.tools.build" name="gradle-settings-api" version="9.4.1">
+         <artifact name="gradle-settings-api-9.4.1-sources.jar">
+            <sha256 value="b763c8c95da2786c088edb9d9d89adb8a07ca3e7e4f0698b923d593960f1ed6e" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="gradle-settings-api-9.4.1.jar">
             <sha256 value="22847e89f125294c301d51ee5b601bf541a4e0c53830cdcfea830046cdc62267" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.android.tools.build" name="gradle" version="9.4.1">
+         <artifact name="gradle-9.4.1-sources.jar">
+            <sha256 value="08a69084ca47b2681671a611113ed919b986facb79dc24404fb7348d2c62a386" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="gradle-9.4.1.jar">
             <sha256 value="4021fa6ea76b6fac076dd0bdacbb3e1b76c31f33b6c392e1a49a2e42072196bf" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.android.tools.build" name="manifest-merger" version="32.4.1">
+         <artifact name="manifest-merger-32.4.1-sources.jar">
+            <sha256 value="655b5ee5fe2b1c47abb4489e752565271391fd02d682488e6ba84e0a2fe4ac71" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="manifest-merger-32.4.1.jar">
             <sha256 value="a8ade13523ccf3289fdb4946fcf23831d2eac8ad8b216f63a74850d46cdc8dd4" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.android.tools.build.jetifier" name="jetifier-core" version="1.0.0-beta10">
+         <artifact name="jetifier-core-1.0.0-beta10-sources.jar">
+            <sha256 value="9b86f5a3a70d14a27363d20526276917c18e5a9d479a4eb179c2763f494ae007" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="jetifier-core-1.0.0-beta10.jar">
             <sha256 value="26abb4a13927d9062169c504c9e94fe80e9ae3a4f7b5ab8875ab007536a91f5e" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.android.tools.build.jetifier" name="jetifier-processor" version="1.0.0-beta10">
+         <artifact name="jetifier-processor-1.0.0-beta10-sources.jar">
+            <sha256 value="535e86bd7967d7461bd2e5520649df271bfd6be15ea9a534ce7e3adcbe6ee616" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="jetifier-processor-1.0.0-beta10.jar">
             <sha256 value="c5067a7b928237a1271a5e9cb5710e9f80b4973293945bc51e3a4c864ea4bfed" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.android.tools.ddms" name="ddmlib" version="32.4.1">
+         <artifact name="ddmlib-32.4.1-sources.jar">
+            <sha256 value="f42b1724ab2a35a9dbf7d5d23d8875211191c318baf2fc262b547b6c3bb43221" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="ddmlib-32.4.1.jar">
             <sha256 value="ad7b49fc07ca341d205fb7eb17cd0610a18cd1678e55b6b4a869bbdee3fbf0e3" origin="Existing Gradle dependency cache" />
          </artifact>
@@ -664,6 +1111,9 @@
          </artifact>
       </component>
       <component group="com.android.tools.layoutlib" name="layoutlib-api" version="32.4.1">
+         <artifact name="layoutlib-api-32.4.1-sources.jar">
+            <sha256 value="c2dbddbb3b1a82e95aa6e591a5f19b3dd06853b6b7d2fa7904a4486484c7d4c2" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="layoutlib-api-32.4.1.jar">
             <sha256 value="24d9d0877a956ebd6e586640147bc6bd52ce904f0e6ab740be0899271e354543" origin="Existing Gradle dependency cache" />
          </artifact>
@@ -684,11 +1134,17 @@
          </artifact>
       </component>
       <component group="com.android.tools.lint" name="lint-model" version="32.4.1">
+         <artifact name="lint-model-32.4.1-sources.jar">
+            <sha256 value="2b71c402a328bc9c7b58aafac862e89d180e47d84a163f63107e8270cbf93009" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="lint-model-32.4.1.jar">
             <sha256 value="81ac1f03f390f0aa8308d389a8bbe4238f9bd843ff705556f68564f6ee257cf1" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.android.tools.lint" name="lint-typedef-remover" version="32.4.1">
+         <artifact name="lint-typedef-remover-32.4.1-sources.jar">
+            <sha256 value="d9519caf32cacd176d06ee35adf0a9eec6a7c3e8d4d4e11c31e6c0e264529c55" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="lint-typedef-remover-32.4.1.jar">
             <sha256 value="e281e90a6ffc831800e64517be8f1b230a6367bec226f1b0ce1a80d4573deade" origin="Existing Gradle dependency cache" />
          </artifact>
@@ -699,6 +1155,9 @@
          </artifact>
       </component>
       <component group="com.android.tools.utp" name="gradle-work-action-api" version="32.4.1">
+         <artifact name="gradle-work-action-api-32.4.1-sources.jar">
+            <sha256 value="04b973e25f3c14a18b175f7219736a6a7777697712f19395c296eefda3432eea" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="gradle-work-action-api-32.4.1.jar">
             <sha256 value="d470566cd1a9faffce88fb429c735c2dc2a51d08bb6323ca8ecfa02a6828d2af" origin="Existing Gradle dependency cache" />
          </artifact>
@@ -709,6 +1168,9 @@
          </artifact>
       </component>
       <component group="com.google.auto.value" name="auto-value-annotations" version="1.6.2">
+         <artifact name="auto-value-annotations-1.6.2-sources.jar">
+            <sha256 value="9cca705ffd696133e998e289defcc332be5196dbcb6813fcd317b14775a24612" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="auto-value-annotations-1.6.2.jar">
             <sha256 value="b48b04ddba40e8ac33bf036f06fc43995fc5084bd94bdaace807ce27d3bea3fb" origin="Existing Gradle dependency cache" />
          </artifact>
@@ -719,21 +1181,33 @@
          </artifact>
       </component>
       <component group="com.google.code.findbugs" name="jsr305" version="3.0.2">
+         <artifact name="jsr305-3.0.2-sources.jar">
+            <sha256 value="1c9e85e272d0708c6a591dc74828c71603053b48cc75ae83cce56912a2aa063b" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="jsr305-3.0.2.jar">
             <sha256 value="766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.google.code.gson" name="gson" version="2.11.0">
+         <artifact name="gson-2.11.0-sources.jar">
+            <sha256 value="49a853f71bc874ee1898a4ad5009b57d0c536e5a998b3890253ffbf4b7276ad3" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="gson-2.11.0.jar">
             <sha256 value="57928d6e5a6edeb2abd3770a8f95ba44dce45f3b23b7a9dc2b309c581552a78b" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.google.crypto.tink" name="tink" version="1.7.0">
+         <artifact name="tink-1.7.0-sources.jar">
+            <sha256 value="b2795d77719b0df17ee03c68c2bc00be0ffc61072fbb46d7de42d849ff16af60" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="tink-1.7.0.jar">
             <sha256 value="88970a456a08ba4c66b01b23e5846ca1095cc14e54cb48363e5d2e15a1307308" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.google.dagger" name="dagger" version="2.28.3">
+         <artifact name="dagger-2.28.3-sources.jar">
+            <sha256 value="bd27a8952be63263a86c3dad1ee175eb02a66cdf9956d041a3985b50a1979b3a" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="dagger-2.28.3.jar">
             <sha256 value="f1dd23f8ae34a8e91366723991ead0d6499d1a3e9163ce550c200b02d76a872b" origin="Existing Gradle dependency cache" />
          </artifact>
@@ -749,16 +1223,25 @@
          </artifact>
       </component>
       <component group="com.google.devtools.ksp" name="symbol-processing-api" version="2.3.12">
+         <artifact name="symbol-processing-api-2.3.12-sources.jar">
+            <sha256 value="1eaa46e3d9960acd7451c5e64617aa875449f91ab16f69b49110f8016f93cd8b" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="symbol-processing-api-2.3.12.jar">
             <sha256 value="fc7d11cea3bcd873589c8914ad6320bdc877bce14cc7c2f717394646af56bd37" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.google.devtools.ksp" name="symbol-processing-common-deps" version="2.3.12">
+         <artifact name="symbol-processing-common-deps-2.3.12-sources.jar">
+            <sha256 value="fc68f725315a40b3055dae807c77aa6b4dde887e8246cd7480bfcdf1aae30dca" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="symbol-processing-common-deps-2.3.12.jar">
             <sha256 value="30510a4364e02880ce2fbf0c4f0ef564dead3818eef4fc0500cbcee23fc362af" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.google.devtools.ksp" name="symbol-processing-gradle-plugin" version="2.3.12">
+         <artifact name="symbol-processing-gradle-plugin-2.3.12-sources.jar">
+            <sha256 value="c68a1537e1528007744b62d4e178dc23e8d8bf17579c48be93ab5cccfb4d1824" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="symbol-processing-gradle-plugin-2.3.12.jar">
             <sha256 value="6474060b400106165474cd7c9af28db3d439245cafbfcece65267ad48921a5af" origin="Existing Gradle dependency cache" />
          </artifact>
@@ -769,16 +1252,25 @@
          </artifact>
       </component>
       <component group="com.google.errorprone" name="error_prone_annotations" version="2.36.0">
+         <artifact name="error_prone_annotations-2.36.0-sources.jar">
+            <sha256 value="7e117e0931cb2cb4226372af336189b49edb79969d120ec958a6df0beacb0612" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="error_prone_annotations-2.36.0.jar">
             <sha256 value="77440e270b0bc9a249903c5a076c36a722c4886ca4f42675f2903a1c53ed61a5" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.google.flatbuffers" name="flatbuffers-java" version="1.12.0">
+         <artifact name="flatbuffers-java-1.12.0-sources.jar">
+            <sha256 value="6522155eaadf630f60c05154c4f79505f14675e408d10e0f40c7fbfebf0a21ab" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="flatbuffers-java-1.12.0.jar">
             <sha256 value="3f8c088b4dd04a9858721f2e162508c94db0dd86f961e306ee63ef2eda871bf7" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.google.guava" name="failureaccess" version="1.0.2">
+         <artifact name="failureaccess-1.0.2-sources.jar">
+            <sha256 value="dd3bfa5e2ec5bc5397efb2c3cef044c192313ff77089573667ff97a60c6978e0" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="failureaccess-1.0.2.jar">
             <sha256 value="8a8f81cf9b359e3f6dfa691a1e776985c061ef2f223c9b2c80753e1b458e8064" origin="Existing Gradle dependency cache" />
          </artifact>
@@ -789,11 +1281,20 @@
          </artifact>
       </component>
       <component group="com.google.guava" name="guava" version="33.4.0-jre">
+         <artifact name="guava-33.4.0-jre-sources.jar">
+            <sha256 value="55ef6603b6ab1f6e3ae810b127561650ed682eb5f3fb50a212a658a74087b457" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="guava-33.4.0-jre.jar">
             <sha256 value="b918c98a7e44dbe94ebd9fe3e40cddaadb5a93e6a78eb6008b42df237241e538" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.google.guava" name="listenablefuture" version="1.0">
+         <artifact name="listenablefuture-1.0-javadoc.jar">
+            <sha256 value="21830fbbd412cc2876c990a816e78280c8f85359494a3373b44bce58d2a05b02" origin="Existing Gradle dependency cache" />
+         </artifact>
+         <artifact name="listenablefuture-1.0-sources.jar">
+            <sha256 value="3d1bd8d4a39b293612a40e547ec51d9ce34fa638d7adeae83871cdbe2923b161" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="listenablefuture-1.0.jar">
             <sha256 value="e4ad7607e5c0477c6f890ef26a49cb8d1bb4dffb650bab4502afee64644e3069" origin="Existing Gradle dependency cache" />
          </artifact>
@@ -804,26 +1305,41 @@
          </artifact>
       </component>
       <component group="com.google.j2objc" name="j2objc-annotations" version="3.0.0">
+         <artifact name="j2objc-annotations-3.0.0-sources.jar">
+            <sha256 value="bd60019a0423c3a025ef6ab24fe0761f5f45ffb48a8cca74a01b678de1105d38" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="j2objc-annotations-3.0.0.jar">
             <sha256 value="88241573467ddca44ffd4d74aa04c2bbfd11bf7c17e0c342c94c9de7a70a7c64" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.google.jimfs" name="jimfs" version="1.1">
+         <artifact name="jimfs-1.1-sources.jar">
+            <sha256 value="adebb53450d2313d6927db5155c9be85336109e8f8c0af106ec2a30bc37e64ce" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="jimfs-1.1.jar">
             <sha256 value="c4828e28d7c0a930af9387510b3bada7daa5c04d7c25a75c7b8b081f1c257ddd" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.google.protobuf" name="protobuf-java-util" version="3.25.5">
+         <artifact name="protobuf-java-util-3.25.5-sources.jar">
+            <sha256 value="db5bda981edcda1fd4d60bf4cc7dca9ab144f6b880233fd4d1582fd0065f232c" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="protobuf-java-util-3.25.5.jar">
             <sha256 value="dacc58b2c3d2fa8d4bddc1acb881e78d6cf7c137dd78bc1d67f6aca732436a8d" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.google.protobuf" name="protobuf-java" version="3.25.5">
+         <artifact name="protobuf-java-3.25.5-sources.jar">
+            <sha256 value="d686e802329e42954e72e9b3b148b67eeb4f6f3ed327abc4508b79fda4937c3b" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="protobuf-java-3.25.5.jar">
             <sha256 value="8540247fad9e06baefa8fb45eb313802d019f485f14300e0f9d6b556ed88e753" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.googlecode.juniversalchardet" name="juniversalchardet" version="1.0.3">
+         <artifact name="juniversalchardet-1.0.3-sources.jar">
+            <sha256 value="3d1cb067f5cfe3cc19b77c837156f22368462af9acac5dd878e785966758fc27" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="juniversalchardet-1.0.3.jar">
             <sha256 value="757bfe906193b8b651e79dc26cd67d6b55d0770a2cdfb0381591504f779d4a76" origin="Existing Gradle dependency cache" />
          </artifact>
@@ -834,11 +1350,17 @@
          </artifact>
       </component>
       <component group="com.squareup" name="javapoet" version="1.13.0">
+         <artifact name="javapoet-1.13.0-sources.jar">
+            <sha256 value="d1699067787846453fdcc104aeba3946f070fb2c167cfb3445838e4c86bb1f11" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="javapoet-1.13.0.jar">
             <sha256 value="4c7517e848a71b36d069d12bb3bf46a70fd4cda3105d822b0ed2e19c00b69291" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.squareup" name="javawriter" version="2.5.0">
+         <artifact name="javawriter-2.5.0-sources.jar">
+            <sha256 value="d1b91fc7cfdecf6f0e9b888d28c08c79e91152acc2359bff201f579732012048" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="javawriter-2.5.0.jar">
             <sha256 value="fcfb09fb0ea0aa97d3cfe7ea792398081348e468f126b3603cb3803f240197f0" origin="Existing Gradle dependency cache" />
          </artifact>
@@ -854,21 +1376,33 @@
          </artifact>
       </component>
       <component group="com.squareup.okhttp3" name="okhttp-android" version="5.5.0">
+         <artifact name="okhttp-android-5.5.0-sources.jar">
+            <sha256 value="a6f0fb39a3af37cc6ef02126466fd03c59437d75e2b175598d9b733c1e31afbf" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="okhttp.aar">
             <sha256 value="6c7fd12f092e64ca2eae0b8a8023900c0d7ffec57888cf8abc8085c6f42e1dcc" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.squareup.okio" name="okio-jvm" version="3.18.1">
+         <artifact name="okio-jvm-3.18.1-sources.jar">
+            <sha256 value="967a2e30e8504e48c2de60acfc96d091d2fd44671def26875896a37a1624a0f4" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="okio-jvm-3.18.1.jar">
             <sha256 value="b97b640557a650d15411f2be29aef558c4e422a83653cb18ba494311dbed18be" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.sun.istack" name="istack-commons-runtime" version="3.0.8">
+         <artifact name="istack-commons-runtime-3.0.8-sources.jar">
+            <sha256 value="4874ce5789c8684debd0099c8fa4ec8e00545626af4c9890760f0cb6fdf6d4db" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="istack-commons-runtime-3.0.8.jar">
             <sha256 value="4ffabb06be454a05e4398e20c77fa2b6308d4b88dfbef7ca30a76b5b7d5505ef" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="com.sun.xml.fastinfoset" name="FastInfoset" version="1.2.16">
+         <artifact name="FastInfoset-1.2.16-sources.jar">
+            <sha256 value="b648209797a327140d6fa4ecf78a276f613ec92c5d9ccd6e7a51ff71976b84b0" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="FastInfoset-1.2.16.jar">
             <sha256 value="056f3a1e144409f21ed16afc26805f58e9a21f3fce1543c42d400719d250c511" origin="Existing Gradle dependency cache" />
          </artifact>
@@ -879,66 +1413,113 @@
          </artifact>
       </component>
       <component group="commons-codec" name="commons-codec" version="1.17.1">
+         <artifact name="commons-codec-1.17.1-sources.jar">
+            <sha256 value="2283aff7f425dff23ebdb7a8fc0f03ae21b4ced7a43aacba47cedae126dc5d4a" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="commons-codec-1.17.1.jar">
             <sha256 value="f9f6cb103f2ddc3c99a9d80ada2ae7bf0685111fd6bffccb72033d1da4e6ff23" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="commons-io" name="commons-io" version="2.16.1">
+         <artifact name="commons-io-2.16.1-sources.jar">
+            <sha256 value="fcfe84e39fb44e38a0ea0ab0815b53adea6fff89c7b72535bc42495f400cb9a1" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="commons-io-2.16.1.jar">
             <sha256 value="f41f7baacd716896447ace9758621f62c1c6b0a91d89acee488da26fc477c84f" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="commons-logging" name="commons-logging" version="1.2">
+         <artifact name="commons-logging-1.2-sources.jar">
+            <sha256 value="44347acfe5860461728e9cb33251e97345be36f8a0dfd5c5130c172559455f41" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="commons-logging-1.2.jar">
             <sha256 value="daddea1ea0be0f56978ab3006b8ac92834afeefbd9b7e4e6316fca57df0fa636" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
+      <component group="gradle" name="gradle" version="9.7.1">
+         <artifact name="gradle-9.7.1-src.zip">
+            <sha256 value="c136caa3ba090740c50a703e25aa15bea0c7fb01e1450ba90e1079920e9b8bf4" origin="Existing Gradle dependency cache" />
+         </artifact>
+      </component>
       <component group="jakarta.activation" name="jakarta.activation-api" version="1.2.1">
+         <artifact name="jakarta.activation-api-1.2.1-sources.jar">
+            <sha256 value="e9638b764202c0def1b4d54bd37a984c681b2ed46a548ae94ef3f7e4a4b58a31" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="jakarta.activation-api-1.2.1.jar">
             <sha256 value="8b0a0f52fa8b05c5431921a063ed866efaa41dadf2e3a7ee3e1961f2b0d9645b" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="jakarta.xml.bind" name="jakarta.xml.bind-api" version="2.3.2">
+         <artifact name="jakarta.xml.bind-api-2.3.2-sources.jar">
+            <sha256 value="61ceb3ed35ecf99f1803eac9c4b8f12103c7531952beae38ba53cc727f405532" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="jakarta.xml.bind-api-2.3.2.jar">
             <sha256 value="69156304079bdeed9fc0ae3b39389f19b3cc4ba4443bc80508995394ead742ea" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="javax.inject" name="javax.inject" version="1">
+         <artifact name="javax.inject-1-sources.jar">
+            <sha256 value="c4b87ee2911c139c3daf498a781967f1eb2e75bc1a8529a2e7b328a15d0e433e" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="javax.inject-1.jar">
             <sha256 value="91c77044a50c481636c32d916fd89c9118a72195390452c81065080f957de7ff" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="junit" name="junit" version="4.13.2">
+         <artifact name="junit-4.13.2-javadoc.jar">
+            <sha256 value="9607be074b0200ce78f544a52ecae544b1ba559f430ba5b6c4ff110e30db0b8c" origin="Existing Gradle dependency cache" />
+         </artifact>
+         <artifact name="junit-4.13.2-sources.jar">
+            <sha256 value="34181df6482d40ea4c046b063cb53c7ffae94bdf1b1d62695bdf3adf9dea7e3a" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="junit-4.13.2.jar">
             <sha256 value="8e495b634469d64fb8acfa3495a065cbacc8a0fff55ce1e31007be4c16dc57d3" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="net.java.dev.jna" name="jna-platform" version="5.6.0">
+         <artifact name="jna-platform-5.6.0-sources.jar">
+            <sha256 value="ec090292829f0974710c1890634a58b55d3285feecad8ac6121515a7e27891fe" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="jna-platform-5.6.0.jar">
             <sha256 value="9ecea8bf2b1b39963939d18b70464eef60c508fed8820f9dcaba0c35518eabf7" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="net.java.dev.jna" name="jna" version="5.6.0">
+         <artifact name="jna-5.6.0-sources.jar">
+            <sha256 value="3bb0536c6bfe8931afa898a5022af628f936b09a8437552429a2f9977d254c46" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="jna-5.6.0.jar">
             <sha256 value="5557e235a8aa2f9766d5dc609d67948f2a8832c2d796cea9ef1d6cbe0b3b7eaf" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="net.sf.jopt-simple" name="jopt-simple" version="4.9">
+         <artifact name="jopt-simple-4.9-sources.jar">
+            <sha256 value="17cf5b2a5fc3da6a077e37ec6567ce4999a8518704ca1253cc07fac190f8ff02" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="jopt-simple-4.9.jar">
             <sha256 value="26c5856e954b5f864db76f13b86919b59c6eecf9fd930b96baa8884626baf2f5" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="net.sf.kxml" name="kxml2" version="2.3.0">
+         <artifact name="kxml2-2.3.0-sources.jar">
+            <sha256 value="85495366666158b58961e8911ced0f6f3bc92f1ebee865518b493fdb90760250" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="kxml2-2.3.0.jar">
             <sha256 value="f264dd9f79a1fde10ce5ecc53221eff24be4c9331c830b7d52f2f08a7b633de2" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="org.apache.commons" name="commons-compress" version="1.27.1">
+         <artifact name="commons-compress-1.27.1-sources.jar">
+            <sha256 value="90839ce19b8afb8ee50db75c84aa7555ebc054ba1bd43fdb2202cbf094c77f81" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="commons-compress-1.27.1.jar">
             <sha256 value="293d80f54b536b74095dcd7ea3cf0a29bbfc3402519281332495f4420d370d16" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="org.apache.commons" name="commons-lang3" version="3.16.0">
+         <artifact name="commons-lang3-3.16.0-sources.jar">
+            <sha256 value="268058f1ce33558da48f07b5f5dae4ae6433357bf07e1bbd0f1d864adda1269c" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="commons-lang3-3.16.0.jar">
             <sha256 value="08709dd74d602b705ce4017d26544210056a4ba583d5b20c09373406fe7a00f8" origin="Existing Gradle dependency cache" />
          </artifact>
@@ -949,6 +1530,9 @@
          </artifact>
       </component>
       <component group="org.apache.httpcomponents" name="httpclient" version="4.5.14">
+         <artifact name="httpclient-4.5.14-sources.jar">
+            <sha256 value="55b01f9f4cbec9ac646866a4b64b176570d79e293a556796b5b0263d047ef8e6" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="httpclient-4.5.14.jar">
             <sha256 value="c8bc7e1c51a6d4ce72f40d2ebbabf1c4b68bfe76e732104b04381b493478e9d6" origin="Existing Gradle dependency cache" />
          </artifact>
@@ -959,31 +1543,49 @@
          </artifact>
       </component>
       <component group="org.apache.httpcomponents" name="httpcore" version="4.4.16">
+         <artifact name="httpcore-4.4.16-sources.jar">
+            <sha256 value="705f8cf3671093b6c1db16bbf6971a7ef400e3819784f1af53e5bc3e67b5a9a0" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="httpcore-4.4.16.jar">
             <sha256 value="6c9b3dd142a09dc468e23ad39aad6f75a0f2b85125104469f026e52a474e464f" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="org.apache.httpcomponents" name="httpmime" version="4.5.6">
+         <artifact name="httpmime-4.5.6-sources.jar">
+            <sha256 value="3054d6f3160cdc1a4a60cf2a199f5acd2f3b209aa3e82e2f69e7028741847622" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="httpmime-4.5.6.jar">
             <sha256 value="0b2b1102c18d3c7e05a77214b9b7501a6f6056174ae5604e0e256776eda7553e" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="org.bitbucket.b_c" name="jose4j" version="0.9.5">
+         <artifact name="jose4j-0.9.5-sources.jar">
+            <sha256 value="9865f3f3a5c60fde3bfb285d45071135cfd1a07dccae98d4d03abc29a1ba638f" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="jose4j-0.9.5.jar">
             <sha256 value="808fb3166f3e67dad9811c331029ab1681242fd52b735bc3f33f281167fcc72e" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="org.bouncycastle" name="bcpkix-jdk18on" version="1.80.2">
+         <artifact name="bcpkix-jdk18on-1.80.2-sources.jar">
+            <sha256 value="fa68eb41688f126c41524e97bce7de3e4b851eb2fa3d987e06535b0c38570ba6" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="bcpkix-jdk18on-1.80.2.jar">
             <sha256 value="d43bacacb557e7e9dd6e03f03ca56213214a646cee584e2c657b0e0b0db4a3f5" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="org.bouncycastle" name="bcprov-jdk18on" version="1.80.2">
+         <artifact name="bcprov-jdk18on-1.80.2-sources.jar">
+            <sha256 value="961815a1175dfb39b552a94e90e3b1c80f11705bea9ac8d853c520f6db16cac0" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="bcprov-jdk18on-1.80.2.jar">
             <sha256 value="b33227f07dce264daf1aac2e798ef109a4901f31abedac53635746dd93679d3b" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="org.bouncycastle" name="bcutil-jdk18on" version="1.80.2">
+         <artifact name="bcutil-jdk18on-1.80.2-sources.jar">
+            <sha256 value="f1e43055e8287cde556a7741bf16b7fd7896b8f572ab91e0cadb337e710b015f" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="bcutil-jdk18on-1.80.2.jar">
             <sha256 value="bc78d32d7ffb141ee27e4fb77df04259d842c899e7e8eaf912f990d7253bd3b4" origin="Existing Gradle dependency cache" />
          </artifact>
@@ -994,43 +1596,76 @@
          </artifact>
       </component>
       <component group="org.checkerframework" name="checker-qual" version="3.43.0">
+         <artifact name="checker-qual-3.43.0-sources.jar">
+            <sha256 value="d6bdee58964cd05aabfca4e44947d3cbdada6bf617ed618b62b3b0d5a21de339" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="checker-qual-3.43.0.jar">
             <sha256 value="3fbc2e98f05854c3df16df9abaa955b91b15b3ecac33623208ed6424640ef0f6" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="org.glassfish.jaxb" name="jaxb-runtime" version="2.3.2">
+         <artifact name="jaxb-runtime-2.3.2-sources.jar">
+            <sha256 value="b85c2e314e6565e7dc4fb7e00ec8688c1c0fe9c9f7275125fb8dee43898f3743" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="jaxb-runtime-2.3.2.jar">
             <sha256 value="e6e0a1e89fb6ff786279e6a0082d5cef52dc2ebe67053d041800737652b4fd1b" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="org.glassfish.jaxb" name="txw2" version="2.3.2">
+         <artifact name="txw2-2.3.2-sources.jar">
+            <sha256 value="a5ae8ac7886df60992e4039c75b7095cf04d1bea3a81f77f72e2c652f8f57a56" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="txw2-2.3.2.jar">
             <sha256 value="4a6a9f483388d461b81aa9a28c685b8b74c0597993bf1884b04eddbca95f48fe" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="org.hamcrest" name="hamcrest-core" version="1.3">
+         <artifact name="hamcrest-core-1.3-javadoc.jar">
+            <sha256 value="27f7327aee87324952da2405b02094df40a4e772b48dae7e419d8b50067ca745" origin="Existing Gradle dependency cache" />
+         </artifact>
+         <artifact name="hamcrest-core-1.3-sources.jar">
+            <sha256 value="e223d2d8fbafd66057a8848cc94222d63c3cedd652cc48eddc0ab5c39c0f84df" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="hamcrest-core-1.3.jar">
             <sha256 value="66fdef91e9739348df7a096aa384a5685f4e875584cce89386a7a47251c4d8e9" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="org.jdom" name="jdom2" version="2.0.6">
+         <artifact name="jdom2-2.0.6-sources.jar">
+            <sha256 value="6c22216da089669c24bbb3607e974a8eb8b5c5dbd729613898ebc4ff9fe1bc7d" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="jdom2-2.0.6.jar">
             <sha256 value="1345f11ba606d15603d6740551a8c21947c0215640770ec67271fe78bea97cf5" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="org.jetbrains" name="annotations" version="13.0">
+         <artifact name="annotations-13.0-sources.jar">
+            <sha256 value="42a5e144b8e81d50d6913d1007b695e62e614705268d8cf9f13dbdc478c2c68e" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="annotations-13.0.jar">
             <sha256 value="ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="org.jetbrains" name="annotations" version="23.0.0">
+         <artifact name="annotations-23.0.0-javadoc.jar">
+            <sha256 value="631038d3c232e65f0f427885c397a9ea13a368b2e67a2748d6f874781cb884a2" origin="Existing Gradle dependency cache" />
+         </artifact>
+         <artifact name="annotations-23.0.0-sources.jar">
+            <sha256 value="ff2309b42f7584520497bb48bc609aca04c9886cf48708f14be83f00423ec144" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="annotations-23.0.0.jar">
             <sha256 value="7b0f19724082cbfcbc66e5abea2b9bc92cf08a1ea11e191933ed43801eb3cd05" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="org.jetbrains.kotlin" name="compose-compiler-gradle-plugin" version="2.4.20">
+         <artifact name="compose-compiler-gradle-plugin-2.4.20-gradle96-sources.jar">
+            <sha256 value="0271ceab73f0601bd77836a31a8508756053ccab49aab5c2c8f9038c775701b9" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="compose-compiler-gradle-plugin-2.4.20-gradle96.jar">
             <sha256 value="8aac589ef3c7aded06dde65b848041ad910fd2bfed47b063c49e43a33519264b" origin="Existing Gradle dependency cache" />
+         </artifact>
+         <artifact name="compose-compiler-gradle-plugin-2.4.20-sources.jar">
+            <sha256 value="0271ceab73f0601bd77836a31a8508756053ccab49aab5c2c8f9038c775701b9" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="org.jetbrains.kotlin" name="compose-group-mapping" version="2.4.20">
@@ -1039,16 +1674,28 @@
          </artifact>
       </component>
       <component group="org.jetbrains.kotlin" name="fus-statistics-gradle-plugin" version="2.4.20">
+         <artifact name="fus-statistics-gradle-plugin-2.4.20-gradle96-sources.jar">
+            <sha256 value="25225642ec723c9ea8e4c493e6362d84a796476e37df6e688d9de8fb415d9048" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="fus-statistics-gradle-plugin-2.4.20-gradle96.jar">
             <sha256 value="0c050825d65654d0ac8f6ba9409fba824f87100df00e76300242abfe9a1b989f" origin="Existing Gradle dependency cache" />
          </artifact>
+         <artifact name="fus-statistics-gradle-plugin-2.4.20-sources.jar">
+            <sha256 value="25225642ec723c9ea8e4c493e6362d84a796476e37df6e688d9de8fb415d9048" origin="Existing Gradle dependency cache" />
+         </artifact>
       </component>
       <component group="org.jetbrains.kotlin" name="kotlin-build-statistics" version="2.4.20">
+         <artifact name="kotlin-build-statistics-2.4.20-sources.jar">
+            <sha256 value="ecbd634434ee64033d46617be715d2a4ba4dfd58fbf47fb61ba544906fdc47e1" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="kotlin-build-statistics-2.4.20.jar">
             <sha256 value="910ac907ddbcef7b00be2a72755e24deb44646aafc4f48ed69916ee5b06267cb" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="org.jetbrains.kotlin" name="kotlin-build-tools-api" version="2.4.20">
+         <artifact name="kotlin-build-tools-api-2.4.20-sources.jar">
+            <sha256 value="fc58107718f670025aa4cf1b0bc32ba3b1daeb65afa4f948359b280309a79328" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="kotlin-build-tools-api-2.4.20.jar">
             <sha256 value="47a622dce7231b1916334b69a00bc1094adf6577e6492f9f06b3d9c2450fe459" origin="Existing Gradle dependency cache" />
          </artifact>
@@ -1074,6 +1721,9 @@
          </artifact>
       </component>
       <component group="org.jetbrains.kotlin" name="kotlin-compiler-runner" version="2.4.20">
+         <artifact name="kotlin-compiler-runner-2.4.20-sources.jar">
+            <sha256 value="1cb4641dbaed635d216418079bc7beacfeae284c239f09d31eb76580c39da5fb" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="kotlin-compiler-runner-2.4.20.jar">
             <sha256 value="cc467c5b63daa7441d6bfb72f3d559d68836ce61cdbf9fc8e1e3a76ec4883d2e" origin="Existing Gradle dependency cache" />
          </artifact>
@@ -1084,6 +1734,9 @@
          </artifact>
       </component>
       <component group="org.jetbrains.kotlin" name="kotlin-daemon-client" version="2.4.20">
+         <artifact name="kotlin-daemon-client-2.4.20-sources.jar">
+            <sha256 value="2aabd44c99459c847c9a8c83b5c1a5c02c7a5ceba8b828d30b38b7b6ddd1133a" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="kotlin-daemon-client-2.4.20.jar">
             <sha256 value="89532756fc258fbde177cf1654383f15127c048d17525141c922e9aa0969d997" origin="Existing Gradle dependency cache" />
          </artifact>
@@ -1094,31 +1747,55 @@
          </artifact>
       </component>
       <component group="org.jetbrains.kotlin" name="kotlin-gradle-plugin-annotations" version="2.4.20">
+         <artifact name="kotlin-gradle-plugin-annotations-2.4.20-sources.jar">
+            <sha256 value="36c90960d4f468a244e5ba6feddb3f32079a455ee1a99a5bc44b3b4cd77f7246" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="kotlin-gradle-plugin-annotations-2.4.20.jar">
             <sha256 value="fd400d73f635ed83875e75093c40a587840d4af399dcf6931239ba8fe469ef85" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="org.jetbrains.kotlin" name="kotlin-gradle-plugin-api" version="2.4.20">
+         <artifact name="kotlin-gradle-plugin-api-2.4.20-gradle96-sources.jar">
+            <sha256 value="d7a266eb0c2240b55b340eb6a51038668264fe2fe1532e3a88dc50198d70cbf4" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="kotlin-gradle-plugin-api-2.4.20-gradle96.jar">
             <sha256 value="fc9e18f84f1a5805532932f5293ec11121769263b396641f779e7b67fb4250a6" origin="Existing Gradle dependency cache" />
          </artifact>
+         <artifact name="kotlin-gradle-plugin-api-2.4.20-sources.jar">
+            <sha256 value="87ccb420a02be1db37ee5c6693cfd0bd0918f49371df370d4228484b0125774b" origin="Existing Gradle dependency cache" />
+         </artifact>
       </component>
       <component group="org.jetbrains.kotlin" name="kotlin-gradle-plugin-idea-proto" version="2.4.20">
+         <artifact name="kotlin-gradle-plugin-idea-proto-2.4.20-sources.jar">
+            <sha256 value="65673fb356b7d7ad49d3404ceb038d1810b552ec4b988261bfc2f90c0146997f" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="kotlin-gradle-plugin-idea-proto-2.4.20.jar">
             <sha256 value="a3a5535287930428ecbd4a326cb9d7d7c477e9f1a81e9573c3c973940c8f1477" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="org.jetbrains.kotlin" name="kotlin-gradle-plugin-idea" version="2.4.20">
+         <artifact name="kotlin-gradle-plugin-idea-2.4.20-sources.jar">
+            <sha256 value="7d2c62633e1d654bb9400253d8e510e3744a109e403939423c74768e2b2fe062" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="kotlin-gradle-plugin-idea-2.4.20.jar">
             <sha256 value="086734484c7edf19a620ab1a617d097c40e03bc52602e77840ea5ebd6380e514" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="org.jetbrains.kotlin" name="kotlin-gradle-plugin" version="2.4.20">
+         <artifact name="kotlin-gradle-plugin-2.4.20-gradle96-sources.jar">
+            <sha256 value="9d8b7c1ced5d555240728da7c41fd6d8147abc0b11b62cdf034c3228f343078f" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="kotlin-gradle-plugin-2.4.20-gradle96.jar">
             <sha256 value="6f49688f2c6715d60f5dc52d4c1ada992ce4bed6053d1bd6e579c9392d7ba0ed" origin="Existing Gradle dependency cache" />
          </artifact>
+         <artifact name="kotlin-gradle-plugin-2.4.20-sources.jar">
+            <sha256 value="5b411eb2de60a7823ad457a247284180c57087b9ae024a2566b1a5261f32c22d" origin="Existing Gradle dependency cache" />
+         </artifact>
       </component>
       <component group="org.jetbrains.kotlin" name="kotlin-klib-commonizer-api" version="2.4.20">
+         <artifact name="kotlin-klib-commonizer-api-2.4.20-sources.jar">
+            <sha256 value="c3cccf183731604a7a882f9a2c89444c2951b2f5b45c071bd9cf633d019aa0ed" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="kotlin-klib-commonizer-api-2.4.20.jar">
             <sha256 value="e13c80f2f96afce37d776e77ae8a2f5c4d3c72f4b0526271694b36786f27d331" origin="Existing Gradle dependency cache" />
          </artifact>
@@ -1129,6 +1806,9 @@
          </artifact>
       </component>
       <component group="org.jetbrains.kotlin" name="kotlin-native-utils" version="2.4.20">
+         <artifact name="kotlin-native-utils-2.4.20-sources.jar">
+            <sha256 value="ffd144294c976c7540c3ff6f61e49f315894e4ebf659992a7de8db6ea649a4aa" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="kotlin-native-utils-2.4.20.jar">
             <sha256 value="7613fa2f7bcfa893102041ffa57567fb398c31a085834a30043c09e5222e2334" origin="Existing Gradle dependency cache" />
          </artifact>
@@ -1149,6 +1829,9 @@
          </artifact>
       </component>
       <component group="org.jetbrains.kotlin" name="kotlin-reflect" version="2.4.0">
+         <artifact name="kotlin-reflect-2.4.0-sources.jar">
+            <sha256 value="ff246d790aad39f55779f44e410b477228999cd3c352585c73b56ea5df36549e" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="kotlin-reflect-2.4.0.jar">
             <sha256 value="f0d8e8908624eb4478bb131e9f887366680d2e239741195e548fa5c906963b90" origin="Existing Gradle dependency cache" />
          </artifact>
@@ -1159,11 +1842,17 @@
          </artifact>
       </component>
       <component group="org.jetbrains.kotlin" name="kotlin-stdlib-jdk7" version="2.2.10">
+         <artifact name="kotlin-stdlib-jdk7-2.2.10-sources.jar">
+            <sha256 value="2534c8908432e06de73177509903d405b55f423dd4c2f747e16b92a2162611e6" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="kotlin-stdlib-jdk7-2.2.10.jar">
             <sha256 value="cf95eccc6cc784dff479dee0b8834f3584b93292cc5d91972e82f5d7b9e13e3b" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="org.jetbrains.kotlin" name="kotlin-stdlib-jdk8" version="2.2.10">
+         <artifact name="kotlin-stdlib-jdk8-2.2.10-sources.jar">
+            <sha256 value="3cb6895054a0985bba591c165503fe4dd63a215af53263b67a071ccdc242bf6e" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="kotlin-stdlib-jdk8-2.2.10.jar">
             <sha256 value="8974bfdd08b1d81843fe8d11f0729ab6e5b3c1f88d671ebe0c006358129ce149" origin="Existing Gradle dependency cache" />
          </artifact>
@@ -1189,31 +1878,49 @@
          </artifact>
       </component>
       <component group="org.jetbrains.kotlin" name="kotlin-stdlib" version="2.4.0">
+         <artifact name="kotlin-stdlib-2.4.0-sources.jar">
+            <sha256 value="bca27f834e278d08c1b85a40e636450867e8251c284fd4c24e9879bb99e301c5" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="kotlin-stdlib-2.4.0.jar">
             <sha256 value="ccb14ff83fabcb11458b798dbc9824748ccdffeec79c9aba789e6ed1cda86b1c" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="org.jetbrains.kotlin" name="kotlin-stdlib" version="2.4.20">
+         <artifact name="kotlin-stdlib-2.4.20-sources.jar">
+            <sha256 value="9a2ce1266925b3cb0ff361392b91c3e288d3e78ca0961bb39e33e27aa6d1749a" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="kotlin-stdlib-2.4.20.jar">
             <sha256 value="2226de463d309d4a5500a481320b3dea515a6981dcae1def531fbc158884e25f" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="org.jetbrains.kotlin" name="kotlin-tooling-core" version="2.4.20">
+         <artifact name="kotlin-tooling-core-2.4.20-sources.jar">
+            <sha256 value="2d41ea328ee90b09bb0b917bcab82399158ab7046aeadeccb6e357d445aadac8" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="kotlin-tooling-core-2.4.20.jar">
             <sha256 value="5fc5db083803232857408ed5c25bcc307c703b04bdef6cb2c34ebf4db611a622" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="org.jetbrains.kotlin" name="kotlin-util-io" version="2.4.20">
+         <artifact name="kotlin-util-io-2.4.20-sources.jar">
+            <sha256 value="eecd494b0f8299a020941725446cf240c1983efdbb8c002599559f68dd64c9ae" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="kotlin-util-io-2.4.20.jar">
             <sha256 value="944edbec0f4438b40999e81872f6b05b0604abac6ed11d72c27846d19835f24c" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="org.jetbrains.kotlin" name="kotlin-util-klib-metadata" version="2.4.20">
+         <artifact name="kotlin-util-klib-metadata-2.4.20-sources.jar">
+            <sha256 value="0e1a1b057190d9ac59839d35396435ed7e1f70d75f2bfc1423941452eaa38ab8" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="kotlin-util-klib-metadata-2.4.20.jar">
             <sha256 value="75027fd053a594ab1ff64aa360cb1d6d13e9a7e3775583508b4811e0333823d8" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="org.jetbrains.kotlin" name="kotlin-util-klib" version="2.4.20">
+         <artifact name="kotlin-util-klib-2.4.20-sources.jar">
+            <sha256 value="f8679bc3ce76f03d6d22b5f6ea6a4cc1f74afce722ee0e5db1c2321a863080fd" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="kotlin-util-klib-2.4.20.jar">
             <sha256 value="3a58f9a82378e13ea5045266de2c09a8e5a05c44dd92131c4a83794fd3d1ceca" origin="Existing Gradle dependency cache" />
          </artifact>
@@ -1234,11 +1941,17 @@
          </artifact>
       </component>
       <component group="org.jetbrains.kotlinx" name="kotlinx-coroutines-core-jvm" version="1.9.0">
+         <artifact name="kotlinx-coroutines-core-jvm-1.9.0-sources.jar">
+            <sha256 value="01e0f26a274d8f2f2ae702b161bc0980cea817bfcaf66ca4944434ea7b601771" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="kotlinx-coroutines-core-jvm-1.9.0.jar">
             <sha256 value="ad89c2892235e670f222d819cb3d81188143cb19a05b59df9889ae4269f5c70a" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-core-jvm" version="1.7.3">
+         <artifact name="kotlinx-serialization-core-jvm-1.7.3-sources.jar">
+            <sha256 value="d084ce9bf130919d4b899db09896531440d1e330919187c7932d7fe0fa5257b8" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="kotlinx-serialization-core-jvm-1.7.3.jar">
             <sha256 value="f0adde45864144475385cf4aa7e0b7feb27f61fcf9472665ed98cc971b06b1eb" origin="Existing Gradle dependency cache" />
          </artifact>
@@ -1249,6 +1962,9 @@
          </artifact>
       </component>
       <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-json-jvm" version="1.7.3">
+         <artifact name="kotlinx-serialization-json-jvm-1.7.3-sources.jar">
+            <sha256 value="fddb3c7e3c92692769285476308dd7a39009aed1e8ae80112169d72d75a275ab" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="kotlinx-serialization-json-jvm-1.7.3.jar">
             <sha256 value="b1e9138499ed8d20375edda3f2b1c95f3103a258eff6af9edc5ea07100f2b29c" origin="Existing Gradle dependency cache" />
          </artifact>
@@ -1259,31 +1975,55 @@
          </artifact>
       </component>
       <component group="org.json" name="json" version="20240303">
+         <artifact name="json-20240303-javadoc.jar">
+            <sha256 value="65ddcbd9d5bbe70c312e811289358bb99ad326697cfefdbd4b29d37adbdefcca" origin="Existing Gradle dependency cache" />
+         </artifact>
+         <artifact name="json-20240303-sources.jar">
+            <sha256 value="3078d4471e3be3dcbd07b3cf1cf0b610158d4605c1151c3dbf27a248c9aa04cc" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="json-20240303.jar">
             <sha256 value="3cf6cd6892e32e2b4c1c39e0f52f5248a2f5b37646fdfbb79a66b46b618414ed" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="org.jspecify" name="jspecify" version="1.0.0">
+         <artifact name="jspecify-1.0.0-javadoc.jar">
+            <sha256 value="c9e92e607ea8ab965451e5f0fc8f9b2881e0d8908920c557d97389c78b877e7a" origin="Existing Gradle dependency cache" />
+         </artifact>
+         <artifact name="jspecify-1.0.0-sources.jar">
+            <sha256 value="adf0898191d55937fb3192ba971826f4f294292c4a960740f3c27310e7b70296" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="jspecify-1.0.0.jar">
             <sha256 value="1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="org.jvnet.staxex" name="stax-ex" version="1.8.1">
+         <artifact name="stax-ex-1.8.1-sources.jar">
+            <sha256 value="1333d591414aa494425e49fae1f3cb8aec6b58148956353ef1d0b53fac49129c" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="stax-ex-1.8.1.jar">
             <sha256 value="20522549056e9e50aa35ef0b445a2e47a53d06be0b0a9467d704e2483ffb049a" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="org.ow2.asm" name="asm-analysis" version="9.9">
+         <artifact name="asm-analysis-9.9-sources.jar">
+            <sha256 value="ff731d401ea2407759ea19b4b025800d32495a51a912f2553d987cddda424773" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="asm-analysis-9.9.jar">
             <sha256 value="6a15d28e8bd29ba4fd5bca4baf9b50e8fba2d7b51fbf78cfa0c875a7214c678b" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="org.ow2.asm" name="asm-commons" version="9.9">
+         <artifact name="asm-commons-9.9-sources.jar">
+            <sha256 value="218bbb648e24578a385cb6b6a21ceff222a2a8f8b2d5f6a256a8099dd336dc76" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="asm-commons-9.9.jar">
             <sha256 value="db2f6f26150bbe7c126606b4a1151836bcc22a1e05a423b3585698bece995ff8" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="org.ow2.asm" name="asm-tree" version="9.9">
+         <artifact name="asm-tree-9.9-sources.jar">
+            <sha256 value="9d1fe261fa1d29904ca9dbc76878396e76bc225191676a8c16ad2669a205321a" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="asm-tree-9.9.jar">
             <sha256 value="42178f3775c9c63f9e5e1446747d29b4eca4d91bd6e75e5c43cfa372a47d38c6" origin="Existing Gradle dependency cache" />
          </artifact>
@@ -1294,11 +2034,17 @@
          </artifact>
       </component>
       <component group="org.ow2.asm" name="asm-util" version="9.9">
+         <artifact name="asm-util-9.9-sources.jar">
+            <sha256 value="e518a00b1d004832e72c6448351c4865971ac95a7cfe78fb0315d76acb393a46" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="asm-util-9.9.jar">
             <sha256 value="3842e13cfe324ee9ab7cdc4914be9943541ead397c17e26daf0b8a755bede717" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="org.ow2.asm" name="asm" version="9.9">
+         <artifact name="asm-9.9-sources.jar">
+            <sha256 value="e37000a2a0bc9f0bef373714ad7dde4082212351847b74618d483057a4ae186c" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="asm-9.9.jar">
             <sha256 value="03d99a74ad1ee5c71334ef67437f4ef4fe3488caa7c96d8645abc73c8e2017d4" origin="Existing Gradle dependency cache" />
          </artifact>
@@ -1309,11 +2055,17 @@
          </artifact>
       </component>
       <component group="org.slf4j" name="slf4j-api" version="1.7.30">
+         <artifact name="slf4j-api-1.7.30-sources.jar">
+            <sha256 value="9ee459644577590fed7ea94afae781fa3cc9311d4553faee8a3219ffbd7cc386" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="slf4j-api-1.7.30.jar">
             <sha256 value="cdba07964d1bb40a0761485c6b1e8c2f8fd9eb1d19c53928ac0d7f9510105c57" origin="Existing Gradle dependency cache" />
          </artifact>
       </component>
       <component group="org.tensorflow" name="tensorflow-lite-metadata" version="0.2.0">
+         <artifact name="tensorflow-lite-metadata-0.2.0-sources.jar">
+            <sha256 value="178c49195d9728480e655cf37ab480963cb7d4065af52c5450e9508c18c64a1d" origin="Existing Gradle dependency cache" />
+         </artifact>
          <artifact name="tensorflow-lite-metadata-0.2.0.jar">
             <sha256 value="e9f18b8a41f017e9033cb0ed85c8a2ba2307292cdfe25eae365923e7a31d2a70" origin="Existing Gradle dependency cache" />
          </artifact>
