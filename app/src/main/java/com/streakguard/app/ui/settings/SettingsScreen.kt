@@ -3,18 +3,25 @@ package com.streakguard.app.ui.settings
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
+import androidx.core.net.toUri
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.LocalActivity
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
@@ -24,7 +31,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -33,6 +39,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -43,6 +54,8 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
@@ -50,13 +63,23 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.streakguard.app.R
+import com.streakguard.app.schedule.ReminderSchedule
 import com.streakguard.app.di.AppContainer
 import com.streakguard.app.ui.components.AppHeader
+import com.streakguard.app.ui.components.ApplyDialogMotion
+import com.streakguard.app.ui.components.ControlMotionMillis
+import com.streakguard.app.ui.components.DialogAction
+import com.streakguard.app.ui.components.ScreenMotionMillis
+import com.streakguard.app.ui.components.animatedClickable
+import com.streakguard.app.ui.components.pressScale
+import com.streakguard.app.ui.components.statusContentMotion
 import com.streakguard.app.ui.theme.*
 import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlin.math.roundToInt
 
 private const val PRIVACY_POLICY_URL = "https://gurkirat164.github.io/StreakGuard/Policies/"
@@ -94,8 +117,11 @@ fun SettingsScreen(
     container: AppContainer,
     reviewPermissions: Boolean = false,
     onPermissionsShown: () -> Unit = {},
+    onEditReminderSchedule: () -> Unit,
 ) {
     val context = LocalContext.current
+    val reminderMinutes by container.settingsStore.reminderMinutes.collectAsState(initial = ReminderSchedule.defaultMinutes)
+    val dailyRemindersEnabled by container.settingsStore.remindersEnabled.collectAsState(initial = true)
     val activity = LocalActivity.current as androidx.activity.ComponentActivity
     val vm: SettingsViewModel = viewModel(
         viewModelStoreOwner = activity,
@@ -103,7 +129,6 @@ fun SettingsScreen(
     )
     val battery = com.streakguard.app.ui.battery.LocalBatterySettings.current
     var editUsername by remember { mutableStateOf(false) }
-    var editTiers by remember { mutableStateOf(false) }
     var confirmClear by remember { mutableStateOf(false) }
     var showDebug by remember { mutableStateOf(false) }
     val debugAccess by container.diagnostics.availability.collectAsState()
@@ -118,13 +143,19 @@ fun SettingsScreen(
     val scrollState = rememberScrollState()
     var permissionsTop by remember { mutableStateOf<Int?>(null) }
     val missingPermissions = missingSettingsPermissions(notifGranted, exactGranted, !battery.status.optimisationEnabled)
-    LaunchedEffect(reviewPermissions, permissionsTop, scrollState.maxValue) {
+    LaunchedEffect(reviewPermissions, missingPermissions.isEmpty()) {
         if (reviewPermissions) {
             if (missingPermissions.isEmpty()) {
                 onPermissionsShown()
-            } else if (permissionsTop != null && scrollState.maxValue != Int.MAX_VALUE) {
-                scrollState.scrollTo(permissionsTop!!)
-                onPermissionsShown()
+            } else {
+                val top = snapshotFlow {
+                    permissionsTop?.takeIf { scrollState.maxValue != Int.MAX_VALUE }
+                }.filterNotNull().first()
+                try {
+                    scrollState.animateScrollTo(top, tween(ScreenMotionMillis))
+                } finally {
+                    onPermissionsShown()
+                }
             }
         }
     }
@@ -166,7 +197,7 @@ fun SettingsScreen(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             battery.awaitOtherPermissionReturn()
             context.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-                Uri.parse("package:${context.packageName}")))
+                "package:${context.packageName}".toUri()))
         }
     }
 
@@ -178,26 +209,18 @@ fun SettingsScreen(
             onDismiss = { editUsername = false; vm.clearUsernameError() },
         )
     }
-    if (editTiers) {
-        NotificationTimesDialog(
-            initialMinutes = vm.reminderMinutes,
-            zone = vm.zone,
-            use24HourTime = vm.use24HourTime,
-            saving = vm.isSavingTimes,
-            errorMessage = vm.message,
-            onDismiss = { if (!vm.isSavingTimes) editTiers = false },
-            onSave = { times -> vm.saveReminderTimes(times) { editTiers = false } },
-        )
-    }
     if (confirmClear) {
         AlertDialog(
             onDismissRequest = { confirmClear = false },
-            title = { Text("Delete all your data?") },
+            title = {
+                ApplyDialogMotion()
+                Text("Delete all your data?")
+            },
             text = { Text("This clears your saved username, settings, and local challenge history. Your LeetCode account is unaffected.") },
-            confirmButton = { TextButton(onClick = { confirmClear = false; vm.clearData() }) {
-                Text("Delete", color = Critical)
-            } },
-            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Cancel") } },
+            confirmButton = {
+                DialogAction("Delete", onClick = { confirmClear = false; vm.clearData() }, color = Critical)
+            },
+            dismissButton = { DialogAction("Cancel", onClick = { confirmClear = false }) },
         )
     }
 
@@ -236,10 +259,10 @@ fun SettingsScreen(
                         weight = FontWeight.SemiBold)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         if (vm.profileVerified) DesignIcon(R.drawable.ic_settings_check_circle, Secondary, 14)
-                        Text(when { vm.isTesting -> "Verifying public profile…"; vm.profileVerified -> "Public Profile Synced";
+                        Text(when { vm.isTesting -> "Verifying public profile."; vm.profileVerified -> "Public profile verified";
                             vm.username.isBlank() -> "No profile connected";
-                            vm.usernameStatus == com.streakguard.app.domain.UsernameStatus.PENDING -> "Verification pending — will retry online";
-                            vm.usernameStatus == com.streakguard.app.domain.UsernameStatus.INVALID -> "Username not found — update your username";
+                            vm.usernameStatus == com.streakguard.app.domain.UsernameStatus.PENDING -> "Verification pending - will retry online";
+                            vm.usernameStatus == com.streakguard.app.domain.UsernameStatus.INVALID -> "Username not found - update your username";
                             else -> "Profile not verified" },
                             color = if (vm.profileVerified) Secondary else SettingsMuted, fontSize = 11.sp,
                             lineHeight = 16.sp, letterSpacing = 0.sp)
@@ -248,21 +271,25 @@ fun SettingsScreen(
                 CompactButton("Change", vm.initialized && !vm.isTesting) { editUsername = true }
             }
             Spacer(Modifier.height(12.dp))
-            Row(Modifier.fillMaxWidth().background(Sunken, RoundedCornerShape(8.dp))
+            Row(Modifier.fillMaxWidth()
+                .animatedClickable(enabled = vm.initialized && vm.username.isNotBlank() && !vm.isTesting) { vm.testConnection() }
+                .background(Sunken, RoundedCornerShape(8.dp))
                 .border(1.dp, SettingsInset, RoundedCornerShape(8.dp))
-                .clickable(enabled = vm.initialized && vm.username.isNotBlank() && !vm.isTesting) { vm.testConnection() }
                 .padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 DesignIcon(R.drawable.ic_settings_wifi, Secondary, 20)
-                Text(if (vm.isTesting) "Testing connection…" else "Test Connection" + (vm.connectionLatency?.let { " (${it}ms)" } ?: ""),
+                Text(if (vm.isTesting) "Testing connection." else "Test Connection" + (vm.connectionLatency?.let { " (${it}ms)" } ?: ""),
                     color = SettingsText, fontSize = 12.sp, lineHeight = 18.sp, letterSpacing = 0.sp, modifier = Modifier.weight(1f))
-                if (vm.isTesting) CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp, color = Secondary)
-                else Mono(when (vm.connectionOk) { true -> "OK"; false -> "FAIL"; null -> "TEST" },
-                    if (vm.connectionOk == false) Critical else Secondary, 11, weight = FontWeight.SemiBold)
+                AnimatedContent(vm.isTesting to vm.connectionOk, transitionSpec = { statusContentMotion() },
+                    label = "Connection result") { (testing, result) ->
+                    if (testing) CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp, color = Secondary)
+                    else Mono(when (result) { true -> "OK"; false -> "FAIL"; null -> "TEST" },
+                        if (result == false) Critical else Secondary, 11, weight = FontWeight.SemiBold)
+                }
             }
         }
         SettingsModule("Streak Reminders", R.drawable.ic_settings_notifications_active) {
-            ToggleRow("Alert Dispatcher", "Reminds you before your streak resets.", vm.remindersEnabled,
+            ToggleRow("Alert Dispatcher", "Reminds you before your streak resets.", dailyRemindersEnabled,
                 { vm.setReminders(it); if (it && !notifGranted) openNotificationSettings() }, vm.initialized)
             Spacer(Modifier.height(28.dp))
             DesignDivider()
@@ -272,14 +299,15 @@ fun SettingsScreen(
                     letterSpacing = .45f)
                 Mono("RESET: 00:00 UTC", SettingsAmber, 9)
                 Spacer(Modifier.width(8.dp))
-                CompactButton("Edit", vm.initialized, icon = R.drawable.ic_settings_tune, small = true) { editTiers = true }
+                CompactButton("Edit", vm.initialized, icon = R.drawable.ic_settings_tune, small = true) { onEditReminderSchedule() }
             }
             Spacer(Modifier.height(12.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.animateContentSize(tween(ControlMotionMillis)), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val titles = listOf("Passive ping", "Warning nudge", "Urgent buzzer")
                 val badges = listOf("INFO", "ALERT", "CRITICAL")
                 val colors = listOf(SettingsMuted, SettingsAmber, SettingsUrgent)
-                vm.reminderMinutes.forEachIndexed { tier, minutes ->
+                reminderMinutes.forEachIndexed { tier, minutes ->
+                    val style = if (tier == reminderMinutes.lastIndex) 2 else tier.coerceAtMost(1)
                     val instant = now.atZone(ZoneOffset.UTC).toLocalDate().plusDays(1).atStartOfDay(ZoneOffset.UTC)
                         .minusMinutes(minutes.toLong()).toInstant()
                     val time = com.streakguard.app.util.ClockFormat.format(instant.atZone(zone).toLocalTime(), vm.use24HourTime)
@@ -287,15 +315,18 @@ fun SettingsScreen(
                         .border(1.dp, SettingsInset, RoundedCornerShape(8.dp))
                         .padding(horizontal = 14.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text(buildAnnotatedString {
-                            withStyle(SpanStyle(color = colors[tier], fontWeight = FontWeight.Bold)) { append(time) }
-                            withStyle(SpanStyle(color = SettingsMuted, fontWeight = FontWeight.Normal)) {
-                                append(" $timeSuffix")
-                            }
-                        }, fontFamily = JetBrainsMonoFontFamily, fontSize = 12.sp, lineHeight = 18.sp)
-                        Text(titles[tier], color = Color.White, fontFamily = CountdownDescriptionFont,
+                        AnimatedContent(time to timeSuffix, transitionSpec = { statusContentMotion() },
+                            label = "Countdown alert time") { (clock, suffix) ->
+                            Text(buildAnnotatedString {
+                                withStyle(SpanStyle(color = colors[style], fontWeight = FontWeight.Bold)) { append(clock) }
+                                withStyle(SpanStyle(color = SettingsMuted, fontWeight = FontWeight.Normal)) {
+                                    append(" $suffix")
+                                }
+                            }, fontFamily = JetBrainsMonoFontFamily, fontSize = 12.sp, lineHeight = 18.sp)
+                        }
+                        Text(titles[style], color = Color.White, fontFamily = CountdownDescriptionFont,
                             fontSize = 13.sp, lineHeight = 19.5.sp, letterSpacing = 0.sp, modifier = Modifier.weight(1f))
-                        Mono(badges[tier], if (tier == 0) SettingsInfo else colors[tier], 11,
+                        Mono(badges[style], if (style == 0) SettingsInfo else colors[style], 11,
                             weight = FontWeight.Bold, letterSpacing = .6f, family = CountdownFont)
                     }
                 }
@@ -307,7 +338,7 @@ fun SettingsScreen(
                 Mono("Display Timezone:", SettingsText, 10, Modifier.weight(1f))
                 Box {
                     CompactButton(zoneLabel, vm.initialized, trailingIcon = R.drawable.ic_settings_expand_more,
-                        small = true) { zoneExpanded = true }
+                        expanded = zoneExpanded, small = true) { zoneExpanded = true }
                     DropdownMenu(expanded = zoneExpanded, onDismissRequest = { zoneExpanded = false }) {
                         listOf("UTC" to "UTC (+00:00)", "DEVICE" to "Device timezone", "Asia/Kolkata" to "India (IST)",
                             "America/New_York" to "New York", "America/Los_Angeles" to "Los Angeles",
@@ -343,14 +374,18 @@ fun SettingsScreen(
         }
         SettingsModule("Sync Interval", R.drawable.ic_settings_sync, caption = "Every ${vm.syncInterval} min") {
             Spacer(Modifier.height(8.dp))
-            Row(Modifier.fillMaxWidth().padding(4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(15, 30, 60).forEach { minutes ->
+            val intervals = listOf(15, 30, 60)
+            Row(Modifier.fillMaxWidth().padding(4.dp).selectableGroup()
+                .selectionTrack(intervals.indexOf(vm.syncInterval), intervals.size, 8.dp, 4.dp, Color(0xFF080E1B)),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                intervals.forEach { minutes ->
                     val selected = vm.syncInterval == minutes
+                    val tint by animateColorAsState(if (selected) SettingsThumb else SettingsMuted, tween(ControlMotionMillis),
+                        label = "Sync interval label")
                     Box(Modifier.weight(1f).height(30.dp)
-                        .background(if (selected) Primary else Color(0xFF080E1B), RoundedCornerShape(4.dp))
                         .selectable(selected, enabled = vm.initialized, role = Role.RadioButton) { vm.setInterval(minutes) },
                         contentAlignment = Alignment.Center) {
-                        Mono("${minutes}m", if (selected) SettingsThumb else SettingsMuted, 11,
+                        Mono("${minutes}m", tint, 11,
                             weight = if (selected) FontWeight.Bold else FontWeight.Medium)
                     }
                 }
@@ -366,7 +401,7 @@ fun SettingsScreen(
                 headerFont = SettingsCardFont, headerBadge = {
                     PermissionActionBadge()
                 }) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.animateContentSize(tween(ControlMotionMillis)), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     missingPermissions.forEach { permission ->
                         when (permission) {
                             SettingsPermission.NOTIFICATIONS -> SettingsActionRow(
@@ -391,14 +426,19 @@ fun SettingsScreen(
                     SettingsMuted, "Test", enabled = notifGranted && vm.initialized,
                     onClick = { container.notificationHelper.sendTest(vm.hapticsEnabled) })
                 SettingsActionRow("Delete all your data", "Clear local cache, stored", R.drawable.ic_settings_delete,
-                    Color(0xFFF87171), if (vm.isClearing) "Clearing…" else "Clear", destructive = true,
+                    Color(0xFFF87171), if (vm.isClearing) "Clearing." else "Clear", destructive = true,
                     enabled = vm.initialized && !vm.isClearing && !vm.isTesting, onClick = { confirmClear = true })
             }
         }
-        vm.message?.let { Text(it, color = Tertiary, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 4.dp)) }
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            AnimatedContent(vm.message, transitionSpec = { statusContentMotion() }, label = "Settings message") { message ->
+                if (message != null) {
+                    Text(message, color = Tertiary, fontSize = 12.sp,
+                        modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 16.dp))
+                }
+            }
             Text("App version v$version", color = SettingsMuted, fontSize = 12.sp, lineHeight = 18.sp, letterSpacing = 0.sp)
-            TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL))) }) {
+            TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, PRIVACY_POLICY_URL.toUri())) }) {
                 Text("Privacy Policy", color = SettingsMuted, fontFamily = GeistFontFamily, fontSize = 13.sp,
                     letterSpacing = 0.sp)
             }
@@ -424,7 +464,11 @@ private fun SettingsModule(title: String, icon: Int, modifier: Modifier = Modifi
                 DesignIcon(icon, Primary, if (icon == R.drawable.ic_settings_notifications_active) 24 else 20)
                 Text(title, color = Color.White, fontFamily = headerFont, fontSize = 17.sp, lineHeight = 25.5.sp,
                     fontWeight = FontWeight.Bold, letterSpacing = (-.17).sp, modifier = Modifier.weight(1f))
-                caption?.let { Mono(it, SettingsSafe, 12) }
+                if (caption != null) {
+                    AnimatedContent(caption, transitionSpec = { statusContentMotion() }, label = "Settings caption") {
+                        Mono(it, SettingsSafe, 12)
+                    }
+                }
                 headerBadge?.invoke()
             }
             Spacer(Modifier.height(contentSpacing))
@@ -466,8 +510,8 @@ private fun BatteryPermissionCard(onRequestExemption: () -> Unit) {
                     modifier = Modifier.background(color.copy(alpha = .15f), RoundedCornerShape(4.dp))
                         .padding(horizontal = 5.dp))
             }
-            Box(Modifier.heightIn(min = 48.dp).background(Primary, RoundedCornerShape(8.dp))
-                .clickable(role = Role.Button, onClick = onRequestExemption)
+            Box(Modifier.heightIn(min = 48.dp).animatedClickable(onClick = onRequestExemption)
+                .background(Primary, RoundedCornerShape(8.dp))
                 .padding(horizontal = 14.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
                 Text("Allow", color = SettingsThumb, fontFamily = SettingsCardFont,
                     fontWeight = FontWeight.Bold, fontSize = 12.sp, lineHeight = 18.sp, letterSpacing = (-.12).sp)
@@ -520,10 +564,10 @@ private fun SettingsActionRow(
         Spacer(Modifier.width(10.dp))
         val buttonShape = RoundedCornerShape(8.dp)
         val buttonColor = when { primaryAction -> Primary; destructive -> Critical.copy(alpha = .15f); else -> SettingsButton }
-        Row(Modifier.background(buttonColor.copy(alpha = if (enabled) buttonColor.alpha else buttonColor.alpha * .5f), buttonShape)
+        Row(Modifier.animatedClickable(enabled, onClick)
+            .background(buttonColor.copy(alpha = if (enabled) buttonColor.alpha else buttonColor.alpha * .5f), buttonShape)
             .then(if (primaryAction) Modifier else Modifier.border(1.dp,
                 if (destructive) Critical.copy(alpha = .35f) else Color(0xFF242F47), buttonShape))
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(action, color = (when { primaryAction -> SettingsThumb; destructive -> Color(0xFFF87171); else -> SettingsMuted })
                 .copy(alpha = if (enabled) 1f else .5f), fontFamily = SettingsCardFont,
@@ -554,14 +598,16 @@ private fun TimeFormatRow(use24Hour: Boolean, enabled: Boolean, onChange: (Boole
         }
         Row(Modifier.background(SettingsButton, RoundedCornerShape(7.dp))
             .border(1.dp, Color(0xFF263049), RoundedCornerShape(7.dp)).padding(2.dp)
-            .semantics { contentDescription = "Time format" }) {
+            .semantics { contentDescription = "Time format" }.selectableGroup()
+            .selectionTrack(if (use24Hour) 1 else 0, 2, 0.dp, 5.dp, Color.Transparent)) {
             listOf(false to "12 hr", true to "24 hr").forEach { (value, label) ->
+                val tint by animateColorAsState(if (use24Hour == value) SettingsThumb else SettingsMuted,
+                    tween(ControlMotionMillis), label = "Clock format label")
                 Box(Modifier.size(43.dp, 22.dp)
-                    .background(if (use24Hour == value) Primary else Color.Transparent, RoundedCornerShape(5.dp))
                     .selectable(selected = use24Hour == value, enabled = enabled,
                         role = Role.RadioButton, onClick = { onChange(value) }),
                     contentAlignment = Alignment.Center) {
-                    Mono(label, if (use24Hour == value) SettingsThumb else SettingsMuted, 10,
+                    Mono(label, tint, 10,
                         weight = if (use24Hour == value) FontWeight.Bold else FontWeight.Normal,
                         family = CountdownFont)
                 }
@@ -571,36 +617,67 @@ private fun TimeFormatRow(use24Hour: Boolean, enabled: Boolean, onChange: (Boole
 }
 
 @Composable
+private fun Modifier.selectionTrack(selected: Int, count: Int, spacing: Dp, radius: Dp, background: Color): Modifier {
+    val position = animateFloatAsState(selected.coerceAtLeast(0).toFloat(), tween(ControlMotionMillis),
+        label = "Selected option position")
+    return drawBehind {
+        val gap = spacing.toPx()
+        val width = ((size.width - gap * (count - 1)) / count).coerceAtLeast(0f)
+        fun segment(index: Float, color: Color) {
+            val slot = if (layoutDirection == LayoutDirection.Ltr) index else count - 1 - index
+            drawRoundRect(color, topLeft = Offset(slot * (width + gap), 0f),
+                size = Size(width, size.height), cornerRadius = CornerRadius(radius.toPx()))
+        }
+        if (background != Color.Transparent) {
+            repeat(count) { segment(it.toFloat(), background) }
+        }
+        if (selected >= 0) segment(position.value, Primary)
+    }
+}
+
+@Composable
 private fun ToggleRow(title: String, description: String, checked: Boolean, onChange: (Boolean) -> Unit, enabled: Boolean) {
-    val thumbOffset by animateDpAsState(if (checked) 22.dp else 2.dp, label = "Settings switch")
+    val interactions = remember { MutableInteractionSource() }
+    val thumbOffset = animateDpAsState(if (checked) 22.dp else 2.dp, tween(ControlMotionMillis),
+        label = "Settings switch")
+    val track by animateColorAsState(if (checked) Primary else SettingsButton, tween(ControlMotionMillis),
+        label = "Settings switch track")
+    val thumb by animateColorAsState(if (checked) SettingsThumb else SettingsMuted, tween(ControlMotionMillis),
+        label = "Settings switch color")
     Row(Modifier.fillMaxWidth().heightIn(min = 42.dp)
-        .toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onChange),
+        .toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onChange,
+            interactionSource = interactions, indication = ripple()),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(title, color = Color.White, fontSize = 15.sp, lineHeight = 22.5.sp,
                 fontWeight = FontWeight.Medium, letterSpacing = 0.sp)
             Mono(description, SettingsDescription, 11)
         }
-        Box(Modifier.size(44.dp, 24.dp).background(
-            if (checked) Primary else SettingsButton, RoundedCornerShape(12.dp))) {
-            Box(Modifier.padding(start = thumbOffset, top = 2.dp).size(20.dp)
-                .background(if (checked) SettingsThumb else SettingsMuted, RoundedCornerShape(10.dp)))
+        Box(Modifier.size(44.dp, 24.dp).background(track, RoundedCornerShape(12.dp)),
+            contentAlignment = Alignment.CenterStart) {
+            Box(Modifier.offset { IntOffset(thumbOffset.value.roundToPx(), 0) }.size(20.dp)
+                .pressScale(interactions, pressedScale = 0.85f)
+                .background(thumb, RoundedCornerShape(10.dp)))
         }
     }
 }
 
 @Composable
 private fun CompactButton(label: String, enabled: Boolean = true, icon: Int? = null, trailingIcon: Int? = null,
-                          small: Boolean = false, onClick: () -> Unit) {
-    Row(Modifier.background(SettingsButton, RoundedCornerShape(if (small) 4.dp else 8.dp))
+                          expanded: Boolean = false, small: Boolean = false, onClick: () -> Unit) {
+    Row(Modifier.animatedClickable(enabled, onClick)
+        .background(SettingsButton, RoundedCornerShape(if (small) 4.dp else 8.dp))
         .border(1.dp, Color(0xFF242F47), RoundedCornerShape(if (small) 4.dp else 8.dp))
-        .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
         .padding(horizontal = if (small) 8.dp else 16.dp, vertical = if (small) 4.dp else 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         icon?.let { DesignIcon(it, SettingsText, 12) }
         Text(label, color = SettingsText, fontSize = if (small) 11.sp else 12.sp,
             lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.sp)
-        trailingIcon?.let { DesignIcon(it, SettingsText, 12) }
+        trailingIcon?.let {
+            val rotation = animateFloatAsState(if (expanded) 180f else 0f, tween(ControlMotionMillis),
+                label = "Timezone menu arrow")
+            Icon(painterResource(it), null, tint = SettingsText, modifier = Modifier.size(12.dp).rotate(rotation.value))
+        }
     }
 }
 

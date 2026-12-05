@@ -1,6 +1,8 @@
 package com.streakguard.app.ui
 
+import android.animation.ObjectAnimator
 import android.os.Bundle
+import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.SystemBarStyle
@@ -10,11 +12,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.core.animation.doOnEnd
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.streakguard.app.StreakGuardApp
 import com.streakguard.app.di.AppContainer
+import com.streakguard.app.ui.components.ControlMotionMillis
 import com.streakguard.app.ui.home.HomeViewModel
 import com.streakguard.app.ui.permissions.StartupPermissions
 import com.streakguard.app.ui.splash.StaticSplashScreen
@@ -28,6 +32,13 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+        splashScreen.setOnExitAnimationListener { splash ->
+            ObjectAnimator.ofFloat(splash.view, View.ALPHA, 0f).apply {
+                duration = ControlMotionMillis.toLong()
+                doOnEnd { splash.remove() }
+                start()
+            }
+        }
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
@@ -36,7 +47,9 @@ class MainActivity : ComponentActivity() {
 
         // Keep the silent midnight refresh armed (cheap, idempotent).
         lifecycleScope.launch {
+            runCatching { container.checkOrchestrator.recoverInterruptedHistoryReset() }
             runCatching { container.alarmScheduler.scheduleMidnightRefresh() }
+            runCatching { container.platformReminderScheduler.refresh() }
             runCatching { container.alarmScheduler.rescheduleFromSettings("app_open") }
             runCatching { container.challengeAlarm.restore() }
             runCatching { container.syncScheduler.schedule(container.settingsStore.syncInterval.first()) }

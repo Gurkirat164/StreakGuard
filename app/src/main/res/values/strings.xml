@@ -1,4 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">StreakGuard</string>
+    <string name="action_back">Back</string>
+    <string name="reminder_settings">Reminder settings</string>
+    <string name="before_platform_contest">Before each %1$s contest starts</string>
+    <string name="reminder_timings">Reminder timings</string>
+    <string name="add_reminder">Add reminder</string>
+    <string name="save_reminders">Save reminders</string>
+    <string name="saving_reminders">Saving reminders</string>
+    <string name="reminder_quantity">Reminder lead time</string>
+    <string name="contests_title">Contests</string>
+    <string name="contest_local_time">Local time</string>
+    <string name="contest_refresh">Refresh contests</string>
+    <string name="contest_saved_schedule">Showing saved schedule</string>
+    <string name="contest_feed_unavailable">Some contest schedules could not be refreshed.</string>
+    <string name="contest_load_failed">Couldn’t load contests.</string>
+    <string name="contest_loading">Loading contests…</string>
+    <string name="contest_none_scheduled">No contests scheduled.</string>
+    <string name="contest_none_today">No contests scheduled today.</string>
+    <string name="contest_open_failed">No browser available to open the contest.</string>
 </resources>

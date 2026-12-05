@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <exclude domain="sharedpref" path="platform_reminder_alarms.xml" />
+    <exclude domain="sharedpref" path="reminder_retries.xml" />
+    <exclude domain="sharedpref" path="reminder_delivery.xml" />
+    <exclude domain="sharedpref" path="challenge_alarm.xml" />
+</full-backup-content>

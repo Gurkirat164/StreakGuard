@@ -3,6 +3,8 @@
      The 112 x 126dp mark fits entirely inside the 192dp circular safe area.
      Keep this a vector: Android can rescale layer-list icons by their painted bounds. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="VectorRaster"
     android:width="288dp"
     android:height="288dp"
     android:viewportWidth="288"

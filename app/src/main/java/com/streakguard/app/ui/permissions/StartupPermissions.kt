@@ -2,7 +2,7 @@ package com.streakguard.app.ui.permissions
 
 import android.Manifest
 import android.content.Intent
-import android.net.Uri
+import androidx.core.net.toUri
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -56,7 +56,7 @@ internal fun StartupPermissions(container: AppContainer, onDone: () -> Unit) {
                     try {
                         awaitingResult = true
                         alarmLauncher.launch(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-                            Uri.parse("package:${context.packageName}")))
+                            "package:${context.packageName}".toUri()))
                     } catch (e: Exception) {
                         awaitingResult = false
                         Diagnostics.failure("exact_alarm_permission_request", e)

@@ -24,19 +24,16 @@ class ReminderScheduleTest {
             ReminderSchedule.nextTrigger(Instant.parse("2027-01-01T00:00:00Z"), 60))
     }
     @Test fun customTimesRetainMinutesAndRearmAcrossMidnight() {
-        val offsets = ReminderSchedule.offsetsForUtcTimes(listOf(18 * 60 + 25, 21 * 60 + 10, 23 * 60 + 15))!!
-        assertEquals(listOf(335, 170, 45), offsets)
+        val offsets = listOf(335, 170, 45)
         val now = Instant.parse("2026-10-17T18:24:59Z")
         assertEquals(Instant.parse("2026-10-17T18:25:00Z"), ReminderSchedule.nextTrigger(now, offsets[0]))
         assertEquals(Instant.parse("2026-10-18T18:25:00Z"),
             ReminderSchedule.nextTrigger(Instant.parse("2026-10-17T18:25:00Z"), offsets[0]))
     }
-    @Test fun rejectsInvalidTimesAndEmptyRetryWindows() {
-        listOf(listOf(1080, 1080, 1380), listOf(1380, 1260, 1080), listOf(0, 1260, 1380),
-            listOf(1080, 1260, 1440), listOf(1080, 1110, 1380), listOf(1080, 1380))
-            .forEach { assertNull(ReminderSchedule.offsetsForUtcTimes(it)) }
-        assertNotNull(ReminderSchedule.offsetsForUtcTimes(listOf(1, 32, 1439)))
-        assertFalse(ReminderSchedule.valid(listOf(1500, 180, 60)))
+    @Test fun closeTiersUseTheNextTriggerAsTheirCutoff() {
+        val day = "2026-10-07"
+        assertEquals(ReminderPolicy.trigger(day, listOf(15, 5), 1),
+            ReminderPolicy.cutoff(day, listOf(15, 5), 0))
     }
     @Test fun legacyHourPreferencesKeepTheSameDailyTimes() {
         assertEquals(listOf(360, 180, 60), ReminderSchedule.fromStoredValues(null, "6,3,1"))

@@ -11,7 +11,7 @@
 | Java/JVM target | 17 |
 | Android compile / target SDK | 37 / 37 |
 | Minimum Android SDK | 26 (Android 8.0) |
-| App version | 0.4.8 (`versionCode` 16) |
+| App version | 0.5.0 (`versionCode` 17) |
 
 Use JDK 17 and an Android Studio version compatible with the configured Android
 Gradle Plugin. Install Android SDK platform 37 and let Gradle resolve dependencies.
@@ -42,9 +42,34 @@ From the repository root with Java and the Android SDK configured:
 On macOS/Linux use `./gradlew` instead. An unsigned release bundle can be built
 with `bundleRelease`; a distributable release must be signed.
 
+## CI and dependency verification
+
+The Android workflow validates the Gradle wrapper, installs Android platform 37,
+and runs unit tests, Android lint, and debug and release builds with strict
+SHA-256 checksums for JAR and AAR artifacts. The initial checksums come from the existing Windows Gradle cache. Maven descriptor signatures and hashes are outside this baseline. Review the expected hashes against upstream artifacts when updating dependencies.
+
 ## Assets and release notes
 
-### Current repository validation (2026-11-15)
+### Audit patch verification for 0.5.0 (2026-12-02)
+
+JBR 21 and SDK 37 built the debug APK, unsigned release APK, and both optimized
+QA APKs. Android lint reported no issues, and all 87 unit tests passed in each
+of the debug and optimized QA variants. SQLite migration checks also passed
+for duplicate days and streak gaps. The optimized instrumentation was built
+and signed, with device execution pending.
+
+This offline build used cached Gradle artifacts. Strict verification was
+blocked by unavailable Android plugin resolution metadata. The cached
+JAR and AAR files matched all 264 recorded SHA-256 entries.
+
+### Earlier repository validation for 0.5.0 (2026-11-26)
+
+The debug APK, all 78 unit tests, and Android lint passed. Lint reported zero
+errors. A Pixel 10a emulator running API 37 rendered both Today cards with
+their reminder settings enabled. The contest card showed a future weekly
+contest in local time and a placeholder for a missing biweekly schedule.
+
+### Repository validation for 0.4.8 (2026-11-15)
 
 Version **0.4.8** (`versionCode` **16**) passed `testDebugUnitTest`, `assembleDebug`,
 and `lintDebug`: **78 tests, zero failures, and zero errors**. The optimized QA

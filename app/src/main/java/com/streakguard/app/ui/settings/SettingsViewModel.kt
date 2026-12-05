@@ -3,6 +3,7 @@ package com.streakguard.app.ui.settings
 import android.os.SystemClock
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -33,15 +34,13 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         private set
     var syncOnOpen by mutableStateOf(true)
         private set
-    var syncInterval by mutableStateOf(15)
+    var syncInterval by mutableIntStateOf(15)
         private set
     var reminderMinutes by mutableStateOf(ReminderSchedule.defaultMinutes)
         private set
     var use24HourTime by mutableStateOf(true)
         private set
     var alarmsEnabled by mutableStateOf(false)
-        private set
-    var isSavingTimes by mutableStateOf(false)
         private set
     var displayTimezone by mutableStateOf("UTC")
         private set
@@ -72,6 +71,12 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
             }
         }
         viewModelScope.launch {
+            container.settingsStore.dailyReminderConfig.collect { config ->
+                remindersEnabled = config.remindersEnabled
+                reminderMinutes = config.offsets
+            }
+        }
+        viewModelScope.launch {
             try {
                 loadSettings()
             } catch (_: Exception) { message = "Couldn't load settings. Please reopen this screen." }
@@ -82,11 +87,9 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         val store = container.settingsStore
         username = store.username("leetcode").first()
         profileVerified = username.isNotBlank() && store.verifiedUsername("leetcode").first() == username
-        remindersEnabled = store.remindersEnabled.first()
         hapticsEnabled = store.hapticsEnabled.first()
         syncOnOpen = store.syncOnOpen.first()
         syncInterval = store.syncInterval.first()
-        reminderMinutes = store.reminderMinutes.first()
         use24HourTime = store.use24HourTime.first()
         alarmsEnabled = store.alarmsEnabled.first()
         displayTimezone = store.displayTimezone.first()
@@ -124,6 +127,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                             message = null
                             container.alarmScheduler.rescheduleFromSettings("username_changed")
                             container.syncScheduler.schedule(syncInterval)
+                            container.platformReminderScheduler.refresh()
                             onSaved()
                         }
                     }
@@ -138,10 +142,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
     fun setReminders(value: Boolean) = edit {
-        container.settingsStore.setRemindersEnabled(value); remindersEnabled = value
-        if (!value) androidx.work.WorkManager.getInstance(container.appContext()).cancelAllWorkByTag("countdown_reminder")
-        if (!value) container.challengeAlarm.stop()
-        container.alarmScheduler.rescheduleFromSettings()
+        container.setDailyRemindersEnabled(value)
     }
     fun setHaptics(value: Boolean) = edit {
         container.settingsStore.setHapticsEnabled(value); hapticsEnabled = value
@@ -176,6 +177,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                     container.usernameValidationScheduler.cancel()
                     container.alarmScheduler.cancel()
                     container.checkOrchestrator.clearUserData()
+                    container.platformReminderScheduler.refresh()
                     container.diagnostics.clear()
                     loadSettings()
                     connectionOk = null
@@ -192,30 +194,6 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
             }
         }
     }
-    fun saveReminderTimes(utcTimes: List<Int>, onSaved: () -> Unit) {
-        val offsets = ReminderSchedule.offsetsForUtcTimes(utcTimes) ?: return
-        if (!initialized || isClearing || isSavingTimes) return
-        isSavingTimes = true
-        viewModelScope.launch {
-            try {
-                edits.withLock {
-                    container.settingsStore.setReminderMinutes(offsets)
-                    reminderMinutes = offsets
-                    container.challengeAlarm.stop()
-                    androidx.work.WorkManager.getInstance(container.appContext()).cancelAllWorkByTag("countdown_reminder")
-                    container.alarmScheduler.rescheduleFromSettings()
-                    message = null
-                    onSaved()
-                }
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                message = "Couldn't save reminder times. Please try again."
-            } finally {
-                isSavingTimes = false
-            }
-        }
-    }
     fun testConnection() {
         if (isTesting || isClearing || isSavingUsername || username.isBlank()) return
         val handle = username
@@ -223,11 +201,12 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             try {
                 val started = SystemClock.elapsedRealtime()
+                val account = container.settingsStore.usernameAccount.first()
+                if (account.username != handle) return@launch
                 val exists = container.leetCodeApi.profileExists(handle)
-                if (username != handle) return@launch
+                if (container.settingsStore.usernameAccount.first() != account) return@launch
                 connectionLatency = SystemClock.elapsedRealtime() - started
-                connectionOk = exists == true; profileVerified = exists == true
-                container.settingsStore.setVerifiedUsername("leetcode", if (exists == true) handle else "")
+                connectionOk = exists == true
                 message = when (exists) {
                     true -> null
                     false -> "That public LeetCode profile wasn't found. Check your username."

@@ -84,7 +84,8 @@ host. It records completion after returning from Android's screens even if acces
 was denied. Today and Settings share `LeetCodeUsernameDialog` and its view model.
 Today's permission action selects Settings and consumes a one-time section jump.
 
-Room holds check history; DataStore holds settings. SharedPreferences persist
+Room holds check history and deduplicates daily rows by platform and date. DataStore holds settings and bounded public contest caches.
+Contest work is reconciled from the current cache and preferences by one scheduler. Background refresh work is independent per provider. The UTC-midnight alarm re-arms before enqueuing its network refresh. SharedPreferences persist
 reminder deliveries/outages, pending reminder retries, and ringing occurrences.
 See [Data & storage](data-storage.md) for fields and defaults.
 

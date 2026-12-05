@@ -11,8 +11,8 @@ system and device settings. See [the privacy policy](../Policies/privacy-policy.
 
 ## Room database: `streakguard.db`
 
-Database version **3**, table `check_log`. Each persisted check inserts a row;
-`getForDate(platformId, date)` returns the latest row for that platform day.
+Database version **4**, table `check_log`. A unique platform/date index keeps one row
+per platform day. Consecutive daily solves are queried from the relevant date.
 
 | Column | Type | Meaning |
 |--------|------|---------|
@@ -29,7 +29,8 @@ Database version **3**, table `check_log`. Each persisted check inserts a row;
 | `questionNumber` | TEXT, nullable | LeetCode frontend question ID |
 
 Migration 1 to 2 added URL, streak, and known status; migration 2 to 3 added
-difficulty and question number. Both migrations are registered.
+difficulty and question number. Migration 3 to 4 keeps the latest existing row per
+platform/day and adds the unique index. All three migrations are registered.
 
 Failed checks preserve existing same-day data where available instead of replacing
 known status with unknown. Cache rows are only reused when `checked_username`
@@ -40,7 +41,7 @@ matches the active username. Today can reuse the most recent streak across days.
 | Key | Default | Purpose |
 |-----|---------|---------|
 | `username_<platformId>` | Empty | Public username |
-| `enabled_<platformId>` | `true` | Platform check participation; not a current Settings UI toggle |
+| `platform_choice_leetcode` | `true` | User’s Platforms switch, independent of profile validity. Upgrades read the old preference for eligible accounts. |
 | `verified_username_<platformId>` | Empty | Username confirmed by profile test |
 | `checked_username_<platformId>` | Empty | Username associated with cached checks |
 | `reminders_enabled` | `true` | Scheduled reminder enable switch |
@@ -49,18 +50,25 @@ matches the active username. Today can reuse the most recent streak across days.
 | `sync_interval` | `15` | Periodic sync minutes: 15, 30, or 60 |
 | `completed_day_<platform>_<username>` | absent | Last confirmed solved UTC day for this account; expired markers do not suppress a new day |
 | `display_timezone` | `UTC` | Settings reminder-time display zone; `DEVICE` resolves to device zone |
-| `reminder_minutes` | `360,180,60` | UTC-reset-relative minute offsets; three descending values in 1–1439, with more than 30 minutes between stages |
+| `platform_reminder_daily-potd_minutes` | `360,180,60` | Up to eight unique offsets in minutes before the UTC reset, including an empty schedule |
 | `use_24_hour_time` | `true` | 24-hour vs 12-hour clock display |
 | `alarms_enabled` | `false` | Ringing preference; Settings cannot enable it while the hard feature gate is false |
 | `battery_prompts_suppressed` | `false` | Permanently suppress automatic battery prompts; manual requests remain available |
-| `battery_request_attempted` | `false` | Initial native battery request was attempted; later visits use the single app reminder |
+| `battery_request_attempted` | `false` | The system battery settings route has been opened; later visits use the single app reminder |
 | `permission_setup_complete` | `false` | Native notification and exact-alarm request flow completed |
 | `username_status` | `VALID` for legacy installs | LeetCode profile state: `PENDING`, `VALID`, or `INVALID`; pending/invalid accounts have checks disabled |
 | `username_revision` | Empty | Random revision changed on each save; rejects stale deferred validation results |
 | `leetcode_profile_access` | `UNAVAILABLE` | Separate post-save submission access result: `PUBLIC`, `RESTRICTED` (null history), `NO_SUBMISSIONS` (empty history), or `NOT_FOUND`; reset on account changes |
 
 The former `check_hour` / `check_minute` daily-time setting is no longer used.
-There is no current "confirm when done" setting. Legacy `reminder_hours` values are read as minutes without shifting delivery times; saving custom times writes `reminder_minutes` and removes the legacy key. Malformed settings fall back to the defaults. The ringing toggle is present but disabled pending approval.
+There is no current "confirm when done" setting. Legacy `reminder_hours` values are read as minutes without shifting delivery times; saving custom times writes `platform_reminder_daily-potd_minutes`. The older three-tier `reminder_minutes` format remains readable. Malformed settings fall back to the defaults. The ringing toggle is present but disabled pending approval.
+
+## Contest and reset state
+
+- `contest_cache_<platform>` stores public contest schedules and their last fetch time.
+- Contest enable switches and lead times are stored independently per provider, with the existing LeetCode preference keys preserved.
+- A cache generation rejects network results that started before local data was deleted. A separate pending-reset flag allows interrupted history deletion to finish on restart.
+- `platform_reminder_alarms` records scheduled contest alert identities and delivery receipts for deduplication across alarm and worker paths.
 
 ## Durable scheduling state
 

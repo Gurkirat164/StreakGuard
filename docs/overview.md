@@ -1,7 +1,7 @@
 # Overview
 
 StreakGuard is an Android app written in Kotlin with Jetpack Compose, package
-`com.streakguard.app`. The current version is **0.4.8**, Android version code **16**.
+`com.streakguard.app`. The current version is **0.5.0**, Android version code **17**.
 
 It checks LeetCode's Problem of the Day using your public username. Three reminder
 stages default to 6, 3, and 1 hours before the **00:00 UTC** reset. A confirmed
@@ -9,10 +9,13 @@ unsolved result sends a notification; a solved result stays silent. Connection/A
 failures show one notice per continuous outage and use bounded retries.
 
 The Today screen displays cached challenge details, completion status, streak,
-and a countdown. Silent refreshes run periodically (15 minutes by default), on
-app open when enabled, and at UTC midnight. Settings provides username validation,
-custom reminder times, 12/24-hour format, display timezone, haptics, the disabled alarm switch, sync preferences, permission shortcuts,
-a test notification, and local-data deletion. These are the only two main screens.
+and a countdown, with streak and contest cards when their reminders are enabled.
+Platforms manages the LeetCode connection toggle and separate Daily POTD,
+activity streak, and contest reminder schedules. Silent refreshes run periodically
+(15 minutes by default), on app open when enabled, and at UTC midnight. Settings
+provides username validation, time formatting, display timezone, haptics, the
+disabled alarm switch, sync preferences, permission shortcuts, a test notification, and
+local-data deletion.
 
 On first launch, native notification and exact-alarm requests precede the battery
 exemption request. Today links missing permissions directly to Settings and offers
@@ -29,7 +32,7 @@ LeetCode include the public username. Completion means a recent accepted submiss
 for today's challenge at or after the start of the current UTC day.
 
 The Settings timezone defaults to UTC and controls its reminder-time display.
-Today timestamps use the device timezone. Changing the display timezone does not
+Today timestamps and contest start times use the device timezone. Changing the display timezone does not
 move the reset or reminder instants.
 
 Alarm ringing is implemented but disabled by `AlarmFeature.ENABLED = false`.

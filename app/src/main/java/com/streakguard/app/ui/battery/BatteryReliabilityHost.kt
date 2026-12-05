@@ -2,6 +2,7 @@ package com.streakguard.app.ui.battery
 
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
@@ -27,6 +28,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.streakguard.app.R
 import com.streakguard.app.data.prefs.SettingsStore
+import com.streakguard.app.ui.components.ApplyDialogMotion
+import com.streakguard.app.ui.components.pressScale
 import com.streakguard.app.ui.settings.*
 import com.streakguard.app.ui.theme.Primary
 
@@ -64,13 +67,10 @@ internal fun BatteryReliabilityHost(store: SettingsStore, ready: Boolean, conten
         onDispose { owner.lifecycle.removeObserver(observer) }
     }
     val requestExemption = { vm.request { requestBatteryExemption(context) } }
-    LaunchedEffect(ready, vm.state.prompt) {
-        if (ready && vm.state.prompt == BatteryPrompt.NATIVE_REQUEST) requestExemption()
-    }
     CompositionLocalProvider(LocalBatterySettings provides BatterySettingsAccess(
         vm.status, vm.error, requestExemption, vm::awaitOtherPermissionReturn)) {
         content()
-        if (ready && vm.state.prompt == BatteryPrompt.REMINDER && !vm.state.awaitingRequestReturn) {
+        if (ready && vm.state.prompt != BatteryPrompt.NONE && !vm.state.awaitingRequestReturn) {
             BatteryReliabilityDialog(
                 dontShowAgain = vm.dontShowAgain,
                 saving = vm.saving,
@@ -97,6 +97,7 @@ private fun BatteryReliabilityDialog(
     Dialog(onDismissRequest = { if (!saving) onDismiss() },
         properties = DialogProperties(usePlatformDefaultWidth = false,
             dismissOnBackPress = !saving, dismissOnClickOutside = !saving)) {
+        ApplyDialogMotion()
         Surface(Modifier.padding(horizontal = 16.dp).widthIn(max = 358.dp)
             .fillMaxWidth().heightIn(max = maxHeight),
             color = SettingsCard, shape = RoundedCornerShape(16.dp),
@@ -116,7 +117,7 @@ private fun BatteryReliabilityDialog(
                             tint = SettingsMuted, modifier = Modifier.size(18.dp))
                     }
                 }
-                Text("Battery optimisation is still on for StreakGuard and may delay reminders. Tap Continue, then Allow in Android’s dialog to let reminders run in the background. You can also do this later in Settings → Permissions.",
+                Text("Battery optimisation is still on for StreakGuard and may delay reminders. Tap Continue to open Android’s battery settings, then select StreakGuard and allow background activity. You can also do this later in Settings → Permissions.",
                     color = SettingsMuted, fontFamily = SettingsCardFont, fontSize = 14.sp, lineHeight = 21.sp)
                 Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
                     .toggleable(dontShowAgain, enabled = !saving, role = Role.Checkbox, onValueChange = onDontShowAgain),
@@ -128,13 +129,17 @@ private fun BatteryReliabilityDialog(
                 }
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Button(onClick = onDismiss, enabled = !saving, modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                    val dismissInteractions = remember { MutableInteractionSource() }
+                    val requestInteractions = remember { MutableInteractionSource() }
+                    Button(onClick = onDismiss, enabled = !saving, interactionSource = dismissInteractions,
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp).pressScale(dismissInteractions),
                         shape = RoundedCornerShape(6.dp), border = BorderStroke(1.dp, SettingsBorder),
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = SettingsButton, contentColor = SettingsText)) {
                         Text("Not now", fontFamily = SettingsCardFont, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     }
-                    Button(onClick = onRequestExemption, enabled = !saving, modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                    Button(onClick = onRequestExemption, enabled = !saving, interactionSource = requestInteractions,
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp).pressScale(requestInteractions),
                         shape = RoundedCornerShape(6.dp),
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Primary, contentColor = SettingsThumb)) {

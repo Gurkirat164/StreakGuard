@@ -7,6 +7,10 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import java.time.Duration
+import java.time.Instant
+import com.streakguard.app.platform.contests.Contest
+import com.streakguard.app.platform.contests.readBoundedText
 
 data class Submission(
     val titleSlug: String,
@@ -23,6 +27,7 @@ data class DailyQuestion(
     val difficulty: String = "",
     /** Frontend question id, e.g. "3152"; empty when unknown. */
     val questionFrontendId: String = "",
+    val utcDay: String? = null,
 )
 
 private const val GRAPHQL_URL = "https://leetcode.com/graphql"
@@ -104,7 +109,7 @@ class LeetCodeApi(private val client: OkHttpClient) {
                     "api" to "leetcode_graphql", "http_status" to response.code,
                     "duration_ms" to android.os.SystemClock.elapsedRealtime() - started)
                 if (!response.isSuccessful) return@runCatching null
-                val text = response.body?.string() ?: return@runCatching null
+                val text = response.body.readBoundedText()
                 JSONObject(text)
             }
         }.onFailure {
@@ -112,6 +117,42 @@ class LeetCodeApi(private val client: OkHttpClient) {
                 "api" to "leetcode_graphql", "error_type" to it.javaClass.simpleName,
                 "duration_ms" to android.os.SystemClock.elapsedRealtime() - started)
         }.getOrNull()
+    }
+
+    internal suspend fun getContestSchedule(): List<Contest>? {
+        val schedule = postGraphql(
+            """{
+                upcomingContests { title titleSlug startTime duration }
+                topTwoContests { title titleSlug startTime duration }
+                pastContests(pageNo: 1, numPerPage: 20) { data { title titleSlug startTime } }
+            }""",
+        )?.let(::parseContestSchedule)
+        return schedule ?: postGraphql("{ upcomingContests { title titleSlug startTime duration } }")
+            ?.let(::parseContestSchedule)
+    }
+
+    internal fun parseContestSchedule(root: JSONObject): List<Contest>? {
+        if (root.optJSONArray("errors")?.length()?.let { it > 0 } == true) return null
+        val data = root.optJSONObject("data") ?: return null
+        val upcoming = data.optJSONArray("upcomingContests") ?: return null
+        val upcomingContests = (0 until upcoming.length()).map { index ->
+            parseContest(upcoming.optJSONObject(index)) ?: return null
+        }
+        val otherContests = sequenceOf(data.optJSONArray("topTwoContests"),
+            data.optJSONObject("pastContests")?.optJSONArray("data")).filterNotNull().flatMap { rows ->
+            (0 until rows.length()).asSequence().mapNotNull { index -> parseContest(rows.optJSONObject(index)) }
+        }
+        return (upcomingContests.asSequence() + otherContests).distinctBy(Contest::id).toList()
+    }
+
+    private fun parseContest(row: JSONObject?): Contest? {
+        row ?: return null
+        val title = row.optString("title").trim().take(240)
+        val slug = row.optString("titleSlug")
+        val start = row.optLong("startTime")
+        if (title.isBlank() || !slug.matches(Regex("[A-Za-z0-9_-]{1,160}")) || start <= 0) return null
+        val instant = runCatching { Instant.ofEpochSecond(start) }.getOrNull() ?: return null
+        return Contest(slug, title, instant, row.optLong("duration").takeIf { it > 0 }?.let(Duration::ofSeconds))
     }
 
     /** Escape a username so it can be safely inlined into a GraphQL string literal. */
@@ -133,6 +174,7 @@ class LeetCodeApi(private val client: OkHttpClient) {
                 link = link,
                 difficulty = question.optString("difficulty", ""),
                 questionFrontendId = question.optString("questionFrontendId", ""),
+                utcDay = node.optString("date").ifBlank { null },
             ).takeIf { it.titleSlug.isNotBlank() }
         }.getOrNull()
     }

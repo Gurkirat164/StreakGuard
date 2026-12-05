@@ -18,23 +18,25 @@ class LeetCodePlatform(private val api: LeetCodeApi) : StreakPlatform {
     override val displayName: String = "LeetCode"
 
     override suspend fun getDailyChallenge(): DailyChallenge? {
-        val question = api.getDailyQuestion() ?: return null
+        val question = api.getDailyQuestion()?.takeIf { it.utcDay != null } ?: return null
         return DailyChallenge(
             title = question.title,
             slug = question.titleSlug,
             url = "https://leetcode.com" + question.link,
             difficulty = question.difficulty.ifBlank { null },
             questionNumber = question.questionFrontendId.ifBlank { null },
+            utcDay = question.utcDay,
         )
     }
 
-    override suspend fun isCompletedToday(username: String): Boolean? {
-        val question = api.getDailyQuestion() ?: return null
-        val submissions = api.getRecentSubmissions(username) ?: return null
-        val startOfUtcDay: Long = LocalDate.now(ZoneOffset.UTC)
-            .atStartOfDay(ZoneOffset.UTC)
-            .toEpochSecond()
-        return submissions.any { it.titleSlug == question.titleSlug && it.timestamp >= startOfUtcDay }
+    override suspend fun isCompletedToday(username: String, challenge: DailyChallenge, utcDay: String): Boolean? {
+        if (challenge.utcDay != utcDay) return null
+        val limit = 20
+        val submissions = api.getRecentSubmissions(username, limit) ?: return null
+        val start = LocalDate.parse(utcDay).atStartOfDay(ZoneOffset.UTC).toEpochSecond()
+        val end = start + 86_400
+        if (submissions.any { it.titleSlug == challenge.slug && it.timestamp in start until end }) return true
+        return if (submissions.size >= limit && submissions.all { it.timestamp >= start }) null else false
     }
 
     override suspend fun getStreak(username: String): Int? = api.getStreak(username)

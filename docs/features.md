@@ -5,6 +5,13 @@ logs, current settings/permission snapshots, confirmed Share and Clear actions,
 and a seven-day/10 MB rolling limit. API responses and usernames are excluded.
 No automatic report upload is configured. See [Debug diagnostics](diagnostics.md).
 
+## Contest and activity reminders
+
+- **Contests** shows available schedules for LeetCode, AtCoder, Codeforces, and CodeChef regardless of reminder settings.
+- Each enabled provider refreshes independently in the background. Contest reminders use exact alarms with permission and inexact alarms plus queued work otherwise. Recently discovered contests can receive the latest missed alert if they have yet to start.
+- A queued alert verifies the current contest ID, start time, and settings. Simultaneous contests use separate notifications.
+- LeetCode activity reminders use the current validated account. The platform switch is stored separately from account validation.
+
 ## Countdown reminders
 
 - Today prioritizes the missing-permissions warning. Once notification and
@@ -39,7 +46,9 @@ No automatic report upload is configured. See [Debug diagnostics](diagnostics.md
   passing today's challenge link if the app supports it. Otherwise it opens the
   app's main screen. If the app is unavailable, the challenge opens on the website.
 - Three stages before LeetCode's 00:00 UTC reset, defaulting to 6, 3, and 1 hours.
-- Edit opens the Notification times popup with a time picker for each stage. Choose exact UTC clock times to the minute, after 00:00 and before the next reset, in stage order and more than 30 minutes apart. Save commits and re-arms them; Cancel leaves the schedule unchanged. Existing hour-based settings retain their original times.
+- **Edit** opens the Daily POTD reminder schedule. Choose preset or custom
+  offsets before the UTC reset and select **Save reminders** to re-arm them.
+  Existing hour-based settings retain their original times.
 - AlarmManager schedules the stages, using exact alarms when permitted and an
   inexact fallback otherwise. The receiver queues a WorkManager reminder check.
 - Each stage fetches status. Confirmed unsolved challenges produce a notification
@@ -82,8 +91,14 @@ No automatic report upload is configured. See [Debug diagnostics](diagnostics.md
 - **Today:** challenge/status card, challenge details and browser action, streak,
   countdown, manual check, last-checked time, and a persistent warning while
   notification or exact-alarm access is missing.
-- **Settings:** LeetCode username and public-profile connection test; reminder
-  enable switch; custom-time popup; display-timezone selector; haptics; Alarm Settings; compact 12 hr / 24 hr selector first under Others; sync interval
+  When activity reminders are enabled, the LeetCode streaks card shows Daily
+  POTD and Activity counts side by side. When contest reminders are enabled,
+  Today lists every contest starting on the current local date for enabled contest
+  platforms, and labels unavailable feeds without hiding available contests.
+- **Platforms:** enable LeetCode and configure separate schedules for Daily POTD,
+  activity streak, and contest reminders.
+- **Settings:** LeetCode username and public-profile connection test; daily reminder
+  enable switch and schedule shortcut; display-timezone selector; haptics; Alarm Settings; compact 12 hr / 24 hr selector first under Others; sync interval
   and sync-on-open toggle; actions for missing notification/exact-alarm access
   and battery exemption (the Permissions module hides when all are granted);
   test notification; local-data deletion; version and privacy link.
@@ -99,10 +114,11 @@ No automatic report upload is configured. See [Debug diagnostics](diagnostics.md
 
 ## Time display
 
-The Settings reminder-time display uses the selected zone (UTC by default), with
-time and timezone on one line. Today timestamps and reset-time text use the
-device timezone. All reminder offsets and platform-day keys remain anchored to UTC.
-The existing timezone selector remains in place while redesign work is deferred. The 12 hr / 24 hr preference (default 24 hr) controls Settings reminder times, the UTC time popup/pickers, and Today last-checked timestamps. T-minus labels are removed; each displayed time uses its stage color. Haptics reads "Vibration pulse".
+Settings displays reminder times in the selected zone (UTC by default). Today
+shows the last check and each contest's calendar date, weekday, and start time
+in the device timezone. Daily and activity reminder offsets, the LeetCode reset,
+and platform-day keys remain anchored to UTC. The 12 hr / 24 hr preference
+(default 24 hr) controls reminder times, last-checked times, and contest start times.
 
 ## Implemented but disabled: ringing alarms
 

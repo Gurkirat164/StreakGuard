@@ -18,14 +18,12 @@ internal fun readBatteryRestrictions(context: Context) = BatteryRestrictionStatu
     }.getOrDefault(true),
 )
 
-/** Android owns the approval dialog. Fall back only if the device cannot handle the request. */
+/** Open Android’s battery settings so the user can choose whether to exempt the app. */
 internal fun requestBatteryExemption(context: Context): Boolean {
     if (!readBatteryRestrictions(context).optimisationEnabled) return true
-    val request = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-        "package:${context.packageName}".toUri())
     val appDetails = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri())
     val optimisationList = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
-    return listOf(request, optimisationList, appDetails).any { intent ->
+    return listOf(optimisationList, appDetails).any { intent ->
         runCatching { context.startActivity(intent); true }.getOrDefault(false)
     }
 }

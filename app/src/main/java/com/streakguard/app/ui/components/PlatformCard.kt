@@ -4,7 +4,11 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -105,12 +109,8 @@ fun PlatformCard(
     val context = LocalContext.current
     val countdown = rememberUtcCountdown()
     val dayProgress = remember(countdown) { TimeUtils.utcDayProgress() }
-
-    val (pillText, pillDot, pillStart, pillEnd) = when (platform.completed) {
-        true -> Quad("SOLVED", FigmaMint, FigmaPillSolvedStart, FigmaPillSolvedEnd)
-        false -> Quad("PENDING TODAY", FigmaAmber, FigmaPillStart, FigmaPillEnd)
-        null -> Quad("UNKNOWN", FigmaWarmGray, FigmaPillStart, FigmaPillEnd)
-    }
+    val solveInteractions = remember { MutableInteractionSource() }
+    val refreshInteractions = remember { MutableInteractionSource() }
 
     Box(
         modifier = modifier
@@ -187,18 +187,19 @@ fun PlatformCard(
                         lineHeight = 18.sp,
                     )
                 }
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(7.dp))
-                        .background(Brush.horizontalGradient(listOf(pillStart, pillEnd)))
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(6.dp)
-                                .background(pillDot, CircleShape),
-                        )
+                AnimatedContent(platform.completed, transitionSpec = { statusContentMotion() }, label = "Daily status") { completed ->
+                    val (pillText, pillDot, pillStart, pillEnd) = when (completed) {
+                        true -> Quad("SOLVED", FigmaMint, FigmaPillSolvedStart, FigmaPillSolvedEnd)
+                        false -> Quad("PENDING TODAY", FigmaAmber, FigmaPillStart, FigmaPillEnd)
+                        null -> Quad("UNKNOWN", FigmaWarmGray, FigmaPillStart, FigmaPillEnd)
+                    }
+                    Row(
+                        modifier = Modifier.clip(RoundedCornerShape(7.dp))
+                            .background(Brush.horizontalGradient(listOf(pillStart, pillEnd)))
+                            .padding(horizontal = 10.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(Modifier.size(6.dp).background(pillDot, CircleShape))
                         Spacer(Modifier.width(6.dp))
                         Text(
                             pillText,
@@ -222,14 +223,10 @@ fun PlatformCard(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.Bottom) {
-                        Text(
-                            platform.streak?.toString() ?: "–",
-                            color = FigmaWarmWhite,
-                            fontFamily = GeistFontFamily,
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 40.sp,
-                            lineHeight = 44.sp,
-                        )
+                        AnimatedContent(platform.streak, transitionSpec = { statusContentMotion() }, label = "Current streak") { streak ->
+                            Text(streak?.toString() ?: "-", color = FigmaWarmWhite, fontFamily = GeistFontFamily,
+                                fontWeight = FontWeight.ExtraBold, fontSize = 40.sp, lineHeight = 44.sp)
+                        }
                         Spacer(Modifier.width(4.dp))
                         Column {
                             Text(
@@ -346,6 +343,7 @@ fun PlatformCard(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
                     .background(FigmaSubpanelBg)
+                    .animateContentSize(tween(ControlMotionMillis))
                     .padding(horizontal = 12.dp, vertical = 12.dp),
                 contentAlignment = Alignment.CenterStart,
             ) {
@@ -409,7 +407,9 @@ fun PlatformCard(
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(40.dp),
+                        .height(40.dp)
+                        .pressScale(solveInteractions),
+                    interactionSource = solveInteractions,
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color.Transparent,
@@ -453,7 +453,9 @@ fun PlatformCard(
                 enabled = !isChecking,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(34.dp),
+                    .height(34.dp)
+                    .pressScale(refreshInteractions),
+                interactionSource = refreshInteractions,
                 shape = RoundedCornerShape(10.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = FigmaRefreshBg,
@@ -468,19 +470,13 @@ fun PlatformCard(
                     horizontalArrangement = Arrangement.Center,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    if (isChecking) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(14.dp),
-                            strokeWidth = 2.dp,
-                            color = FigmaMint,
-                        )
-                    } else {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_refresh),
-                            contentDescription = null,
-                            tint = Color.Unspecified,
-                            modifier = Modifier.size(12.dp),
-                        )
+                    AnimatedContent(isChecking, transitionSpec = { statusContentMotion() }, label = "Refresh indicator") { checking ->
+                        if (checking) {
+                            CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp, color = FigmaMint)
+                        } else {
+                            Icon(painterResource(R.drawable.ic_refresh), null, tint = Color.Unspecified,
+                                modifier = Modifier.size(12.dp))
+                        }
                     }
                     Spacer(Modifier.width(6.dp))
                     Text(
