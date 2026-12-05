@@ -20,6 +20,6 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/wrapper-validation@v4
       - name: Install Android platform
-        run: sdkmanager.bat "platforms;android-37.0"
+        run: '& "$env:ANDROID_HOME\cmdline-tools\latest\bin\sdkmanager.bat" --install "platforms;android-37.0"'
       - name: Build and verify
         run: .\gradlew.bat --dependency-verification strict testDebugUnitTest lintDebug assembleDebug assembleRelease
