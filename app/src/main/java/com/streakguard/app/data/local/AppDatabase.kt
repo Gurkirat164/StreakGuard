@@ -22,7 +22,23 @@ private val MIGRATION_2_3 = object : Migration(2, 3) {
     }
 }
 
-@Database(entities = [CheckLog::class], version = 3, exportSchema = false)
+private val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("CREATE INDEX check_log_migration ON check_log(platformId, date, checkedAtEpoch, id)")
+        db.execSQL("""
+            DELETE FROM check_log WHERE EXISTS (
+                SELECT 1 FROM check_log AS newer
+                WHERE newer.platformId = check_log.platformId AND newer.date = check_log.date
+                AND (newer.checkedAtEpoch > check_log.checkedAtEpoch
+                    OR (newer.checkedAtEpoch = check_log.checkedAtEpoch AND newer.id > check_log.id))
+            )
+        """.trimIndent())
+        db.execSQL("DROP INDEX check_log_migration")
+        db.execSQL("CREATE UNIQUE INDEX index_check_log_platformId_date ON check_log(platformId, date)")
+    }
+}
+
+@Database(entities = [CheckLog::class], version = 4, exportSchema = true)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun checkLogDao(): CheckLogDao
@@ -37,7 +53,7 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "streakguard.db",
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build().also { instance = it }
             }
     }
 }

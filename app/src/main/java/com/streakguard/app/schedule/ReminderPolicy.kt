@@ -32,6 +32,11 @@ object ReminderPolicy {
         return now.plusSeconds(RETRY_SECONDS).takeIf { active(it, day, minutes, tier) }
     }
 
+    internal fun nextPostingRetry(now: Instant, day: String, minutes: List<Int>, tier: Int, attempt: Int): Instant? {
+        if (attempt !in 0..2) return null
+        return now.plusSeconds(30L shl attempt).takeIf { active(it, day, minutes, tier) }
+    }
+
     fun shouldRingAfterFailure(tier: Int, attempt: Int, lastCompleted: Boolean?, lastTier: Int = 2): Boolean =
         tier == lastTier && attempt == MAX_FINAL_RETRIES && lastCompleted != true
 

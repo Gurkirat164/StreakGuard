@@ -4,6 +4,10 @@ plugins {
     id("com.google.devtools.ksp")
 }
 
+ksp {
+    arg("room.schemaLocation", layout.projectDirectory.dir("schemas").asFile.absolutePath)
+}
+
 android {
     namespace = "com.streakguard.app"
     compileSdk = 37
@@ -92,7 +96,7 @@ dependencies {
 
 // Keep symbols tied to the exact release, alongside the APK/AAB in CI artifacts.
 // AGP also embeds the R8 mapping in an App Bundle for Play crash deobfuscation.
-val archiveReleaseSymbols by tasks.registering(Zip::class) {
+val archiveReleaseSymbols = tasks.register<Zip>("archiveReleaseSymbols") {
     dependsOn("minifyReleaseWithR8")
     from(layout.buildDirectory.dir("outputs/mapping/release")) {
         include("*.txt", "*.prt")

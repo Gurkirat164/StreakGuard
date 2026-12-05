@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import com.streakguard.app.schedule.ReminderPolicy
+import androidx.core.content.edit
 import java.time.Instant
 import java.util.UUID
 
@@ -29,9 +30,14 @@ class ChallengeAlarm(private val context: Context) {
         if (!(context.applicationContext as com.streakguard.app.StreakGuardApp).container.notificationHelper.alarmsEnabled()) return
         if (current()?.let { it.day == day && it.platform == platform && it.username == username } == true) return
         stop()
-        prefs.edit().putString("token", UUID.randomUUID().toString()).putString("day", day)
-            .putString("platform", platform).putString("username", username).putString("title", title)
-            .putInt("rings", 0).commit()
+        prefs.edit(commit = true) {
+            putString("token", UUID.randomUUID().toString())
+            putString("day", day)
+            putString("platform", platform)
+            putString("username", username)
+            putString("title", title)
+            putInt("rings", 0)
+        }
         // Start via an exact-alarm broadcast, which permits background foreground-service launches.
         schedule(System.currentTimeMillis() + 1000)
     }
@@ -41,7 +47,7 @@ class ChallengeAlarm(private val context: Context) {
         val alarm = current() ?: return null
         if (alarm.token != token || alarm.rings >= ReminderPolicy.MAX_RINGS ||
             !Instant.now().isBefore(ReminderPolicy.reset(alarm.day))) return null
-        prefs.edit().putInt("rings", alarm.rings + 1).remove("next").commit()
+        prefs.edit(commit = true) { putInt("rings", alarm.rings + 1); remove("next") }
         return alarm.copy(rings = alarm.rings + 1)
     }
 
@@ -65,7 +71,7 @@ class ChallengeAlarm(private val context: Context) {
             context.getSystemService(AlarmManager::class.java)?.cancel(pending)
             pending.cancel()
         }
-        prefs.edit().clear().commit()
+        prefs.edit(commit = true) { clear() }
         context.stopService(Intent(context, ChallengeAlarmService::class.java))
         context.getSystemService(android.app.NotificationManager::class.java)?.cancel(NOTIFICATION_ID)
         context.getSystemService(android.app.NotificationManager::class.java)?.cancel(WAITING_NOTIFICATION_ID)
@@ -90,7 +96,7 @@ class ChallengeAlarm(private val context: Context) {
         }, flags or PendingIntent.FLAG_IMMUTABLE)
 
     private fun schedule(at: Long) {
-        prefs.edit().putLong("next", at).commit()
+        prefs.edit(commit = true) { putLong("next", at) }
         val pending = pendingIntent(PendingIntent.FLAG_UPDATE_CURRENT) ?: return
         val manager = context.getSystemService(AlarmManager::class.java) ?: return
         val show = PendingIntent.getActivity(context, 3005,

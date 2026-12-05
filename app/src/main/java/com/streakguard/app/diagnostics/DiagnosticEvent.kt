@@ -24,7 +24,8 @@ object DiagnosticFields {
         "trace_id", "stage", "slot", "at_ms", "work_id", "work_state", "stop_reason",
         "background_restricted", "standby_bucket", "device_idle", "interactive", "uptime_ms",
         "boot_count", "exit_at", "exit_reason", "exit_status", "exit_importance", "session_id",
-        "active_after_post", "notification_id", "sound_enabled", "storage_error", "finding")
+        "active_after_post", "notification_id", "sound_enabled", "storage_error", "finding",
+        "platform", "contest_reminders", "activity_reminder_minutes")
     fun safeValues(fields: Map<String, Any?>): Map<String, String> = fields.filterKeys { it in allowed }
         .mapValues { (_, value) ->
             when (value) {

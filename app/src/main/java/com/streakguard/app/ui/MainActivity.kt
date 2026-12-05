@@ -47,7 +47,9 @@ class MainActivity : ComponentActivity() {
 
         // Keep the silent midnight refresh armed (cheap, idempotent).
         lifecycleScope.launch {
+            runCatching { container.checkOrchestrator.recoverInterruptedHistoryReset() }
             runCatching { container.alarmScheduler.scheduleMidnightRefresh() }
+            runCatching { container.platformReminderScheduler.refresh() }
             runCatching { container.alarmScheduler.rescheduleFromSettings("app_open") }
             runCatching { container.challengeAlarm.restore() }
             runCatching { container.syncScheduler.schedule(container.settingsStore.syncInterval.first()) }

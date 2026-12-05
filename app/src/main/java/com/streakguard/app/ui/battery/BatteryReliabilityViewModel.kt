@@ -81,7 +81,7 @@ internal class BatteryReliabilityViewModel(
             error = null
             try {
                 // Manual requests from Settings never change automatic-prompt preferences.
-                if (state.prompt == BatteryPrompt.REMINDER && dontShowAgain) {
+                if (state.prompt != BatteryPrompt.NONE && dontShowAgain) {
                     store.setBatteryPromptsSuppressed(true)
                     suppressed = true
                     state = state.copy(prompt = BatteryPrompt.NONE)
@@ -96,7 +96,7 @@ internal class BatteryReliabilityViewModel(
                     if (!launch()) {
                         state = state.copy(prompt = if (suppressed) BatteryPrompt.NONE else BatteryPrompt.REMINDER,
                             awaitingRequestReturn = false)
-                        error = "Couldn't open Android's battery request. Try again from Settings → Permissions."
+                        error = "Couldn't open Android's battery settings. Try again from Settings → Permissions."
                     }
                 }
             } catch (e: CancellationException) {

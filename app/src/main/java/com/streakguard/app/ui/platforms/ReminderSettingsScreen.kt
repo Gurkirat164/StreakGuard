@@ -20,6 +20,11 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.listSaver
+import androidx.activity.compose.BackHandler
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -59,19 +64,20 @@ internal fun ReminderSettingsScreen(
     val saved by times.collectAsState(initial = null)
     val saving by vm.saving.collectAsState()
     val error by vm.error.collectAsState()
+    BackHandler(enabled = saving) { }
     val backInteractions = remember { MutableInteractionSource() }
     Column(Modifier.fillMaxSize().background(AppBackground)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack, interactionSource = backInteractions) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = TextPrimary,
+            IconButton(onClick = onBack, enabled = !saving, interactionSource = backInteractions) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back), tint = TextPrimary,
                     modifier = Modifier.pressScale(backInteractions, pressedScale = 0.88f))
             }
-            Text("Reminder settings", color = TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.reminder_settings), color = TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
         saved?.let { initial ->
             val subtitle = if (platform == ContestPlatform.LEETCODE) kind.subtitle
-                else "Before each ${platform.displayName} contest starts"
+                else stringResource(R.string.before_platform_contest, platform.displayName)
             ReminderEditor(kind, subtitle, initial, saving, error) { vm.save(kind, it, platform, onBack) }
         }
     }
@@ -80,13 +86,15 @@ internal fun ReminderSettingsScreen(
 @Composable
 private fun ReminderEditor(kind: ReminderKind, subtitle: String, initial: List<Int>, saving: Boolean, error: String?,
     onSave: (List<Int>) -> Unit) {
-    var draft by rememberSaveable(kind) { mutableStateOf(ArrayList(initial)) }
+    var draft by rememberSaveable(kind, stateSaver = listSaver<List<Int>, Int>(
+        save = { it }, restore = { it.toList() },
+    )) { mutableStateOf(initial.toList()) }
     var editing by rememberSaveable { mutableStateOf<Int?>(null) }
     var custom by rememberSaveable { mutableStateOf(false) }
     val addInteractions = remember { MutableInteractionSource() }
-    Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)
-            .padding(top = 8.dp, bottom = 116.dp)) {
+    Column(Modifier.fillMaxSize()) {
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)
+            .padding(vertical = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 PlatformIconTile(kind.icon, size = 50.dp)
                 Column {
@@ -99,7 +107,7 @@ private fun ReminderEditor(kind: ReminderKind, subtitle: String, initial: List<I
             Column(Modifier.fillMaxWidth().background(PlatformSurface, shape).border(1.dp, PlatformOutline, shape)
                 .animateContentSize(tween(ControlMotionMillis))
                 .padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Reminder timings", color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold,
+                Text(stringResource(R.string.reminder_timings), color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(bottom = 4.dp))
                 draft.forEachIndexed { index, minutes ->
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -119,7 +127,7 @@ private fun ReminderEditor(kind: ReminderKind, subtitle: String, initial: List<I
                             }
                             Icon(Icons.Filled.KeyboardArrowDown, null, tint = PlatformMuted, modifier = Modifier.size(18.dp))
                         }
-                        OutlinedButton(onClick = { draft = ArrayList(draft.filterIndexed { i, _ -> i != index }) },
+                        OutlinedButton(onClick = { draft = draft.filterIndexed { i, _ -> i != index } },
                             enabled = !saving, modifier = Modifier.size(48.dp).pressScale(removeInteractions, 0.91f),
                             interactionSource = removeInteractions, shape = FieldShape,
                             border = androidx.compose.foundation.BorderStroke(1.dp, PlatformOutline),
@@ -137,16 +145,16 @@ private fun ReminderEditor(kind: ReminderKind, subtitle: String, initial: List<I
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = PlatformAccent)) {
                     Icon(Icons.Filled.Add, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Add reminder", fontWeight = FontWeight.SemiBold, fontFamily = GeistFontFamily, letterSpacing = 0.sp)
+                    Text(stringResource(R.string.add_reminder), fontWeight = FontWeight.SemiBold, fontFamily = GeistFontFamily, letterSpacing = 0.sp)
                 }
             }
             AnimatedContent(error, transitionSpec = { statusContentMotion() }, label = "Reminder error") { message ->
                 message?.let { Text(it, color = DangerLight, modifier = Modifier.padding(top = 12.dp)) }
             }
         }
-        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(AppBackground)
-            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 56.dp)) {
-            ReminderButton(if (saving) "Saving…" else "Save reminders", Modifier.fillMaxWidth(), enabled = !saving) {
+        Box(Modifier.fillMaxWidth().background(AppBackground)
+            .padding(horizontal = 16.dp, vertical = 12.dp)) {
+            ReminderButton(stringResource(if (saving) R.string.saving_reminders else R.string.save_reminders), Modifier.fillMaxWidth(), enabled = !saving) {
                 onSave(draft.toList())
             }
         }
@@ -163,7 +171,7 @@ private fun ReminderEditor(kind: ReminderKind, subtitle: String, initial: List<I
             AnimatedContent(custom, transitionSpec = { statusContentMotion() }, label = "Reminder editor sheet") { isCustom ->
                 val pick: (Int) -> Unit = { minutes ->
                     if (isCustom == custom && minutes !in otherTimes) {
-                        dismiss { draft = ArrayList((otherTimes + minutes).sortedDescending()) }
+                        dismiss { draft = (otherTimes + minutes).sortedDescending() }
                     }
                 }
                 if (isCustom) {
@@ -180,7 +188,7 @@ private fun ReminderEditor(kind: ReminderKind, subtitle: String, initial: List<I
 private fun ReminderPresetContent(kind: ReminderKind, used: List<Int>, onClose: () -> Unit,
     onCustom: () -> Unit, onPick: (Int) -> Unit) {
     Column {
-        Text("Add reminder", color = TextPrimary, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.add_reminder), color = TextPrimary, fontSize = 21.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(6.dp))
         kind.presets.forEach { minutes ->
             TextButton(onClick = { onPick(minutes) }, enabled = minutes !in used, shape = FieldShape,
@@ -192,7 +200,7 @@ private fun ReminderPresetContent(kind: ReminderKind, used: List<Int>, onClose: 
         }
         TextButton(onClick = onCustom, modifier = Modifier.fillMaxWidth(), shape = FieldShape,
             contentPadding = PaddingValues(horizontal = 12.dp), colors = ButtonDefaults.textButtonColors(contentColor = PlatformAccent)) {
-            Text("Custom…", modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold, fontFamily = GeistFontFamily, letterSpacing = 0.sp)
+            Text("Custom.", modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold, fontFamily = GeistFontFamily, letterSpacing = 0.sp)
         }
         Spacer(Modifier.height(6.dp))
         ReminderButton("Cancel", Modifier.fillMaxWidth(), secondary = true, onClick = onClose)
@@ -206,6 +214,7 @@ private enum class TimingUnit(val label: String, val minutes: Int) {
 @Composable
 private fun CustomReminderContent(kind: ReminderKind, initial: Int?, used: List<Int>,
     onClose: () -> Unit, onAdd: (Int) -> Unit) {
+    val quantityLabel = stringResource(R.string.reminder_quantity)
     val units = if (kind == ReminderKind.CONTESTS) TimingUnit.entries else TimingUnit.entries.take(2)
     val initialUnit = units.lastOrNull { initial != null && initial % it.minutes == 0 } ?: TimingUnit.MINUTES
     var unit by rememberSaveable { mutableStateOf(initialUnit) }
@@ -222,7 +231,8 @@ private fun CustomReminderContent(kind: ReminderKind, initial: Int?, used: List<
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(value = value, onValueChange = { next ->
                 if (next.length <= 4 && next.all { it in '0'..'9' }) value = next
-            }, singleLine = true, modifier = Modifier.weight(0.36f).height(50.dp),
+            }, singleLine = true, modifier = Modifier.weight(0.36f).heightIn(min = 50.dp)
+                .semantics { contentDescription = quantityLabel },
                 textStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp),
                 placeholder = { Text("0") }, shape = FieldShape,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),

@@ -18,9 +18,12 @@ import kotlinx.coroutines.sync.withLock
 import com.streakguard.app.diagnostics.Diagnostics
 import com.streakguard.app.diagnostics.DiagnosticEvent
 
-class SyncScheduler(private val context: Context) {
+class SyncScheduler(private val context: Context,
+    private val settings: com.streakguard.app.data.prefs.SettingsStore = com.streakguard.app.data.prefs.SettingsStore(context),
+) {
+    private val edits = Mutex()
     suspend fun schedule(minutes: Int) {
-        try { scheduleWork(minutes) } catch (error: Exception) {
+        try { edits.withLock { scheduleWork(minutes) } } catch (error: Exception) {
             Diagnostics.failure("schedule_status_sync", error)
             throw error
         }
@@ -28,7 +31,8 @@ class SyncScheduler(private val context: Context) {
 
     private suspend fun scheduleWork(minutes: Int) {
         require(minutes in listOf(15, 30, 60))
-        if (com.streakguard.app.data.prefs.SettingsStore(context).isCompleted()) {
+        val config = settings.dailyReminderConfig.first()
+        if (!config.eligible || config.completedDay == TimeUtils.utcToday()) {
             cancel()
             return
         }
@@ -70,7 +74,7 @@ class StatusSyncWorker(context: Context, parameters: WorkerParameters) : Corouti
 class ReminderCheckWorker(context: Context, parameters: WorkerParameters) : CoroutineWorker(context, parameters) {
     companion object { private val deliveryMutex = Mutex() }
     private val traceId get() = inputData.getString("trace_id")
-    // WorkManager uses a short foreground check for expedited work on Android 8–11.
+    // WorkManager uses a short foreground check for expedited work on Android 8-11.
     override suspend fun getForegroundInfo(): androidx.work.ForegroundInfo {
         val helper = (applicationContext as StreakGuardApp).container.notificationHelper
         return androidx.work.ForegroundInfo(4000, helper.checkingNotification())
@@ -108,14 +112,16 @@ class ReminderCheckWorker(context: Context, parameters: WorkerParameters) : Coro
         Diagnostics.log(DiagnosticEvent.WORKER_STARTED, "kind" to "reminder", "tier" to tier, "day" to day, "attempt" to attempt)
         val settings = container.settingsStore
         val scheduler = container.alarmScheduler
-        val minutes = settings.reminderMinutes.first()
-        val key = scheduler.deliveryKey(day, tier)
+        val config = settings.dailyReminderConfig.first()
+        val minutes = config.offsets
+        val offset = minutes.getOrNull(tier) ?: return skip("invalid_tier")
+        val key = scheduler.deliveryKey(day, offset, config.account.revision)
         val attemptKey = "$key:$signature"
         suspend fun inactiveReason(): String? = when {
             tier !in minutes.indices -> "invalid_tier"
             attempt < 0 || (tier == minutes.lastIndex && attempt > ReminderPolicy.MAX_FINAL_RETRIES) -> "invalid_attempt"
             day != TimeUtils.utcToday() -> "wrong_platform_day"
-            !settings.remindersEnabled.first() -> "reminders_disabled"
+            !settings.dailyReminderConfig.first().eligible -> "account_ineligible"
             signature != scheduler.signature() -> "settings_changed"
             container.reminderState.delivered(key) -> "already_delivered"
             settings.isCompleted(day = day) -> "already_solved"
@@ -130,7 +136,11 @@ class ReminderCheckWorker(context: Context, parameters: WorkerParameters) : Coro
         Diagnostics.checkpoint(traceId, "fetch_finished", "completed" to results.firstOrNull()?.completed)
         // A fetch can cross a cutoff, a settings change, or midnight. Recheck before any side effects.
         inactiveReason()?.let { return skip("after_fetch_$it") }
-        return container.checkOrchestrator.ifUnsolved(day) { deliverResult(results, container, tier, day, attempt, signature, minutes, key, attemptKey) }
+        return container.checkOrchestrator.ifUnsolved(day) {
+            val reason = inactiveReason()
+            if (reason != null) skip("before_delivery_$reason")
+            else deliverResult(results, container, tier, day, attempt, signature, minutes, key, attemptKey)
+        }
             ?: skip("solved_before_delivery")
     }
 
@@ -148,18 +158,27 @@ class ReminderCheckWorker(context: Context, parameters: WorkerParameters) : Coro
         }
         val status = results.first()
         if (status.completed != null) {
-            container.reminderState.markDelivered(key)
-            Diagnostics.checkpoint(traceId, "delivery_claimed", "completed" to status.completed)
-            scheduler.cancelReminderRetry(tier)
-            if (status.completed == false) {
-                if (tier == minutes.lastIndex && com.streakguard.app.notify.AlarmFeature.ENABLED && settings.alarmsEnabled.first()) container.challengeAlarm.start(day, status.platformId,
-                    settings.username(status.platformId).first(), status.challengeTitle ?: "Today's challenge")
-                else container.notificationHelper.notifyMissed(status.displayName, status.platformId,
+            val posted = when {
+                status.completed -> true
+                tier == minutes.lastIndex && com.streakguard.app.notify.AlarmFeature.ENABLED && settings.alarmsEnabled.first() -> {
+                    container.challengeAlarm.start(day, status.platformId, settings.username(status.platformId).first(),
+                        status.challengeTitle ?: "Today's challenge")
+                    true
+                }
+                else -> container.notificationHelper.notifyMissed(status.displayName, status.platformId,
                     status.challengeTitle ?: "Today's challenge", status.challengeUrl ?: "https://leetcode.com",
                     tier, settings.hapticsEnabled.first(), traceId)
-            } else {
-                Diagnostics.checkpoint(traceId, "skipped", "reason" to "confirmed_solved")
             }
+            if (posted) {
+                container.reminderState.markDelivered(key)
+                Diagnostics.checkpoint(traceId, "delivery_claimed", "completed" to status.completed)
+                scheduler.cancelReminderRetry(tier)
+            } else {
+                val next = ReminderPolicy.nextPostingRetry(java.time.Instant.now(), day, minutes, tier, attempt)
+                if (next != null) scheduler.scheduleReminderRetry(day, tier, attempt + 1, next.toEpochMilli(), signature)
+                else scheduler.cancelReminderRetry(tier)
+            }
+            container.reminderState.finishAttempt(attemptKey, attempt)
             return Result.success()
         }
 
@@ -173,7 +192,6 @@ class ReminderCheckWorker(context: Context, parameters: WorkerParameters) : Coro
         } else {
             Diagnostics.checkpoint(traceId, "retry_exhausted", "reason" to "status_unknown")
             scheduler.cancelReminderRetry(tier)
-            container.reminderState.markDelivered(key)
             val username = settings.username(status.platformId).first()
             val cache = container.database.checkLogDao().getForDate(status.platformId, day)
                 .takeIf { settings.checkedUsername(status.platformId).first() == username }

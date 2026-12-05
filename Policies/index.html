@@ -30,6 +30,7 @@ This policy explains what data the app handles and how.</p>
 <p>The app stores the following <strong>locally</strong>, in Android's
 private app storage. We operate no servers, so this data is never uploaded to us:</p>
 <ul>
+  <li>Cached public contest schedules from LeetCode, AtCoder, Codeforces, and CodeChef, plus your contest reminder preferences.</li>
   <li>The platform usernames you enter (e.g. your LeetCode username).</li>
   <li>Your custom reminder times, display timezone, 12/24-hour time format, notification/haptics and alarm preferences, sync interval, and sync-on-open preference.</li>
   <li>A history of daily checks (date, platform, and whether the challenge was
@@ -37,12 +38,12 @@ private app storage. We operate no servers, so this data is never uploaded to us
   <li>Profile-verification and onboarding state, reminder delivery/retry/outage state, and any stored alarm occurrence state. Alarm ringing is currently disabled.</li>
 </ul>
 
-<p>Android backup is enabled for the app. Depending on your Android and device settings, the system may back up or restore app data. StreakGuard does not operate that backup service.</p>
+<p>Android backup is enabled for the app. User preferences and public contest caches may be included. Device-specific alarm delivery and retry records are excluded. Depending on your Android and device settings, the system may back up or restore app data. StreakGuard does not operate that backup service.</p>
 
 <h2>2. Network requests</h2>
 <p>To check your challenge status, the app queries the public APIs of the platforms
 you enable (currently <code>leetcode.com</code>). Requests for your profile and submission data include the username you entered so the platform can return your public challenge data. Requests for the daily challenge do not require your username.
-Requests can run during manual checks, configured reminder stages and retries, periodic background sync, app-open sync when enabled, and the UTC-midnight refresh. Network connections also expose ordinary connection information, such as your IP address, to the receiving platform. This is governed by that platform's own privacy policy
+Contest schedule requests go to LeetCode, AtCoder, Codeforces, or CodeChef and do not include the saved LeetCode username. Requests can run during manual checks, configured reminder stages and retries, periodic background sync, app-open sync when enabled, and the UTC-midnight refresh. Network connections also expose ordinary connection information, such as your IP address, to the receiving platform. This is governed by that platform's own privacy policy
 (e.g. LeetCode's). No login credentials are ever requested or stored.</p>
 
 <h2>3. Permissions used and why</h2>

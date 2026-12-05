@@ -26,7 +26,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -69,7 +76,8 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
-import java.util.Locale
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.core.os.ConfigurationCompat
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -79,24 +87,28 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun ContestsScreen(container: AppContainer) {
     val repository = container.contestRepository
-    val statuses by repository.status.collectAsState()
-    val use24Hour by container.settingsStore.use24HourTime.collectAsState(initial = true)
+    val statuses by repository.status.collectAsStateWithLifecycle()
+    val use24Hour by container.settingsStore.use24HourTime.collectAsStateWithLifecycle(initialValue = true)
     val scope = rememberCoroutineScope()
     val openContest = rememberOpenContest()
     val refreshInteractions = remember { MutableInteractionSource() }
     var refreshing by remember { mutableStateOf(false) }
-    val now by rememberContestClock()
+    val allPlatforms = remember { ContestPlatform.entries.toSet() }
+    val schedules by remember(repository) { repository.schedules(allPlatforms) }.collectAsStateWithLifecycle(initialValue = emptyMap())
+    val now by rememberContestClock(schedules)
     val zone = ZoneId.systemDefault()
     val localDay = now.atZone(zone).toLocalDate()
     val todayStart = localDay.atStartOfDay(zone).toInstant()
+    val displayed = remember(schedules, todayStart, now) {
+        schedules.mapValues { (_, contests) -> contests.orEmpty().filter { it.start >= todayStart || it.isInProgress(now) } }
+    }
     suspend fun refresh(force: Boolean) {
         refreshing = true
         try {
             coroutineScope {
                 ContestPlatform.entries.map { platform ->
                     async {
-                        val contests = repository.refresh(platform, force)
-                        if (contests != null) container.platformReminderScheduler.scheduleContests(platform, contests)
+                        repository.refresh(platform, force)
                     }
                 }.awaitAll()
             }
@@ -109,7 +121,6 @@ internal fun ContestsScreen(container: AppContainer) {
     LazyColumn(
         Modifier.fillMaxSize().background(AppBackground),
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
             AppHeader(Modifier.padding(horizontal = 4.dp), showDate = true)
@@ -119,10 +130,10 @@ internal fun ContestsScreen(container: AppContainer) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    "Contests", color = TextPrimary, fontSize = 28.sp, fontWeight = FontWeight.Bold,
+                    stringResource(R.string.contests_title), color = TextPrimary, fontSize = 28.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f).semantics { heading() },
                 )
-                Text("Local time", color = PlatformMuted, fontFamily = JetBrainsMonoFontFamily, fontSize = 11.sp)
+                Text(stringResource(R.string.contest_local_time), color = PlatformMuted, fontFamily = JetBrainsMonoFontFamily, fontSize = 11.sp)
                 IconButton(
                     onClick = { scope.launch { refresh(force = true) } },
                     enabled = !refreshing,
@@ -137,7 +148,7 @@ internal fun ContestsScreen(container: AppContainer) {
                             CircularProgressIndicator(Modifier.size(18.dp), color = PlatformAccent, strokeWidth = 2.dp)
                         } else {
                             Icon(
-                                painterResource(R.drawable.ic_refresh), "Refresh contests",
+                                painterResource(R.drawable.ic_refresh), stringResource(R.string.contest_refresh),
                                 modifier = Modifier.size(16.dp), tint = PlatformAccent,
                             )
                         }
@@ -145,27 +156,40 @@ internal fun ContestsScreen(container: AppContainer) {
                 }
             }
         }
-        items(ContestPlatform.entries, key = { it.key }) { platform ->
-            val saved by remember(repository, platform) { repository.contests(platform) }.collectAsState(initial = null)
-            val schedule = saved.orEmpty().filter { it.start >= todayStart || it.isInProgress(now) }
-            ContestCard(platform, schedule, statuses[platform], saved != null, use24Hour, now) { contest ->
-                openContest(ScheduledContest(platform, contest))
+        for (platform in ContestPlatform.entries) {
+            val contests = displayed[platform].orEmpty()
+            val status = statuses[platform]
+            val upcoming = contests.firstOrNull { it.start >= now }
+            item(key = "header:${platform.key}") {
+                Spacer(Modifier.height(12.dp))
+                ContestCardHeading(platform, status, contests.isNotEmpty(), schedules[platform] != null)
+            }
+            items(contests, key = { "${platform.key}:${it.id}" }) { contest ->
+                Box(Modifier.fillMaxWidth().contestCardBody().padding(horizontal = 12.dp, vertical = 3.dp)) {
+                    ContestRow(contest, use24Hour, highlighted = contest == upcoming) {
+                        openContest(ScheduledContest(platform, contest))
+                    }
+                }
+            }
+            if (contests.isNotEmpty()) {
+                item(key = "footer:${platform.key}") {
+                    val shape = RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp)
+                    Spacer(Modifier.fillMaxWidth().height(9.dp).background(ContestCardSurface, shape)
+                        .border(1.dp, ContestCardOutline, shape))
+                }
             }
         }
     }
 }
 
 @Composable
-private fun ContestCard(
+private fun ContestCardHeading(
     platform: ContestPlatform,
-    contests: List<Contest>,
     status: ContestFeedStatus?,
+    hasContests: Boolean,
     hasSavedSchedule: Boolean,
-    use24Hour: Boolean,
-    now: Instant,
-    onOpen: (Contest) -> Unit,
 ) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = if (hasContests) RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp) else RoundedCornerShape(16.dp)
     Column(
         Modifier.fillMaxWidth().background(ContestCardBackground, shape)
             .border(1.dp, ContestCardOutline, shape).padding(12.dp),
@@ -176,31 +200,33 @@ private fun ContestCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             PlatformIconTile(platform.icon, tint = PlatformBrandTint, size = 32.dp)
-            Text(
-                platform.displayName, color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold,
-                modifier = Modifier.semantics { heading() },
-            )
+            Text(platform.displayName, color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.semantics { heading() })
         }
         val message = when {
-            status == ContestFeedStatus.UNAVAILABLE && contests.isNotEmpty() -> "Showing saved schedule"
-            status == ContestFeedStatus.UNAVAILABLE -> "Couldn't load contests."
-            contests.isNotEmpty() -> null
-            hasSavedSchedule && status != ContestFeedStatus.LOADING -> "No contests scheduled."
-            else -> "Loading contests…"
+            status == ContestFeedStatus.UNAVAILABLE && hasContests -> R.string.contest_saved_schedule
+            status == ContestFeedStatus.UNAVAILABLE -> R.string.contest_load_failed
+            hasContests -> null
+            hasSavedSchedule && status != ContestFeedStatus.LOADING -> R.string.contest_none_scheduled
+            else -> R.string.contest_loading
         }
-        message?.let { Text(it, color = PlatformMuted, fontSize = 13.sp) }
-        val next = contests.firstOrNull { it.start >= now }
-        contests.forEach { contest ->
-            ContestRow(contest, use24Hour, highlighted = contest == next) { onOpen(contest) }
-        }
+        message?.let { Text(stringResource(it), color = PlatformMuted, fontSize = 13.sp) }
     }
+}
+
+private fun Modifier.contestCardBody(): Modifier = background(ContestCardSurface).drawBehind {
+    val stroke = 1.dp.toPx()
+    drawLine(ContestCardOutline, Offset(stroke / 2, 0f), Offset(stroke / 2, size.height), stroke)
+    drawLine(ContestCardOutline, Offset(size.width - stroke / 2, 0f), Offset(size.width - stroke / 2, size.height), stroke)
 }
 
 @Composable
 private fun ContestRow(contest: Contest, use24Hour: Boolean, highlighted: Boolean, onOpen: () -> Unit) {
+    val locale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: java.util.Locale.ROOT
+    val weekdayFormat = remember(locale) { DateTimeFormatter.ofPattern("EEE", locale) }
     val localStart = contest.start.atZone(ZoneId.systemDefault())
     val details = buildList {
-        add(localStart.format(ContestWeekdayFormat))
+        add(localStart.format(weekdayFormat))
         add(ClockFormat.format(localStart.toLocalTime(), use24Hour))
         contest.duration?.toMinutes()?.takeIf { it > 0 }?.let { minutes ->
             val hours = minutes / 60
@@ -243,6 +269,8 @@ private fun ContestRow(contest: Contest, use24Hour: Boolean, highlighted: Boolea
 
 @Composable
 private fun ContestDateBadge(start: ZonedDateTime, highlighted: Boolean) {
+    val locale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: java.util.Locale.ROOT
+    val monthFormat = remember(locale) { DateTimeFormatter.ofPattern("MMM", locale) }
     Column(
         Modifier.widthIn(min = 32.dp).heightIn(min = 33.dp)
             .background(if (highlighted) Color(0xFF4C3339) else Color(0xFF2B3042), RoundedCornerShape(5.dp))
@@ -251,7 +279,7 @@ private fun ContestDateBadge(start: ZonedDateTime, highlighted: Boolean) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            start.format(ContestMonthFormat).uppercase(Locale.getDefault()),
+            start.format(monthFormat).uppercase(locale),
             color = if (highlighted) ContestTimeAccent else PlatformMuted,
             fontFamily = JetBrainsMonoFontFamily, fontSize = 9.sp, lineHeight = 11.sp,
         )
@@ -264,11 +292,22 @@ private fun ContestDateBadge(start: ZonedDateTime, highlighted: Boolean) {
 }
 
 @Composable
-internal fun rememberContestClock(): State<Instant> = produceState(initialValue = Instant.now()) {
-    while (true) {
-        val now = Instant.now()
-        value = now
-        delay(60_000L - now.toEpochMilli().mod(60_000L))
+internal fun rememberContestClock(schedules: Map<ContestPlatform, List<Contest>?> = emptyMap()): State<Instant> {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    return produceState(initialValue = Instant.now(), schedules, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                val now = Instant.now()
+                value = now
+                val zone = ZoneId.systemDefault()
+                val tomorrow = now.atZone(zone).toLocalDate().plusDays(1).atStartOfDay(zone).toInstant()
+                val boundary = schedules.values.asSequence().filterNotNull().flatten().flatMap { contest ->
+                    sequenceOf(contest.start.plusMillis(1), contest.duration?.let(contest.start::plus))
+                }.filterNotNull().filter { it > now }.minOrNull()
+                val next = minOf(tomorrow, boundary ?: tomorrow)
+                delay(java.time.Duration.between(now, next).toMillis().coerceAtLeast(1))
+            }
+        }
     }
 }
 
@@ -276,12 +315,13 @@ internal fun rememberContestClock(): State<Instant> = produceState(initialValue 
 internal fun rememberOpenContest(): (ScheduledContest) -> Unit {
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
-    return remember(context, uriHandler) {
+    val openError = stringResource(R.string.contest_open_failed)
+    return remember(context, uriHandler, openError) {
         { (platform, contest) ->
             try {
                 uriHandler.openUri(platform.contestUrl(contest.id))
             } catch (_: IllegalArgumentException) {
-                Toast.makeText(context, "No browser available to open the contest.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, openError, Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -292,8 +332,7 @@ private val ContestCardBackground = Brush.linearGradient(
     start = Offset(0f, Float.POSITIVE_INFINITY),
     end = Offset(Float.POSITIVE_INFINITY, 0f),
 )
+private val ContestCardSurface = Color(0xFF20242F)
 private val ContestCardOutline = Color(0xFF393448)
 private val NextContestBackground = Brush.horizontalGradient(listOf(Color(0xFF332731), Color(0xFF232534)))
 private val ContestTimeAccent = Color(0xFFFFC27C)
-private val ContestWeekdayFormat = DateTimeFormatter.ofPattern("EEE", Locale.getDefault())
-private val ContestMonthFormat = DateTimeFormatter.ofPattern("MMM", Locale.getDefault())

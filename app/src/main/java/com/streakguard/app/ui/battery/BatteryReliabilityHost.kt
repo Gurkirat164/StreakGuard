@@ -67,13 +67,10 @@ internal fun BatteryReliabilityHost(store: SettingsStore, ready: Boolean, conten
         onDispose { owner.lifecycle.removeObserver(observer) }
     }
     val requestExemption = { vm.request { requestBatteryExemption(context) } }
-    LaunchedEffect(ready, vm.state.prompt) {
-        if (ready && vm.state.prompt == BatteryPrompt.NATIVE_REQUEST) requestExemption()
-    }
     CompositionLocalProvider(LocalBatterySettings provides BatterySettingsAccess(
         vm.status, vm.error, requestExemption, vm::awaitOtherPermissionReturn)) {
         content()
-        if (ready && vm.state.prompt == BatteryPrompt.REMINDER && !vm.state.awaitingRequestReturn) {
+        if (ready && vm.state.prompt != BatteryPrompt.NONE && !vm.state.awaitingRequestReturn) {
             BatteryReliabilityDialog(
                 dontShowAgain = vm.dontShowAgain,
                 saving = vm.saving,
@@ -120,7 +117,7 @@ private fun BatteryReliabilityDialog(
                             tint = SettingsMuted, modifier = Modifier.size(18.dp))
                     }
                 }
-                Text("Battery optimisation is still on for StreakGuard and may delay reminders. Tap Continue, then Allow in Android’s dialog to let reminders run in the background. You can also do this later in Settings → Permissions.",
+                Text("Battery optimisation is still on for StreakGuard and may delay reminders. Tap Continue to open Android’s battery settings, then select StreakGuard and allow background activity. You can also do this later in Settings → Permissions.",
                     color = SettingsMuted, fontFamily = SettingsCardFont, fontSize = 14.sp, lineHeight = 21.sp)
                 Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
                     .toggleable(dontShowAgain, enabled = !saving, role = Role.Checkbox, onValueChange = onDontShowAgain),

@@ -8,7 +8,7 @@ Pending work and verification are tracked in [TODO.md](../TODO.md).
 - [Features](features.md) — reminders, retries, sync, screens, and inactive ringing
 - [Architecture](architecture.md) — packages, platform support, workers, and state
 - [Design system](design-system.md) — shared theme, Today cards, and Settings styling
-- [Battery reminder prompts](battery-reminder-prompts.md) — native battery requests, launch reminders, permission warnings, and Settings visibility
+- [Battery reminder prompts](battery-reminder-prompts.md) — Android battery settings, launch reminders, permission warnings, and Settings visibility
 - [Data & storage](data-storage.md) — Room schema, preferences, durable state, and time rules
 - [Building](building.md) — configured toolchain, build/check commands, and release limitations
 - [Debug diagnostics](diagnostics.md) — local logs, retention, sharing, access policies, and future delivery extensions

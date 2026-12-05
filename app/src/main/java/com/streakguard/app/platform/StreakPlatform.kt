@@ -11,6 +11,7 @@ data class DailyChallenge(
     val difficulty: String? = null,
     /** Frontend question id, e.g. "3152", null when unknown. */
     val questionNumber: String? = null,
+    val utcDay: String? = null,
 )
 
 /**
@@ -34,7 +35,7 @@ interface StreakPlatform {
      * Whether [username] completed today's challenge.
      * Returns null when the status is unknown (network error, bad username, ...).
      */
-    suspend fun isCompletedToday(username: String): Boolean?
+    suspend fun isCompletedToday(username: String, challenge: DailyChallenge, utcDay: String): Boolean?
 
     /** Current streak for [username], or null when unknown. */
     suspend fun getStreak(username: String): Int?

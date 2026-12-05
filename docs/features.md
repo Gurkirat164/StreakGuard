@@ -5,6 +5,13 @@ logs, current settings/permission snapshots, confirmed Share and Clear actions,
 and a seven-day/10 MB rolling limit. API responses and usernames are excluded.
 No automatic report upload is configured. See [Debug diagnostics](diagnostics.md).
 
+## Contest and activity reminders
+
+- **Contests** shows available schedules for LeetCode, AtCoder, Codeforces, and CodeChef regardless of reminder settings.
+- Each enabled provider refreshes independently in the background. Contest reminders use exact alarms with permission and inexact alarms plus queued work otherwise. Recently discovered contests can receive the latest missed alert if they have yet to start.
+- A queued alert verifies the current contest ID, start time, and settings. Simultaneous contests use separate notifications.
+- LeetCode activity reminders use the current validated account. The platform switch is stored separately from account validation.
+
 ## Countdown reminders
 
 - Today prioritizes the missing-permissions warning. Once notification and
@@ -86,8 +93,8 @@ No automatic report upload is configured. See [Debug diagnostics](diagnostics.md
   notification or exact-alarm access is missing.
   When activity reminders are enabled, the LeetCode streaks card shows Daily
   POTD and Activity counts side by side. When contest reminders are enabled,
-  Upcoming contests shows the next weekly and biweekly contests in start order,
-  highlights the soonest, and shows a dash where schedule data is unavailable.
+  Today lists every contest starting on the current local date for enabled contest
+  platforms, and labels unavailable feeds without hiding available contests.
 - **Platforms:** enable LeetCode and configure separate schedules for Daily POTD,
   activity streak, and contest reminders.
 - **Settings:** LeetCode username and public-profile connection test; daily reminder

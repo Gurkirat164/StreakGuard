@@ -34,6 +34,7 @@ class UsernameValidationWorker(context: Context, parameters: WorkerParameters) :
             if (!container.usernameManager.checkSavedProfileAccess()) return Result.retry()
             container.alarmScheduler.rescheduleFromSettings("username_validated")
             container.syncScheduler.schedule(container.settingsStore.syncInterval.first())
+            container.platformReminderScheduler.refresh()
             val statuses = container.checkOrchestrator.runCheck(manual = false)
             if (statuses.isNotEmpty() && statuses.all { it.completed == null }) Result.retry() else Result.success()
         } catch (e: CancellationException) {

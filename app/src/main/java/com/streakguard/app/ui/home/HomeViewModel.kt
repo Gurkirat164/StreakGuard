@@ -13,6 +13,8 @@ import com.streakguard.app.util.TimeUtils
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.CancellationException
 import androidx.compose.runtime.snapshotFlow
 
 data class PlatformUiState(
@@ -36,7 +38,7 @@ data class PlatformUiState(
 /**
  * Plain ViewModel (no DI framework): takes the [AppContainer] via a simple factory.
  *
- * On launch it shows the last persisted check for today's UTC platform day —
+ * On launch it shows the last persisted check for today's UTC platform day -
  * no network call. If today's data is missing or stale (e.g. right after the
  * UTC-day rollover) it triggers one automatic background refresh.
  *
@@ -47,13 +49,18 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
 
     var platforms by mutableStateOf<List<PlatformUiState>>(emptyList())
         private set
+    private var contestRefresh: Job? = null
+    private var refreshingPlatforms = emptySet<ContestPlatform>()
+
     internal fun refreshTodayContests(platforms: Set<ContestPlatform>, force: Boolean = false) {
+        if (contestRefresh?.isActive == true && refreshingPlatforms == platforms && !force) return
+        contestRefresh?.cancel()
+        refreshingPlatforms = platforms
         if (platforms.isEmpty()) return
-        viewModelScope.launch {
+        contestRefresh = viewModelScope.launch {
             platforms.forEach { platform ->
                 launch {
-                    val schedule = container.contestRepository.refresh(platform, force)
-                    if (schedule != null) container.platformReminderScheduler.scheduleContests(platform, schedule)
+                    container.contestRepository.refresh(platform, force)
                 }
             }
         }
@@ -82,7 +89,7 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
                         container.database.checkLogDao().getRecent(1),
                         container.settingsStore.use24HourTime,
                         container.settingsStore.usernameAccount,
-                    ) { _, _, _, _, _ -> Unit }.collect { loadFromCache(); errorMessage = null }
+                    ) { _, _, _, _, _ -> Unit }.collect { loadFromCache() }
                 }
             }
         }
@@ -95,7 +102,8 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
         platforms = container.platformRegistry.platforms.map { platform ->
             val username = runCatching { container.settingsStore.username(platform.id).first() }
                 .getOrDefault("")
-            val matchesUsername = container.settingsStore.checkedUsername(platform.id).first() == username
+            val matchesUsername = !container.settingsStore.historyResetPending.first() &&
+                container.settingsStore.checkedUsername(platform.id).first() == username
             val cached = runCatching {
                 container.database.checkLogDao().getForDate(platform.id, todayUtc)
             }.getOrNull().takeIf { matchesUsername }
@@ -117,13 +125,10 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
                 completed = if (completedDay) true else if (known) cached?.completed else null,
                 streak = cached?.streak ?: latest?.streak,
                 dailyStreak = if (matchesUsername && username.isNotBlank()) {
-                    val dates = container.database.checkLogDao().completedDates(platform.id).toSet()
                     val today = LocalDate.parse(todayUtc)
-                    val start = if (completedDay || todayUtc in dates) today else today.minusDays(1)
-                    if (dates.isEmpty() && !completedDay) null else
-                        generateSequence(start) { it.minusDays(1) }
-                            .takeWhile { it.toString() in dates || (it == today && completedDay) }
-                            .count()
+                    val solvedToday = completedDay || cached?.let { it.known && it.completed } == true
+                    val previous = container.database.checkLogDao().completedStreak(platform.id, today.minusDays(1).toString())
+                    (previous + if (solvedToday) 1 else 0).takeIf { it > 0 || latest != null }
                 } else null,
                 difficulty = cached?.difficulty,
                 questionNumber = cached?.questionNumber,
@@ -174,6 +179,8 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
                     results.all { it.completed == null } ->
                         errorMessage = "Couldn't reach the platform. Check your connection and username."
                 }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (e: Exception) {
                 errorMessage = "Check failed: ${e.message}"
             } finally {

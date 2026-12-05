@@ -41,6 +41,7 @@ class DiagnosticsService(
     private val dropped = AtomicInteger()
     private val store = RollingLogStore(File(context.noBackupFilesDir, "diagnostics"))
     private val traces = ReminderTraceStore(File(context.noBackupFilesDir, "reminder_traces"))
+    private val reportedExitTimestamps = java.util.concurrent.ConcurrentHashMap.newKeySet<Long>()
     private val sessionId = UUID.randomUUID().toString()
     private val exports = File(context.cacheDir, "diagnostic_reports")
     @Volatile var storageError: Boolean = false; private set
@@ -135,7 +136,7 @@ class DiagnosticsService(
                 val exits = context.getSystemService(android.app.ActivityManager::class.java)
                     .getHistoricalProcessExitReasons(context.packageName, 0, 16)
                 if (exits.isEmpty()) critical(DiagnosticEvent.PROCESS_EXIT, mapOf("reason" to "history_empty"))
-                exits.forEach { exit ->
+                exits.filter { reportedExitTimestamps.add(it.timestamp) }.forEach { exit ->
                     critical(DiagnosticEvent.PROCESS_EXIT, mapOf("exit_at" to exit.timestamp,
                         "exit_reason" to exit.reason, "exit_status" to exit.status, "exit_importance" to exit.importance,
                         "reason" to when (exit.reason) {
@@ -167,8 +168,10 @@ class DiagnosticsService(
     private suspend fun workSnapshot(): String = withContext(Dispatchers.IO) {
         try {
             val manager = WorkManager.getInstance(context)
-            val work = manager.getWorkInfosByTag("countdown_reminder").get(3, TimeUnit.SECONDS) +
-                manager.getWorkInfosForUniqueWork("challenge_status_sync").get(3, TimeUnit.SECONDS)
+            val tagged = (listOf("countdown_reminder") +
+                com.streakguard.app.schedule.PlatformReminderScheduler.diagnosticWorkTags).map { manager.getWorkInfosByTag(it) }
+            val sync = manager.getWorkInfosForUniqueWork("challenge_status_sync")
+            val work = tagged.flatMap { it.get(3, TimeUnit.SECONDS) } + sync.get(3, TimeUnit.SECONDS)
             work.distinctBy { it.id }.takeLast(100).joinToString("\n") { info ->
                 DiagnosticFields.encode(mapOf("work_id" to info.id.toString(), "work_state" to info.state,
                     "attempt" to info.runAttemptCount,

@@ -33,7 +33,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.key
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
@@ -101,13 +102,13 @@ fun HomeScreen(
         factory = remember(container) { HomeViewModel.Factory(container) },
     )
     val settings = container.settingsStore
-    val leetCodeEnabled by remember(settings) { settings.enabled("leetcode") }.collectAsState(initial = null)
-    val contestPlatforms by remember(settings) { settings.todayContestPlatforms }.collectAsState(initial = null)
-    val use24Hour by settings.use24HourTime.collectAsState(initial = true)
+    val leetCodeEnabled by remember(settings) { settings.enabled("leetcode") }.collectAsStateWithLifecycle(initialValue = null)
+    val contestPlatforms by remember(settings) { settings.todayContestPlatforms }.collectAsStateWithLifecycle(initialValue = null)
+    val use24Hour by settings.use24HourTime.collectAsStateWithLifecycle(initialValue = true)
     val enabled = contestPlatforms.orEmpty()
     val repository = container.contestRepository
-    val schedules by remember(repository, enabled) { repository.schedules(enabled) }.collectAsState(initial = emptyMap())
-    val statuses by repository.status.collectAsState()
+    val schedules by remember(repository, enabled) { repository.schedules(enabled) }.collectAsStateWithLifecycle(initialValue = emptyMap())
+    val statuses by repository.status.collectAsStateWithLifecycle()
     val now by rememberContestClock()
     val zone = ZoneId.systemDefault()
     val day = now.atZone(zone).toLocalDate()
@@ -147,9 +148,10 @@ fun HomeScreen(
         ) {
             Column {
                 val message = when {
-                    enabled.any { statuses[it] == ContestFeedStatus.UNAVAILABLE } -> "Couldn't refresh today’s contests."
-                    enabled.any { schedules[it] == null } -> "Loading contests…"
-                    else -> "No contests scheduled today."
+                    enabled.any { statuses[it] == ContestFeedStatus.UNAVAILABLE } -> stringResource(R.string.contest_feed_unavailable)
+                    contests.isNotEmpty() -> null
+                    enabled.any { schedules[it] == null } -> stringResource(R.string.contest_loading)
+                    else -> stringResource(R.string.contest_none_today)
                 }
                 TodayContestsCard(contests, message, use24Hour, zone, onOpenContests, openContest)
                 Spacer(Modifier.height(10.dp))
@@ -179,7 +181,7 @@ private fun LeetCodeTodayContent(
 ) {
     val activityEnabled by remember(container) {
         container.settingsStore.platformRemindersEnabled(ReminderKind.ACTIVITY)
-    }.collectAsState(initial = false)
+    }.collectAsStateWithLifecycle(initialValue = false)
     var notificationsGranted by remember { mutableStateOf(container.notificationHelper.notificationsEnabled()) }
     var exactAlarmsGranted by remember { mutableStateOf(container.alarmScheduler.isExactAlarmAllowed()) }
     fun refreshPermissions() {
@@ -190,10 +192,10 @@ private fun LeetCodeTodayContent(
         refreshPermissions()
         vm.refreshProfileAccess()
     }
-    val permissionSetupComplete by container.settingsStore.permissionSetupComplete.collectAsState(initial = false)
+    val permissionSetupComplete by container.settingsStore.permissionSetupComplete.collectAsStateWithLifecycle(initialValue = false)
     LaunchedEffect(permissionSetupComplete) { refreshPermissions() }
-    val username by remember(container) { container.settingsStore.username("leetcode") }.collectAsState(initial = null)
-    val profileAccess by container.settingsStore.leetCodeProfileAccess.collectAsState(initial = ProfileAccess.UNAVAILABLE)
+    val username by remember(container) { container.settingsStore.username("leetcode") }.collectAsStateWithLifecycle(initialValue = null)
+    val profileAccess by container.settingsStore.leetCodeProfileAccess.collectAsStateWithLifecycle(initialValue = ProfileAccess.UNAVAILABLE)
     val context = LocalContext.current
     var editUsername by rememberSaveable { mutableStateOf(false) }
     if (editUsername) {

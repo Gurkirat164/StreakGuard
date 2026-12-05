@@ -2,20 +2,18 @@ package com.streakguard.app.data.local
 
 import androidx.room.Dao
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface CheckLogDao {
 
-    @Insert
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(log: CheckLog)
 
     @Query("DELETE FROM check_log")
     suspend fun deleteAll()
-
-    @Query("DELETE FROM check_log WHERE platformId = :platformId")
-    suspend fun deleteForPlatform(platformId: String)
 
     @Query("SELECT * FROM check_log ORDER BY checkedAtEpoch DESC LIMIT :limit")
     fun getRecent(limit: Int): Flow<List<CheckLog>>
@@ -26,8 +24,18 @@ interface CheckLogDao {
     )
     suspend fun getForDate(platformId: String, date: String): CheckLog?
 
-    @Query("SELECT DISTINCT date FROM check_log WHERE platformId = :platformId AND known = 1 AND completed = 1 ORDER BY date DESC")
-    suspend fun completedDates(platformId: String): List<String>
+    @Query("""
+        WITH RECURSIVE streak(day) AS (
+            SELECT date FROM check_log
+            WHERE platformId = :platformId AND date = :firstDay AND known = 1 AND completed = 1
+            UNION ALL
+            SELECT log.date FROM check_log AS log
+            JOIN streak ON log.date = date(streak.day, '-1 day')
+            WHERE log.platformId = :platformId AND log.known = 1 AND log.completed = 1
+        )
+        SELECT COUNT(*) FROM streak
+    """)
+    suspend fun completedStreak(platformId: String, firstDay: String): Int
 
     /** Latest row for a platform across all days (streak fallback). */
     @Query(

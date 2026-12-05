@@ -138,5 +138,27 @@ class ContestParsersTest {
             mergeContestSchedule(fresh.take(1), cached, now).map(Contest::id))
     }
 
+    @Test
+    fun malformedFeedsAreDistinctFromEmptySchedules() {
+        val api = LeetCodeApi(OkHttpClient())
+        assertNull(api.parseContestSchedule(JSONObject("""{"data":{"upcomingContests":[{"title":"Bad"}]}}""")))
+        assertEquals(emptyList<Contest>(), api.parseContestSchedule(JSONObject("""{"data":{"upcomingContests":[]}}""")))
+        assertNull(ContestParsers.atCoder("""<div id="contest-table-new"><table><tbody></tbody></table></div>""") { it })
+        assertEquals(emptyList<Contest>(),
+            ContestParsers.atCoder("""<div id="contest-table-upcoming"><table><tbody></tbody></table></div>""") { it })
+    }
+
+    @Test
+    fun contestAlertsUseTheLatestMissedSlotAndKeepFutureSlots() {
+        val now = Instant.parse("2026-11-28T15:00:00Z")
+        val soon = contest("soon", "2026-11-28T15:30:00Z")
+        val other = contest("same-time", "2026-11-28T15:30:00Z")
+        val alerts = com.streakguard.app.schedule.desiredContestAlerts(ContestPlatform.LEETCODE,
+            listOf(soon, other, contest("past", "2026-11-28T14:00:00Z")), listOf(1440, 60, 5), now)
+        assertEquals(setOf("soon" to 60, "soon" to 5, "same-time" to 60, "same-time" to 5),
+            alerts.map { it.slug to it.minutes }.toSet())
+        assertEquals(alerts.toSet(), alerts.mapNotNull { com.streakguard.app.schedule.ContestAlert.parse(it.key) }.toSet())
+    }
+
     private fun contest(id: String, start: String) = Contest(id, id, Instant.parse(start), duration = null)
 }

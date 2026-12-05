@@ -33,8 +33,9 @@ account's cached status and reminder state. A confirmed invalid profile keeps
 checks disabled until a valid username is saved.
 
 Today shows Daily POTD and activity streak counts when activity reminders are
-on. With contest reminders on, it shows the next weekly and biweekly contests,
-soonest first, with dates and start times in your device timezone.
+on. Today shows contests starting on the current local date for platforms with contest
+reminders enabled. The Contests tab shows available schedules for LeetCode, AtCoder,
+Codeforces, and CodeChef, with times in your device timezone.
 
 ## Timezones
 

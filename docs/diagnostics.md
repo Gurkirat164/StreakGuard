@@ -27,6 +27,9 @@ settings, notification/exact-alarm permissions, channel state, network validatio
 battery optimization exemption, and power-save status. Review new fields against
 `DiagnosticFields` before adding them; never pass raw errors or response objects.
 
+Contest feed requests record the provider, result category, status, and duration where available.
+Exports include contest refresh and delivery workers, activity reminder work, and effective reminder offsets.
+
 ## Retention, storage, and export
 
 - Retained event bytes are capped at **10,000,000 bytes (10 MB)** and **7 × 24 hours**.

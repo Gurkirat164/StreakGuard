@@ -10,6 +10,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -38,8 +39,9 @@ internal class PlatformsViewModel(private val container: AppContainer) : ViewMod
     }
 
     fun setPlatformEnabled(value: Boolean) = update {
-        store.setEnabled("leetcode", value)
+        container.checkOrchestrator.updateReminderSettings { store.setEnabled("leetcode", value) }
         container.alarmScheduler.rescheduleFromSettings("platform_changed")
+        container.syncScheduler.schedule(store.syncInterval.first())
         container.platformReminderScheduler.refresh()
         if (!value) {
             container.challengeAlarm.stop()
@@ -50,11 +52,10 @@ internal class PlatformsViewModel(private val container: AppContainer) : ViewMod
     }
 
     fun setReminderEnabled(kind: ReminderKind, value: Boolean) = update {
-        store.setPlatformRemindersEnabled(kind, value)
         if (kind == ReminderKind.DAILY_POTD) {
-            container.alarmScheduler.rescheduleFromSettings("platform_reminder_changed")
-            if (!value) container.notificationHelper.cancelReminders("leetcode")
+            container.setDailyRemindersEnabled(value)
         } else {
+            container.checkOrchestrator.updateReminderSettings { store.setPlatformRemindersEnabled(kind, value) }
             container.platformReminderScheduler.refresh()
             if (!value) container.notificationHelper.cancelPlatformReminder(kind)
         }
@@ -62,7 +63,7 @@ internal class PlatformsViewModel(private val container: AppContainer) : ViewMod
 
     fun save(kind: ReminderKind, minutes: List<Int>, platform: ContestPlatform, onSaved: () -> Unit) = update {
         if (kind == ReminderKind.CONTESTS) store.setContestReminderMinutes(platform, minutes)
-        else store.setPlatformReminderMinutes(kind, minutes)
+        else container.checkOrchestrator.updateReminderSettings { store.setPlatformReminderMinutes(kind, minutes) }
         if (kind == ReminderKind.DAILY_POTD) {
             container.alarmScheduler.rescheduleFromSettings("platform_reminder_times_saved")
         } else {

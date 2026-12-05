@@ -14,6 +14,10 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.workDataOf
+import androidx.work.await
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.CancellationException
 import com.streakguard.app.schedule.ReminderCheckWorker
 import com.streakguard.app.diagnostics.Diagnostics
 
@@ -25,15 +29,14 @@ class DailyCheckReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         val traceId = intent.getStringExtra("trace_id")
-        // Persist at entry, before coroutine dispatch or WorkManager can fail.
-        Diagnostics.checkpoint(traceId, "receiver_entered")
-        Diagnostics.critical(com.streakguard.app.diagnostics.DiagnosticEvent.REMINDER_RECEIVED,
-            "trace_id" to traceId, "tier" to intent.getIntExtra("reminder_tier", -1),
-            "day" to intent.getStringExtra("platform_day"), "attempt" to intent.getIntExtra("attempt", 0))
         val pending = goAsync()
         val app = context.applicationContext as StreakGuardApp
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
+                Diagnostics.checkpoint(traceId, "receiver_entered")
+                Diagnostics.critical(com.streakguard.app.diagnostics.DiagnosticEvent.REMINDER_RECEIVED,
+                "trace_id" to traceId, "tier" to intent.getIntExtra("reminder_tier", -1),
+                "day" to intent.getStringExtra("platform_day"), "attempt" to intent.getIntExtra("attempt", 0))
                 runCatching {
                     app.container.diagnostics.critical(com.streakguard.app.diagnostics.DiagnosticEvent.RUNTIME_SNAPSHOT,
                         app.container.diagnostics.permissionFields() + mapOf("reason" to "reminder_received", "trace_id" to traceId))
@@ -60,10 +63,13 @@ class DailyCheckReceiver : BroadcastReceiver() {
                     val signature = intent.getStringExtra("signature").orEmpty().hashCode()
                     Diagnostics.checkpoint(traceId, "enqueue_requested", "work_id" to work.id.toString())
                     try {
-                        WorkManager.getInstance(context).enqueueUniqueWork("reminder_${day}_${tier}_${attempt}_$signature", ExistingWorkPolicy.KEEP, work)
-                            .result.get(5, java.util.concurrent.TimeUnit.SECONDS)
+                        withTimeout(5_000) {
+                            WorkManager.getInstance(context).enqueueUniqueWork(
+                                "reminder_${day}_${tier}_${attempt}_$signature", ExistingWorkPolicy.KEEP, work,
+                            ).await()
+                        }
                         Diagnostics.checkpoint(traceId, "enqueue_completed", "work_id" to work.id.toString())
-                    } catch (error: java.util.concurrent.TimeoutException) {
+                    } catch (error: TimeoutCancellationException) {
                         // A timeout is not proof of rejection: work may still be committed.
                         Diagnostics.checkpoint(traceId, "enqueue_unconfirmed", "error_type" to error.javaClass.simpleName)
                     } catch (error: Exception) {
@@ -75,9 +81,10 @@ class DailyCheckReceiver : BroadcastReceiver() {
                     Diagnostics.log(com.streakguard.app.diagnostics.DiagnosticEvent.CHECK_SKIPPED,
                         "trace_id" to traceId, "reason" to inactiveReason, "tier" to tier)
                 }
+            } catch (error: CancellationException) {
+                throw error
             } catch (error: Exception) {
                 Diagnostics.failure("daily_receiver", error)
-                throw error
             } finally {
                 runCatching { app.container.alarmScheduler.rescheduleFromSettings("receiver_rearm") }
                 pending.finish()

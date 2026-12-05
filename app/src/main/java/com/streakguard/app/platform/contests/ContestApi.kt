@@ -1,6 +1,11 @@
 package com.streakguard.app.platform.contests
 
 import android.text.Html
+import android.os.SystemClock
+import com.streakguard.app.diagnostics.DiagnosticEvent
+import com.streakguard.app.diagnostics.Diagnostics
+import kotlinx.coroutines.CancellationException
+import okhttp3.ResponseBody
 import com.streakguard.app.platform.leetcode.LeetCodeApi
 import java.time.Duration
 import java.time.Instant
@@ -30,26 +35,48 @@ data class Contest(val id: String, val title: String, val start: Instant, val du
 internal class ContestApi(private val client: OkHttpClient, private val leetCode: LeetCodeApi) {
     suspend fun schedule(platform: ContestPlatform): List<Contest>? = when (platform) {
         ContestPlatform.LEETCODE -> leetCode.getContestSchedule()
-        ContestPlatform.ATCODER -> get("https://atcoder.jp/contests/?lang=en") { html ->
+        ContestPlatform.ATCODER -> get(platform, "https://atcoder.jp/contests/?lang=en") { html ->
             ContestParsers.atCoder(html) { Html.fromHtml(it, Html.FROM_HTML_MODE_LEGACY).toString() }
         }
-        ContestPlatform.CODEFORCES -> get("https://codeforces.com/api/contest.list?gym=false&lang=en") {
+        ContestPlatform.CODEFORCES -> get(platform, "https://codeforces.com/api/contest.list?gym=false&lang=en") {
             ContestParsers.codeforces(JSONObject(it))
         }
         ContestPlatform.CODECHEF -> get(
+            platform,
             "https://www.codechef.com/api/list/contests/all?sort_by=START&sorting_order=desc&offset=0&mode=all",
         ) { ContestParsers.codeChef(JSONObject(it)) }
     }
 
-    private suspend fun get(url: String, parse: (String) -> List<Contest>?): List<Contest>? =
+    private suspend fun get(platform: ContestPlatform, url: String, parse: (String) -> List<Contest>?): List<Contest>? =
         withContext(Dispatchers.IO) {
-            runCatching {
+            val started = SystemClock.elapsedRealtime()
+            try {
                 val request = Request.Builder().url(url).header("User-Agent", "StreakGuard/1.0").build()
                 client.newCall(request).execute().use { response ->
-                    if (response.isSuccessful) parse(response.body.string()) else null
+                    val result = if (response.isSuccessful) parse(response.body.readBoundedText()) else null
+                    Diagnostics.log(if (result == null) DiagnosticEvent.API_FAILED else DiagnosticEvent.API_FINISHED,
+                        "api" to "contest_feed", "platform" to platform.key, "http_status" to response.code,
+                        "reason" to when {
+                            !response.isSuccessful -> "http_error"
+                            result == null -> "invalid_feed"
+                            else -> "success"
+                        }, "duration_ms" to SystemClock.elapsedRealtime() - started)
+                    result
                 }
-            }.getOrNull()
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Diagnostics.log(DiagnosticEvent.API_FAILED, "api" to "contest_feed", "platform" to platform.key,
+                    "error_type" to error.javaClass.simpleName, "duration_ms" to SystemClock.elapsedRealtime() - started)
+                null
+            }
         }
+}
+
+internal fun ResponseBody.readBoundedText(): String {
+    val limit = 8L * 1024 * 1024
+    if (contentLength() > limit || source().request(limit + 1)) throw java.io.IOException("Response exceeds feed limit")
+    return string()
 }
 
 internal object ContestParsers {
@@ -78,7 +105,7 @@ internal object ContestParsers {
 
     fun atCoder(html: String, decodeHtml: (String) -> String): List<Contest>? {
         val sections = contestSection.findAll(html).toList()
-        if (sections.isEmpty()) return null
+        if (sections.none { it.groupValues[1].lowercase(Locale.ROOT) in datedSections }) return null
         val rows = buildList {
             sections.forEachIndexed { index, section ->
                 if (section.groupValues[1].lowercase(Locale.ROOT) !in datedSections) return@forEachIndexed
@@ -117,14 +144,14 @@ internal object ContestParsers {
 
     private fun contest(id: String?, title: String?, start: Instant, duration: Duration?): Contest? {
         if (id == null || !contestId.matches(id) || title.isNullOrBlank()) return null
-        return Contest(id, title.trim(), start, duration)
+        return Contest(id, title.trim().take(240), start, duration)
     }
 
     private fun offsetInstant(value: String): Instant? =
         runCatching { OffsetDateTime.parse(value).toInstant() }.getOrNull()
             ?: runCatching { OffsetDateTime.parse(value, compactOffsetDate).toInstant() }.getOrNull()
 
-    private val contestId = Regex("[A-Za-z0-9_-]+")
+    private val contestId = Regex("[A-Za-z0-9_-]{1,160}")
     private val datedSections = setOf("active", "ongoing", "upcoming", "recent", "daily")
     private val contestSection = Regex("""\bid\s*=\s*["']contest-table-([a-z-]+)["']""", RegexOption.IGNORE_CASE)
     private val tableBody = Regex("""<tbody\b[^>]*>([\s\S]*?)</tbody>""", RegexOption.IGNORE_CASE)

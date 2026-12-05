@@ -183,12 +183,12 @@ fun StreakGuardNav(container: AppContainer) {
             composable("contest-reminders/{platform}") { entry ->
                 val platform = ContestPlatform.entries.firstOrNull { it.key == entry.arguments?.getString("platform") }
                 if (platform != null) {
-                    ReminderSettingsScreen(platforms, ReminderKind.CONTESTS, platform) { navController.popBackStack() }
+                    ReminderSettingsScreen(platforms, ReminderKind.CONTESTS, platform) { if (navController.currentBackStackEntry == entry) navController.popBackStack() }
                 }
             }
             composable("reminders/{kind}") { entry ->
                 val kind = ReminderKind.entries.firstOrNull { it.key == entry.arguments?.getString("kind") }
-                if (kind != null) ReminderSettingsScreen(platforms, kind) { navController.popBackStack() }
+                if (kind != null) ReminderSettingsScreen(platforms, kind) { if (navController.currentBackStackEntry == entry) navController.popBackStack() }
             }
         }
     }

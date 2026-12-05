@@ -36,7 +36,9 @@ class AppContainer(context: Context,
     }
 
     val leetCodeApi: LeetCodeApi by lazy { LeetCodeApi(okHttpClient) }
-    internal val contestRepository by lazy { ContestRepository(ContestApi(okHttpClient, leetCodeApi), settingsStore) }
+    internal val contestRepository by lazy { ContestRepository(ContestApi(okHttpClient, leetCodeApi), settingsStore) { platform ->
+        platformReminderScheduler.reconcileContests(platform)
+    } }
 
     val platformRegistry: PlatformRegistry by lazy {
         PlatformRegistry(
@@ -56,9 +58,13 @@ class AppContainer(context: Context,
 
     val notificationHelper: NotificationHelper by lazy { NotificationHelper(appContext) }
 
-    val alarmScheduler: AlarmScheduler by lazy { AlarmScheduler(appContext, settingsStore) }
-    val platformReminderScheduler by lazy { com.streakguard.app.schedule.PlatformReminderScheduler(appContext, settingsStore) }
-    val syncScheduler by lazy { com.streakguard.app.schedule.SyncScheduler(appContext) }
+    val alarmScheduler: AlarmScheduler by lazy { AlarmScheduler(appContext, settingsStore, reminderState) }
+    internal val platformReminderScheduler: com.streakguard.app.schedule.PlatformReminderScheduler by lazy {
+        com.streakguard.app.schedule.PlatformReminderScheduler(appContext, settingsStore, notificationHelper) { platform ->
+            contestRepository.contests(platform).first().orEmpty()
+        }
+    }
+    val syncScheduler by lazy { com.streakguard.app.schedule.SyncScheduler(appContext, settingsStore) }
     val usernameValidationScheduler by lazy { com.streakguard.app.schedule.UsernameValidationScheduler(appContext) }
     val usernameManager by lazy {
         com.streakguard.app.domain.UsernameManager(
@@ -84,10 +90,19 @@ class AppContainer(context: Context,
         )
     }
 
+    internal suspend fun setDailyRemindersEnabled(enabled: Boolean) {
+        checkOrchestrator.updateReminderSettings { settingsStore.setRemindersEnabled(enabled) }
+        if (!enabled) {
+            androidx.work.WorkManager.getInstance(appContext).cancelAllWorkByTag("countdown_reminder")
+            notificationHelper.cancelReminders("leetcode")
+            challengeAlarm.stop()
+        }
+        alarmScheduler.rescheduleFromSettings("daily_reminders_changed")
+    }
+
     suspend fun stopCompletedDayWork() {
         // Keep tomorrow's daily alarms and the UTC-midnight refresh.
         alarmScheduler.rescheduleFromSettings("day_completed")
-        (0 until com.streakguard.app.schedule.ReminderSchedule.MAX_REMINDERS).forEach(alarmScheduler::cancelReminderRetry)
         notificationHelper.cancelReminders("leetcode")
         challengeAlarm.stopFor("leetcode", com.streakguard.app.util.TimeUtils.utcToday())
         syncScheduler.cancel()

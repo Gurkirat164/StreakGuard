@@ -18,13 +18,17 @@ class BootReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action !in listOf(Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_TIME_CHANGED,
-                Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_MY_PACKAGE_REPLACED)) return
+                Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_MY_PACKAGE_REPLACED,
+            android.app.AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED)) return
         com.streakguard.app.diagnostics.Diagnostics.critical(com.streakguard.app.diagnostics.DiagnosticEvent.SYSTEM_EVENT,
             "kind" to intent.action)
         val pending = goAsync()
         val app = context.applicationContext as StreakGuardApp
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
+                if (intent.action == android.app.AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED &&
+                    !app.container.alarmScheduler.isExactAlarmAllowed()) return@launch
+                app.container.checkOrchestrator.recoverInterruptedHistoryReset()
                 app.container.alarmScheduler.rescheduleFromSettings("system_${intent.action?.substringAfterLast('.')}")
                 app.container.alarmScheduler.scheduleMidnightRefresh()
                 app.container.platformReminderScheduler.refresh()

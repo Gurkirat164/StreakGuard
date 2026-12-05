@@ -15,6 +15,10 @@ import com.streakguard.app.util.TimeUtils
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import java.time.LocalDate
+import java.time.Instant
+import java.time.temporal.ChronoUnit
+import com.streakguard.app.schedule.ReminderKind
+import com.streakguard.app.schedule.ReminderPolicy
 import java.util.concurrent.TimeUnit
 
 
@@ -31,8 +35,14 @@ object OptimizedSmokeChecks {
                 fun checker() = DailyCheckOrchestrator(PlatformRegistry(listOf(fake)), settings,
                     c.database, c.notificationHelper, c.reminderState, c.challengeAlarm, c::stopCompletedDayWork)
                 val today = TimeUtils.utcToday()
-                c.alarmScheduler.scheduleReminderRetry(today, 1, 1, System.currentTimeMillis() + 600_000,
+                val now = Instant.now()
+                val reset = ReminderPolicy.reset(today)
+                val minutes = (ChronoUnit.MINUTES.between(now, reset).toInt() + 1).coerceIn(1, 1440)
+                settings.setPlatformReminderMinutes(ReminderKind.DAILY_POTD, listOf(minutes))
+                c.alarmScheduler.scheduleReminderRetry(today, 0, 1, now.plusSeconds(120).toEpochMilli(),
                     c.alarmScheduler.signature())
+                val retryPrefs = context.getSharedPreferences("reminder_retries", 0)
+                check(retryPrefs.contains("day_0")) { "Retry fixture did not arm" }
                 c.syncScheduler.schedule(15)
                 val first = checker().runCheck(manual = false).single()
                 check(first.completed == true && fake.fetches == 1 && fake.streakFetches == 1 && first.streak == 4)
@@ -42,8 +52,7 @@ object OptimizedSmokeChecks {
                 check(checker().runCheck(manual = true).single().completed == true)
                 check(fake.fetches == 1) { "Manual refresh fetched a solved day" }
                 check(checker().ifUnsolved(today) { error("Solved day delivered a reminder") } == null)
-                val retryPrefs = context.getSharedPreferences("reminder_retries", 0)
-                check(!retryPrefs.contains("day_1")) { "Reminder retry survived completion" }
+                check(!retryPrefs.contains("day_0")) { "Reminder retry survived completion" }
                 val wm = WorkManager.getInstance(context)
                 check(wm.getWorkInfosForUniqueWork("challenge_status_sync").get(10, TimeUnit.SECONDS)
                     .all { it.state.isFinished }) { "Periodic polling survived completion" }
@@ -57,7 +66,7 @@ object OptimizedSmokeChecks {
                 }
                 check(info?.state == WorkInfo.State.SUCCEEDED) { "Optimized background worker failed: ${info?.state}" }
                 // A different account must be checked, even on a previously solved day.
-                settings.setUsername("leetcode", "smoke-bob")
+                c.checkOrchestrator.changeUsername("smoke-bob", verified = true)
                 fake.solved = false
                 check(checker().runCheck(manual = true).single().completed == false)
                 check(fake.fetches == 2 && !settings.isCompleted())
@@ -98,8 +107,7 @@ object OptimizedSmokeChecks {
             fetches++
             return DailyChallenge("Smoke challenge", "smoke", "https://example.com/smoke")
         }
-        override suspend fun isCompletedToday(username: String) = solved
+        override suspend fun isCompletedToday(username: String, challenge: DailyChallenge, utcDay: String) = solved
         override suspend fun getStreak(username: String): Int { streakFetches++; return 4 }
     }
 }
-

@@ -7,8 +7,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
-import android.os.Build
+import androidx.core.net.toUri
 import androidx.core.app.NotificationCompat
 import com.streakguard.app.R
 import com.streakguard.app.platform.contests.ContestPlatform
@@ -28,16 +27,14 @@ class NotificationHelper(private val context: Context) {
     }
 
     private fun createChannel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                CHANNEL_ID,
-                "POTD Reminders",
-                NotificationManager.IMPORTANCE_HIGH,
-            ).apply {
-                description = "Daily reminders when today's challenge isn't done yet"
-            }
-            manager.createNotificationChannel(channel)
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            "POTD Reminders",
+            NotificationManager.IMPORTANCE_HIGH,
+        ).apply {
+            description = "Daily reminders when today's challenge isn't done yet"
         }
+        manager.createNotificationChannel(channel)
     }
 
     fun notificationsEnabled(): Boolean = manager.areNotificationsEnabled()
@@ -49,37 +46,39 @@ class NotificationHelper(private val context: Context) {
         }
     }
 
-    private fun post(id: Int, notification: android.app.Notification, kind: String, traceId: String? = null) {
+    private fun post(id: Int, notification: android.app.Notification, kind: String, traceId: String? = null, tag: String? = null): Boolean {
         val channel = manager.getNotificationChannel(notification.channelId)
         if (channel?.importance == NotificationManager.IMPORTANCE_NONE) {
             Diagnostics.checkpoint(traceId, "notification_blocked", "channel" to notification.channelId, "reason" to "channel_disabled")
             Diagnostics.log(DiagnosticEvent.NOTIFICATION_BLOCKED, "kind" to kind,
                 "channel" to notification.channelId, "reason" to "channel_disabled")
-            return
+            return false
         }
         try {
             Diagnostics.checkpoint(traceId, "posting_attempted", "channel" to notification.channelId,
                 "notification_id" to id, "importance" to channel?.importance,
                 "sound_enabled" to (channel?.sound != null))
-            manager.notify(id, notification)
+            manager.notify(tag, id, notification)
             Diagnostics.checkpoint(traceId, "notification_posted", "kind" to kind)
             // An active system record confirms registration, never that the user saw a banner.
             runCatching {
                 Diagnostics.critical(DiagnosticEvent.REMINDER_TRACE, "trace_id" to traceId,
                     "stage" to "active_notification_snapshot", "notification_id" to id,
-                    "active_after_post" to manager.activeNotifications.any { it.id == id })
+                    "active_after_post" to manager.activeNotifications.any { it.id == id && it.tag == tag })
             }.onFailure { Diagnostics.failure("active_notifications", it) }
             Diagnostics.log(DiagnosticEvent.NOTIFICATION_POSTED, "kind" to kind,
                 "channel" to notification.channelId, "importance" to channel?.importance,
                 "haptics" to channel?.shouldVibrate())
+            return true
         } catch (error: RuntimeException) {
             Diagnostics.checkpoint(traceId, "notification_failed", "error_type" to error.javaClass.simpleName)
             Diagnostics.log(DiagnosticEvent.NOTIFICATION_FAILED, "kind" to kind, "error_type" to error.javaClass.simpleName)
+            return false
         }
     }
 
     private fun challengeIntent(url: String): PendingIntent {
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+        val intent = Intent(Intent.ACTION_VIEW, url.toUri()).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         return PendingIntent.getActivity(
@@ -99,8 +98,8 @@ class NotificationHelper(private val context: Context) {
         tier: Int,
         haptics: Boolean = true,
         traceId: String? = null,
-    ) {
-        if (!canPost("reminder", traceId)) return
+    ): Boolean {
+        if (!canPost("reminder", traceId)) return false
         val channelId = tierChannel(tier, haptics)
         val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_notification)
@@ -113,7 +112,7 @@ class NotificationHelper(private val context: Context) {
                 if (haptics) NotificationCompat.PRIORITY_DEFAULT else NotificationCompat.PRIORITY_LOW
             } else NotificationCompat.PRIORITY_HIGH)
             .build()
-        post(NOTIF_MISSED_BASE + platformId.hashCode().and(0xFFF), notification, "reminder_tier_$tier", traceId)
+        return post(NOTIF_MISSED_BASE + platformId.hashCode().and(0xFFF), notification, "reminder_tier_$tier", traceId)
     }
 
     private fun tierChannel(tier: Int, haptics: Boolean): String {
@@ -131,7 +130,7 @@ class NotificationHelper(private val context: Context) {
         // for on/off so old channel settings do not retain the former tier-only policy.
         val id = "${baseId}_v2_${if (haptics) "haptic" else "quiet"}"
         val channel = NotificationChannel(id, name, importance).apply {
-            description = if (baseId == ReminderKind.CONTESTS.key) "Reminders before LeetCode contests"
+            description = if (baseId == ReminderKind.CONTESTS.key) "Reminders before coding contests"
                 else "Reminders before the daily UTC reset"
             enableVibration(haptics)
             if (haptics) vibrationPattern = longArrayOf(0, 180, 120, 180)
@@ -199,21 +198,28 @@ class NotificationHelper(private val context: Context) {
         url: String,
         haptics: Boolean,
         platform: ContestPlatform = ContestPlatform.LEETCODE,
-    ) {
-        if (!canPost(kind.key)) return
+        contestId: String? = null,
+    ): Boolean {
+        if (!canPost(kind.key)) return false
         val channel = vibrationChannel(kind.key, kind.title, NotificationManager.IMPORTANCE_DEFAULT, haptics)
-        post(kind.notificationId(platform), NotificationCompat.Builder(context, channel)
+        return post(kind.notificationId(platform), NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setContentIntent(challengeIntent(url))
             .setAutoCancel(true)
-            .build(), kind.key)
+            .build(), kind.key, tag = contestId?.let { "contest:${platform.key}:$it" })
     }
 
     fun cancelPlatformReminder(kind: ReminderKind, platform: ContestPlatform = ContestPlatform.LEETCODE) {
         manager.cancel(kind.notificationId(platform))
+        if (kind == ReminderKind.CONTESTS) {
+            val prefix = "contest:${platform.key}:"
+            manager.activeNotifications.filter { it.tag?.startsWith(prefix) == true }.forEach {
+                manager.cancel(it.tag, it.id)
+            }
+        }
     }
 
     private fun ReminderKind.notificationId(platform: ContestPlatform): Int = 7000 + platform.ordinal * 10 + ordinal

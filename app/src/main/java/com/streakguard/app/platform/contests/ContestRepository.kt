@@ -5,10 +5,12 @@ import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
@@ -53,24 +55,32 @@ internal fun mergeContestSchedule(fresh: List<Contest>, cached: List<Contest>, n
     val started = cached.filter { it.start <= now }
     return (reported + started).distinctBy(Contest::id)
         .filter { it.start >= earliest || it.isInProgress(now) }
-        .sortedBy(Contest::start)
+        .let { contests ->
+            val upcoming = contests.filter { it.start >= now }
+            val started = contests.filter { it.start < now }.sortedByDescending(Contest::start)
+            (upcoming.sortedBy(Contest::start) + started).take(512).sortedBy(Contest::start)
+        }
 }
 
-internal class ContestRepository(private val api: ContestApi, private val settings: SettingsStore) {
+internal class ContestRepository(private val api: ContestApi, private val settings: SettingsStore,
+    private val onUpdated: suspend (ContestPlatform) -> Unit,
+) {
     private val locks = ContestPlatform.entries.associateWith { Mutex() }
     private val lastAttempts = mutableMapOf<ContestPlatform, Instant>()
     private val mutableStatus = MutableStateFlow(emptyMap<ContestPlatform, ContestFeedStatus>())
     val status = mutableStatus.asStateFlow()
 
-    fun contests(platform: ContestPlatform) = settings.contestCache(platform).map { decode(it)?.contests }
+    fun contests(platform: ContestPlatform) = settings.contestCacheSnapshot(platform).map { decode(it.content)?.contests }
 
     fun schedules(platforms: Set<ContestPlatform>) =
-        combine(platforms.map { platform -> contests(platform).map { platform to it } }) { it.toMap() }
+        if (platforms.isEmpty()) flowOf(emptyMap())
+        else combine(platforms.map { platform -> contests(platform).map { platform to it } }) { it.toMap() }
 
     suspend fun refresh(platform: ContestPlatform, force: Boolean = false): List<Contest>? =
         locks.getValue(platform).withLock {
             val now = Instant.now()
-            val cached = decode(settings.contestCache(platform).first())
+            val snapshot = settings.contestCacheSnapshot(platform).first()
+            val cached = decode(snapshot.content)
             val lastAttempt = synchronized(lastAttempts) { lastAttempts[platform] }
             // Codeforces limits calls to one per two seconds.
             if (lastAttempt != null && now.isBefore(lastAttempt.plusSeconds(2))) {
@@ -78,6 +88,7 @@ internal class ContestRepository(private val api: ContestApi, private val settin
             }
             if (!force && cached != null && now.isBefore(cached.fetchedAt.plusSeconds(900))) {
                 setStatus(platform, ContestFeedStatus.READY)
+                if (!reconcile(platform)) return@withLock null
                 return@withLock cached.contests
             }
             synchronized(lastAttempts) { lastAttempts[platform] = now }
@@ -91,8 +102,11 @@ internal class ContestRepository(private val api: ContestApi, private val settin
                 }
                 val fetchedAt = Instant.now()
                 val contests = mergeContestSchedule(fresh, cached?.contests.orEmpty(), fetchedAt)
-                settings.setContestCache(platform, encode(Feed(fetchedAt, contests)))
+                if (!settings.setContestCache(platform, snapshot.generation, encode(Feed(fetchedAt, contests)))) {
+                    return@withLock null
+                }
                 setStatus(platform, ContestFeedStatus.READY)
+                if (!reconcile(platform)) return@withLock null
                 contests
             } finally {
                 if (status.value[platform] == ContestFeedStatus.LOADING) {
@@ -100,6 +114,16 @@ internal class ContestRepository(private val api: ContestApi, private val settin
                 }
             }
         }
+
+    private suspend fun reconcile(platform: ContestPlatform): Boolean = try {
+        onUpdated(platform)
+        true
+    } catch (error: CancellationException) {
+        throw error
+    } catch (error: Exception) {
+        com.streakguard.app.diagnostics.Diagnostics.failure("contest_schedule", error)
+        false
+    }
 
     private fun setStatus(platform: ContestPlatform, next: ContestFeedStatus) {
         mutableStatus.update { it + (platform to next) }

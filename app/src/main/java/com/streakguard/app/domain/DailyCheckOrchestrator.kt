@@ -42,12 +42,14 @@ class DailyCheckOrchestrator(
     )
 
     suspend fun runCheck(manual: Boolean): List<PlatformStatus> = checkMutex.withLock {
+        completeHistoryReset()
         val today = TimeUtils.utcToday()
         Diagnostics.log(DiagnosticEvent.CHECK_STARTED, "manual" to manual, "day" to today)
         val results = mutableListOf<PlatformStatus>()
 
         for (platform in registry.platforms) {
-            val enabled = runCatching { settings.enabled(platform.id).first() }.getOrDefault(true)
+            val account = settings.dailyReminderConfig.first()
+            val enabled = if (platform.id == "leetcode") account.eligible else settings.enabled(platform.id).first()
             if (!enabled) { Diagnostics.log(DiagnosticEvent.CHECK_SKIPPED, "reason" to "platform_disabled"); continue }
 
             val username = runCatching { settings.username(platform.id).first() }.getOrDefault("")
@@ -75,12 +77,12 @@ class DailyCheckOrchestrator(
             var difficulty: String? = null
             var questionNumber: String? = null
             try {
-                val challenge = platform.getDailyChallenge()
+                val challenge = platform.getDailyChallenge()?.takeIf { it.utcDay == null || it.utcDay == today }
                 challengeTitle = challenge?.title
                 challengeUrl = challenge?.url
                 difficulty = challenge?.difficulty
                 questionNumber = challenge?.questionNumber
-                completed = platform.isCompletedToday(username)
+                completed = challenge?.let { platform.isCompletedToday(username, it, today) }
                 // A newly configured account still needs its initial streak value.
                 streak = if (completed == true && existing?.streak != null) existing.streak
                     else runCatching { platform.getStreak(username) }.getOrNull()
@@ -92,7 +94,8 @@ class DailyCheckOrchestrator(
 
             val fetchedAnything = completed != null || challengeTitle != null
             // Never save or deliver a response for an account/day that changed in flight.
-            if (TimeUtils.utcToday() != today || settings.username(platform.id).first() != username) {
+            if (TimeUtils.utcToday() != today || settings.username(platform.id).first() != username ||
+                (platform.id == "leetcode" && settings.dailyReminderConfig.first().let { !it.eligible || it.account != account.account })) {
                 Diagnostics.log(DiagnosticEvent.CHECK_SKIPPED, "reason" to "day_or_account_changed"); continue
             }
             if (completed == true) settings.markCompleted(platform.id, username, today)
@@ -149,11 +152,13 @@ class DailyCheckOrchestrator(
         if (day != TimeUtils.utcToday() || settings.isCompleted(day = day)) null else action()
     }
 
+    internal suspend fun <T> updateReminderSettings(change: suspend () -> T): T = checkMutex.withLock { change() }
+
     /** Replace account state under the check lock so old responses cannot repopulate its cache. */
     suspend fun changeUsername(username: String, verified: Boolean) = checkMutex.withLock {
         settings.saveLeetCodeAccount(username, verified)
-        db.checkLogDao().deleteForPlatform("leetcode")
-        reminderState.clear()
+        completeHistoryReset()
+        notifications.cancelPlatformReminder(com.streakguard.app.schedule.ReminderKind.ACTIVITY)
         notifications.cancelReminders("leetcode")
         notifications.cancelInvalidUsername()
         alarm.stop()
@@ -177,13 +182,18 @@ class DailyCheckOrchestrator(
     /** Serialize deletion with checks so an in-flight fetch cannot restore deleted data. */
     suspend fun clearUserData() = checkMutex.withLock {
         settings.clearUserData()
-        db.checkLogDao().deleteAll()
+        completeHistoryReset()
         notifications.cancelAll()
-        reminderState.clear()
         alarm.stop()
     }
 
-    companion object {
-        private const val TAG = "DailyCheck"
+    suspend fun recoverInterruptedHistoryReset() = checkMutex.withLock { completeHistoryReset() }
+
+    private suspend fun completeHistoryReset() {
+        if (settings.historyResetPending.first()) {
+            db.checkLogDao().deleteAll()
+            reminderState.clear()
+            settings.finishHistoryReset()
+        }
     }
 }

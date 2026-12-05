@@ -158,7 +158,7 @@ private fun StreakMetric(
 @Composable
 internal fun TodayContestsCard(
     contests: List<ScheduledContest>,
-    emptyMessage: String,
+    statusMessage: String?,
     use24Hour: Boolean,
     zone: ZoneId,
     onOpenContests: () -> Unit,
@@ -189,8 +189,8 @@ internal fun TodayContestsCard(
             Modifier.animateContentSize(tween(ControlMotionMillis)),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            if (contests.isEmpty()) {
-                AnimatedContent(emptyMessage, transitionSpec = { statusContentMotion() }, label = "Today contest status") { message ->
+            statusMessage?.let { status ->
+                AnimatedContent(status, transitionSpec = { statusContentMotion() }, label = "Today contest status") { message ->
                     Text(message, color = PlatformMuted, fontSize = 12.sp, modifier = Modifier.padding(vertical = 6.dp))
                 }
             }

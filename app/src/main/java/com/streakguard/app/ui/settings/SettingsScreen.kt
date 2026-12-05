@@ -3,7 +3,7 @@ package com.streakguard.app.ui.settings
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
+import androidx.core.net.toUri
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -197,7 +197,7 @@ fun SettingsScreen(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             battery.awaitOtherPermissionReturn()
             context.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-                Uri.parse("package:${context.packageName}")))
+                "package:${context.packageName}".toUri()))
         }
     }
 
@@ -259,10 +259,10 @@ fun SettingsScreen(
                         weight = FontWeight.SemiBold)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         if (vm.profileVerified) DesignIcon(R.drawable.ic_settings_check_circle, Secondary, 14)
-                        Text(when { vm.isTesting -> "Verifying public profile…"; vm.profileVerified -> "Public Profile Synced";
+                        Text(when { vm.isTesting -> "Verifying public profile."; vm.profileVerified -> "Public profile verified";
                             vm.username.isBlank() -> "No profile connected";
-                            vm.usernameStatus == com.streakguard.app.domain.UsernameStatus.PENDING -> "Verification pending — will retry online";
-                            vm.usernameStatus == com.streakguard.app.domain.UsernameStatus.INVALID -> "Username not found — update your username";
+                            vm.usernameStatus == com.streakguard.app.domain.UsernameStatus.PENDING -> "Verification pending - will retry online";
+                            vm.usernameStatus == com.streakguard.app.domain.UsernameStatus.INVALID -> "Username not found - update your username";
                             else -> "Profile not verified" },
                             color = if (vm.profileVerified) Secondary else SettingsMuted, fontSize = 11.sp,
                             lineHeight = 16.sp, letterSpacing = 0.sp)
@@ -278,7 +278,7 @@ fun SettingsScreen(
                 .padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 DesignIcon(R.drawable.ic_settings_wifi, Secondary, 20)
-                Text(if (vm.isTesting) "Testing connection…" else "Test Connection" + (vm.connectionLatency?.let { " (${it}ms)" } ?: ""),
+                Text(if (vm.isTesting) "Testing connection." else "Test Connection" + (vm.connectionLatency?.let { " (${it}ms)" } ?: ""),
                     color = SettingsText, fontSize = 12.sp, lineHeight = 18.sp, letterSpacing = 0.sp, modifier = Modifier.weight(1f))
                 AnimatedContent(vm.isTesting to vm.connectionOk, transitionSpec = { statusContentMotion() },
                     label = "Connection result") { (testing, result) ->
@@ -426,7 +426,7 @@ fun SettingsScreen(
                     SettingsMuted, "Test", enabled = notifGranted && vm.initialized,
                     onClick = { container.notificationHelper.sendTest(vm.hapticsEnabled) })
                 SettingsActionRow("Delete all your data", "Clear local cache, stored", R.drawable.ic_settings_delete,
-                    Color(0xFFF87171), if (vm.isClearing) "Clearing…" else "Clear", destructive = true,
+                    Color(0xFFF87171), if (vm.isClearing) "Clearing." else "Clear", destructive = true,
                     enabled = vm.initialized && !vm.isClearing && !vm.isTesting, onClick = { confirmClear = true })
             }
         }
@@ -438,7 +438,7 @@ fun SettingsScreen(
                 }
             }
             Text("App version v$version", color = SettingsMuted, fontSize = 12.sp, lineHeight = 18.sp, letterSpacing = 0.sp)
-            TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL))) }) {
+            TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, PRIVACY_POLICY_URL.toUri())) }) {
                 Text("Privacy Policy", color = SettingsMuted, fontFamily = GeistFontFamily, fontSize = 13.sp,
                     letterSpacing = 0.sp)
             }

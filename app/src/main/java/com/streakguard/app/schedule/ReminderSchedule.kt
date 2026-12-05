@@ -9,7 +9,7 @@ object ReminderSchedule {
     val defaultMinutes = listOf(360, 180, 60)
 
     // Earlier stages must have a delivery window before the next stage's 30-minute cutoff.
-    fun valid(minutes: List<Int>): Boolean =
+    private fun validLegacyMinutes(minutes: List<Int>): Boolean =
         minutes.size == 3 && minutes.all { it in 1..1439 } &&
             minutes.zipWithNext().all { (a, b) -> a - b > 30 }
 
@@ -26,15 +26,10 @@ object ReminderSchedule {
         fun parse(value: String?): List<Int>? = value?.split(",")?.map {
             it.toIntOrNull() ?: return null
         }
-        return parse(minutes)?.takeIf(::valid)
+        return parse(minutes)?.takeIf(::validLegacyMinutes)
             ?: parse(legacyHours)?.takeIf { hours ->
                 hours.size == 3 && hours.all { it in 1..23 } &&
                     hours.zipWithNext().all { (a, b) -> a > b }
             }?.map { it * 60 } ?: defaultMinutes
     }
-
-    /** UTC minutes after midnight, in stage order. Midnight itself is the reset, not a reminder. */
-    fun offsetsForUtcTimes(times: List<Int>): List<Int>? =
-        times.takeIf { it.all { time -> time in 1..1439 } }
-            ?.map { 1440 - it }?.takeIf(::valid)
 }

@@ -1,172 +1,268 @@
 package com.streakguard.app.schedule
 
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.Context
-import androidx.work.CoroutineWorker
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.ExistingWorkPolicy
-import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.PeriodicWorkRequestBuilder
-import androidx.work.WorkManager
-import androidx.work.WorkerParameters
-import androidx.work.workDataOf
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import androidx.work.*
 import com.streakguard.app.StreakGuardApp
 import com.streakguard.app.data.prefs.SettingsStore
+import com.streakguard.app.diagnostics.Diagnostics
+import com.streakguard.app.notify.NotificationHelper
 import com.streakguard.app.platform.contests.Contest
 import com.streakguard.app.platform.contests.ContestPlatform
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.flow.first
+import com.streakguard.app.platform.leetcode.ProfileAccess
+import com.streakguard.app.util.TimeUtils
+import java.time.Duration
 import java.time.Instant
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
-private const val LEETCODE = "leetcode"
-private const val REFRESH_WORK = "leetcode_extra_reminder_refresh"
-private const val PERIODIC_WORK = "leetcode_extra_reminder_periodic"
-private val extraKinds = listOf(ReminderKind.CONTESTS, ReminderKind.ACTIVITY)
-private val otherContestPlatforms = ContestPlatform.entries.filter { it != ContestPlatform.LEETCODE }
+private const val DELIVERY_TAG = "platform_reminder_delivery"
+private const val REFRESH_TAG = "contest_feed_refresh"
+private const val ACTIVITY_TAG = "activity-streak"
+private val connected = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 
-private fun contestWorkTag(platform: ContestPlatform) = "contests_${platform.key}"
+internal data class ContestAlert(val platform: ContestPlatform, val slug: String, val start: Instant, val minutes: Int) {
+    val key get() = "${platform.key}:$slug:${start.epochSecond}:$minutes"
+    val at get() = start.minusSeconds(minutes * 60L)
 
-class PlatformReminderScheduler(private val context: Context, private val settings: SettingsStore) {
-    suspend fun refresh() {
-        val work = WorkManager.getInstance(context)
-        val enabled = settings.enabled(LEETCODE).first()
-        val active = extraKinds.filter { enabled && settings.platformRemindersEnabled(it).first() }
-        (extraKinds - active.toSet()).forEach { work.cancelAllWorkByTag(it.key) }
-        val activeContestPlatforms = otherContestPlatforms.filter { settings.contestRemindersEnabled(it).first() }
-        (otherContestPlatforms - activeContestPlatforms.toSet()).forEach { work.cancelAllWorkByTag(contestWorkTag(it)) }
-        if (active.isEmpty() && activeContestPlatforms.isEmpty()) {
-            work.cancelUniqueWork(PERIODIC_WORK)
-            work.cancelUniqueWork(REFRESH_WORK)
+    companion object {
+        fun parse(key: String?): ContestAlert? {
+            val parts = key?.split(':')?.takeIf { it.size == 4 } ?: return null
+            val platform = ContestPlatform.entries.firstOrNull { it.key == parts[0] } ?: return null
+            val slug = parts[1].takeIf { it.matches(Regex("[A-Za-z0-9_-]+")) } ?: return null
+            val start = parts[2].toLongOrNull()?.let { runCatching { Instant.ofEpochSecond(it) }.getOrNull() } ?: return null
+            val minutes = parts[3].toIntOrNull()?.takeIf { it in 1..ReminderKind.CONTESTS.maxMinutes } ?: return null
+            return ContestAlert(platform, slug, start, minutes)
+        }
+    }
+}
+
+internal fun desiredContestAlerts(
+    platform: ContestPlatform,
+    contests: List<Contest>,
+    offsets: List<Int>,
+    now: Instant,
+): Set<ContestAlert> {
+    val horizon = now.plus(Duration.ofDays(3))
+    return contests.asSequence().filter { it.start > now }.flatMap { contest ->
+        val alerts = offsets.map { ContestAlert(platform, contest.id, contest.start, it) }
+        val catchUp = alerts.filter { it.at <= now }.maxByOrNull { it.at }
+        (alerts.filter { it.at > now && it.at <= horizon } + listOfNotNull(catchUp)).asSequence()
+    }.toSet()
+}
+
+@android.annotation.SuppressLint("ApplySharedPref", "UseKtx")
+internal class PlatformReminderScheduler(
+    private val context: Context,
+    private val settings: SettingsStore,
+    private val notifications: NotificationHelper,
+    private val contests: suspend (ContestPlatform) -> List<Contest>,
+) {
+    private val mutex = Mutex()
+    private val refreshMutex = Mutex()
+    private val alarms = context.getSystemService(AlarmManager::class.java)
+    private val work = WorkManager.getInstance(context)
+    private val state = context.getSharedPreferences("platform_reminder_alarms", Context.MODE_PRIVATE)
+
+    suspend fun refresh() = refreshMutex.withLock {
+        if (!state.getBoolean("legacy_work_removed", false)) {
+            for (name in listOf("leetcode_extra_reminder_refresh", "leetcode_extra_reminder_periodic")) {
+                work.cancelUniqueWork(name).await()
+            }
+            for (tag in listOf("contests", ACTIVITY_TAG) + ContestPlatform.entries.map { "contests_${it.key}" }) {
+                work.cancelAllWorkByTag(tag).await()
+            }
+            check(state.edit().putBoolean("legacy_work_removed", true).commit())
+        }
+        for (platform in ContestPlatform.entries) {
+            reconcileContests(platform)
+            val name = "$REFRESH_TAG:${platform.key}"
+            if (offsets(platform).isEmpty()) {
+                work.cancelUniqueWork(name).await()
+                work.cancelUniqueWork("$name:now").await()
+                continue
+            }
+            val input = workDataOf("platform" to platform.key)
+            work.enqueueUniquePeriodicWork(name, ExistingPeriodicWorkPolicy.KEEP,
+                PeriodicWorkRequestBuilder<PlatformReminderRefreshWorker>(1, TimeUnit.HOURS)
+                    .setInitialDelay(1, TimeUnit.HOURS).setConstraints(connected)
+                    .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+                    .setInputData(input).addTag(REFRESH_TAG).build()).await()
+            work.enqueueUniqueWork("$name:now", ExistingWorkPolicy.KEEP,
+                OneTimeWorkRequestBuilder<PlatformReminderRefreshWorker>().setConstraints(connected)
+                    .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+                    .setInputData(input).addTag(REFRESH_TAG).build()).await()
+        }
+        scheduleActivity()
+    }
+
+    private suspend fun offsets(platform: ContestPlatform): List<Int> =
+        if (platform in settings.todayContestPlatforms.first()) settings.contestReminderMinutes(platform).first() else emptyList()
+
+    suspend fun reconcileContests(platform: ContestPlatform) = mutex.withLock {
+        val now = Instant.now()
+        val name = "scheduled_${platform.key}"
+        val offsets = offsets(platform)
+        val desired = desiredContestAlerts(platform, if (offsets.isEmpty()) emptyList() else contests(platform), offsets, now)
+        val previous = state.getStringSet(name, emptySet()).orEmpty().toSet()
+        val wanted = desired.filterNot { delivered(it) }.associateBy(ContestAlert::key)
+        // Journal the union first so an interruption after arming can still be reconciled.
+        check(state.edit().putStringSet(name, previous + wanted.keys).commit())
+        for (key in previous - wanted.keys) {
+            pending(key, PendingIntent.FLAG_NO_CREATE)?.let { alarms.cancel(it); it.cancel() }
+            work.cancelUniqueWork("$DELIVERY_TAG:$key").await()
+        }
+        for ((key, alert) in wanted) {
+            val exactAllowed = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()
+            if (alert.at > now && exactAllowed && armExact(alert)) continue
+            if (alert.at > now) alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, alert.at.toEpochMilli(),
+                checkNotNull(pending(key)))
+            enqueueDelivery(work, alert, Duration.between(now, alert.at).toMillis().coerceAtLeast(0))
+        }
+        check(state.edit().putStringSet(name, wanted.keys).apply {
+            for ((key, value) in state.all) {
+                if (key.startsWith("delivered_") && value is Long && value <= now.epochSecond) remove(key)
+            }
+        }.commit())
+    }
+
+    private fun pending(key: String, flags: Int = PendingIntent.FLAG_UPDATE_CURRENT): PendingIntent? =
+        PendingIntent.getBroadcast(context, 0, Intent(context, ContestReminderReceiver::class.java)
+            .setData(Uri.Builder().scheme("streakguard").authority("contest-reminder").appendPath(key).build()),
+            flags or PendingIntent.FLAG_IMMUTABLE)
+
+    private fun armExact(alert: ContestAlert): Boolean = try {
+        alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, alert.at.toEpochMilli(), checkNotNull(pending(alert.key)))
+        true
+    } catch (_: SecurityException) {
+        false
+    }
+
+    private fun delivered(alert: ContestAlert) = state.contains("delivered_${alert.key}")
+
+    suspend fun deliverContest(alert: ContestAlert): Boolean = mutex.withLock {
+        val now = Instant.now()
+        if (now < alert.at || now >= alert.start || delivered(alert) || alert.minutes !in offsets(alert.platform)) {
+            return@withLock true
+        }
+        val contest = contests(alert.platform).firstOrNull { it.id == alert.slug && it.start == alert.start }
+            ?: return@withLock true
+        val posted = notifications.notifyPlatformReminder(ReminderKind.CONTESTS, contest.title,
+            "Your ${alert.platform.displayName} contest starts soon.", alert.platform.contestUrl(contest.id),
+            settings.hapticsEnabled.first(), alert.platform, contest.id)
+        if (posted) check(state.edit().putLong("delivered_${alert.key}", alert.start.epochSecond).commit())
+        posted
+    }
+
+    private suspend fun scheduleActivity() {
+        val kind = ReminderKind.ACTIVITY
+        val config = settings.dailyReminderConfig.first()
+        val offsets = if (config.eligible && settings.platformRemindersEnabled(kind).first()) {
+            settings.platformReminderMinutes(kind).first()
+        } else emptyList()
+        if (offsets.isEmpty()) {
+            work.cancelAllWorkByTag(ACTIVITY_TAG).await()
             return
         }
-        work.enqueueUniqueWork(REFRESH_WORK, ExistingWorkPolicy.REPLACE,
-            OneTimeWorkRequestBuilder<PlatformReminderRefreshWorker>().build())
-        work.enqueueUniquePeriodicWork(PERIODIC_WORK, ExistingPeriodicWorkPolicy.KEEP,
-            PeriodicWorkRequestBuilder<PlatformReminderRefreshWorker>(6, TimeUnit.HOURS)
-                .setInitialDelay(6, TimeUnit.HOURS).build())
-    }
-
-    internal suspend fun scheduleContests(platform: ContestPlatform, contests: List<Contest>) {
-        if (platform == ContestPlatform.LEETCODE && !settings.enabled(LEETCODE).first()) return
-        if (!settings.contestRemindersEnabled(platform).first()) return
-        val offsets = settings.contestReminderMinutes(platform).first()
-        contests.forEach {
-            enqueue(ReminderKind.CONTESTS, it.start, offsets, it.title, it.id, platform)
+        val now = Instant.now()
+        val reset = ReminderPolicy.reset(TimeUtils.utcToday())
+        for (deadline in listOf(reset, reset.plusSeconds(86_400))) {
+            for (minutes in offsets) {
+                val trigger = deadline.minusSeconds(minutes * 60L)
+                if (trigger <= now) continue
+                val request = OneTimeWorkRequestBuilder<PlatformReminderWorker>()
+                    .setInitialDelay(Duration.between(now, trigger).toMillis(), TimeUnit.MILLISECONDS)
+                    .setConstraints(connected).addTag(ACTIVITY_TAG)
+                    .setInputData(workDataOf("activity_deadline" to deadline.epochSecond, "minutes" to minutes,
+                        "account_revision" to config.account.revision)).build()
+                work.enqueueUniqueWork("$ACTIVITY_TAG:${config.account.revision}:${deadline.epochSecond}:$minutes",
+                    ExistingWorkPolicy.KEEP, request).await()
+            }
         }
     }
 
-    internal fun enqueue(
-        kind: ReminderKind,
-        deadline: Instant,
-        offsets: List<Int>,
-        title: String,
-        slug: String = "",
-        platform: ContestPlatform = ContestPlatform.LEETCODE,
-    ) {
-        val work = WorkManager.getInstance(context)
-        val now = Instant.now()
-        offsets.forEach { minutes ->
-            val trigger = deadline.minusSeconds(minutes * 60L)
-            if (!trigger.isAfter(now)) return@forEach
-            val tag = if (platform == ContestPlatform.LEETCODE) kind.key else contestWorkTag(platform)
-            val request = OneTimeWorkRequestBuilder<PlatformReminderWorker>()
-                .setInitialDelay(trigger.toEpochMilli() - now.toEpochMilli(), TimeUnit.MILLISECONDS)
-                .addTag(tag)
-                .setInputData(workDataOf("kind" to kind.key, "deadline" to deadline.epochSecond,
-                    "minutes" to minutes, "title" to title, "slug" to slug, "platform" to platform.key))
-                .build()
-            val key = listOf(tag, slug, deadline.epochSecond, minutes).joinToString(":")
-            work.enqueueUniqueWork(key, ExistingWorkPolicy.KEEP, request)
+    companion object {
+        internal val diagnosticWorkTags = listOf(DELIVERY_TAG, REFRESH_TAG, ACTIVITY_TAG)
+    }
+}
+
+private suspend fun enqueueDelivery(work: WorkManager, alert: ContestAlert, delayMillis: Long = 0) {
+    val request = OneTimeWorkRequestBuilder<PlatformReminderWorker>()
+        .setInitialDelay(delayMillis, TimeUnit.MILLISECONDS)
+        .setInputData(workDataOf("contest_alert" to alert.key)).addTag(DELIVERY_TAG).build()
+    work.enqueueUniqueWork("$DELIVERY_TAG:${alert.key}", ExistingWorkPolicy.KEEP, request).await()
+}
+
+class ContestReminderReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val alert = ContestAlert.parse(intent.data?.lastPathSegment) ?: return
+        val pending = goAsync()
+        val scheduler = (context.applicationContext as StreakGuardApp).container.platformReminderScheduler
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            try {
+                if (!scheduler.deliverContest(alert)) enqueueDelivery(WorkManager.getInstance(context), alert)
+            } catch (error: Exception) {
+                if (error is CancellationException) throw error
+                Diagnostics.failure("contest_delivery", error)
+            } finally {
+                pending.finish()
+            }
         }
     }
 }
 
 class PlatformReminderRefreshWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
-    override suspend fun doWork(): Result = coroutineScope {
+    override suspend fun doWork(): Result {
+        val platform = ContestPlatform.entries.firstOrNull { it.key == inputData.getString("platform") }
+            ?: return Result.success()
         val container = (applicationContext as StreakGuardApp).container
-        val settings = container.settingsStore
-        val leetCodeEnabled = settings.enabled(LEETCODE).first()
-
-        val activity = ReminderKind.ACTIVITY
-        if (leetCodeEnabled && settings.platformRemindersEnabled(activity).first()) {
-            val offsets = settings.platformReminderMinutes(activity).first()
-            val today = com.streakguard.app.util.TimeUtils.utcToday()
-            val reset = ReminderPolicy.reset(today)
-            container.platformReminderScheduler.enqueue(activity, reset, offsets, "Activity streak reminder")
-            container.platformReminderScheduler.enqueue(activity, reset.plusSeconds(86400), offsets, "Activity streak reminder")
-        }
-
-        val feeds = ContestPlatform.entries.filter { platform ->
-            (platform != ContestPlatform.LEETCODE || leetCodeEnabled) &&
-                settings.contestRemindersEnabled(platform).first() &&
-                settings.contestReminderMinutes(platform).first().isNotEmpty()
-        }.map { platform ->
-            async {
-                val upcoming = container.contestRepository.refresh(platform) ?: return@async false
-                container.platformReminderScheduler.scheduleContests(platform, upcoming)
-                true
-            }
-        }
-        if (feeds.awaitAll().all { it }) Result.success() else Result.retry()
+        if (platform !in container.settingsStore.todayContestPlatforms.first() ||
+            container.settingsStore.contestReminderMinutes(platform).first().isEmpty()) return Result.success()
+        val fetched = container.contestRepository.refresh(platform)
+        return if (fetched == null && runAttemptCount < 3) Result.retry() else Result.success()
     }
 }
 
 class PlatformReminderWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val container = (applicationContext as StreakGuardApp).container
+        val alert = ContestAlert.parse(inputData.getString("contest_alert"))
+        if (alert != null) {
+            val posted = container.platformReminderScheduler.deliverContest(alert)
+            return if (!posted && runAttemptCount < 3 && Instant.now() < alert.start) Result.retry() else Result.success()
+        }
+
+        val deadline = Instant.ofEpochSecond(inputData.getLong("activity_deadline", 0))
+        val minutes = inputData.getInt("minutes", 0)
         val store = container.settingsStore
-        val kind = extraKinds.firstOrNull { it.key == inputData.getString("kind") } ?: return Result.failure()
-        val leadTime = inputData.getInt("minutes", 0)
-        val deadline = Instant.ofEpochSecond(inputData.getLong("deadline", 0))
-        val title = inputData.getString("title") ?: return Result.failure()
-        val platform = inputData.getString("platform")?.let { key -> ContestPlatform.entries.firstOrNull { it.key == key } }
-            ?: ContestPlatform.LEETCODE
-        if (platform != ContestPlatform.LEETCODE) return notifyContest(platform, deadline, leadTime)
-        suspend fun isCurrent(): Boolean =
-            Instant.now().isBefore(deadline) && store.enabled(LEETCODE).first() &&
-                store.platformRemindersEnabled(kind).first() && leadTime in store.platformReminderMinutes(kind).first()
+        val kind = ReminderKind.ACTIVITY
+        val account = store.dailyReminderConfig.first().account
+        suspend fun isCurrent(): Boolean {
+            val config = store.dailyReminderConfig.first()
+            return Instant.now() < deadline && config.eligible && config.account == account &&
+                config.account.revision == inputData.getString("account_revision") &&
+                store.platformRemindersEnabled(kind).first() && minutes in store.platformReminderMinutes(kind).first()
+        }
         if (!isCurrent()) return Result.success()
-
-        val body: String
-        val url: String
-        when (kind) {
-            ReminderKind.ACTIVITY -> {
-                val username = store.username(LEETCODE).first()
-                if (username.isBlank()) return Result.success()
-                val latest = container.leetCodeApi.getRecentSubmissions(username, limit = 1) ?: return Result.retry()
-                if (store.username(LEETCODE).first() != username ||
-                    latest.any { it.timestamp >= deadline.epochSecond - 86400 }) return Result.success()
-                body = "Solve a LeetCode problem before the daily reset to keep your activity streak."
-                url = "https://leetcode.com/problemset/"
-            }
-            ReminderKind.CONTESTS -> {
-                val slug = inputData.getString("slug") ?: return Result.failure()
-                body = "Your LeetCode contest starts soon."
-                url = "https://leetcode.com/contest/" + android.net.Uri.encode(slug) + "/"
-            }
-            ReminderKind.DAILY_POTD -> return Result.failure()
+        val access = store.leetCodeProfileAccess.first()
+        if (access in setOf(ProfileAccess.RESTRICTED, ProfileAccess.NO_SUBMISSIONS, ProfileAccess.NOT_FOUND)) return Result.success()
+        val latest = container.leetCodeApi.getRecentSubmissions(account.username, limit = 1)
+            ?: return if (runAttemptCount < 3) Result.retry() else Result.success()
+        if (latest.any { it.timestamp >= deadline.epochSecond - 86_400 }) return Result.success()
+        val posted = container.checkOrchestrator.updateReminderSettings {
+            !isCurrent() || container.notificationHelper.notifyPlatformReminder(kind, "Activity streak reminder",
+                "Solve a LeetCode problem before the daily reset to keep your activity streak.",
+                "https://leetcode.com/problemset/", store.hapticsEnabled.first())
         }
-        val haptics = store.hapticsEnabled.first()
-        if (isCurrent()) container.notificationHelper.notifyPlatformReminder(kind, title, body, url, haptics)
-        return Result.success()
-    }
-
-    private suspend fun notifyContest(platform: ContestPlatform, deadline: Instant, leadTime: Int): Result {
-        val container = (applicationContext as StreakGuardApp).container
-        val settings = container.settingsStore
-        val slug = inputData.getString("slug") ?: return Result.failure()
-        val contest = container.contestRepository.contests(platform).first()
-            ?.firstOrNull { it.id == slug && it.start == deadline } ?: return Result.success()
-        val haptics = settings.hapticsEnabled.first()
-        if (settings.contestRemindersEnabled(platform).first() &&
-            leadTime in settings.contestReminderMinutes(platform).first() && Instant.now().isBefore(deadline)) {
-            container.notificationHelper.notifyPlatformReminder(
-                ReminderKind.CONTESTS, contest.title, "Your ${platform.displayName} contest starts soon.",
-                platform.contestUrl(contest.id), haptics, platform,
-            )
-        }
+        if (!posted && runAttemptCount < 3) return Result.retry()
         return Result.success()
     }
 }

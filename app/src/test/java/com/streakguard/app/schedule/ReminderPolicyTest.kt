@@ -51,4 +51,14 @@ class ReminderPolicyTest {
         assertNull(ReminderPolicy.nextRing(at("23:50:00"), day, 1))
         assertEquals(60_000L, ReminderPolicy.RING_MILLIS)
     }
+
+    @Test fun blockedNotificationRetriesWithinTheTierWindow() {
+        val day = "2026-12-01"
+        val minutes = listOf(5)
+        val nearReset = java.time.Instant.parse("2026-12-01T23:58:00Z")
+        org.junit.Assert.assertEquals(nearReset.plusSeconds(30),
+            ReminderPolicy.nextPostingRetry(nearReset, day, minutes, 0, 0))
+        org.junit.Assert.assertNull(ReminderPolicy.nextPostingRetry(nearReset, day, minutes, 0, 2))
+        org.junit.Assert.assertNull(ReminderPolicy.nextPostingRetry(nearReset, day, minutes, 0, 3))
+    }
 }
