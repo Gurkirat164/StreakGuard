@@ -117,6 +117,45 @@ class ContestParsersTest {
     }
 
     @Test
+    fun agendaFiltersPlatformsAndGroupsUpcomingStartsByLocalDate() {
+        val now = Instant.parse("2026-11-28T18:00:00Z")
+        val zone = ZoneId.of("Asia/Kolkata")
+        val schedules = mapOf(
+            ContestPlatform.LEETCODE to listOf(
+                contest("later", "2026-11-30T06:00:00Z"),
+                contest("tomorrow", "2026-11-28T18:30:00Z"),
+                contest("second-today", "2026-11-28T18:29:59Z"),
+            ),
+            ContestPlatform.ATCODER to listOf(
+                contest("first-today", "2026-11-28T18:15:00Z"),
+                contest("ends-now", "2026-11-28T17:00:00Z").copy(duration = Duration.ofHours(1)),
+                contest("spans-midnight", "2026-11-27T18:00:00Z").copy(duration = Duration.ofDays(2)),
+            ),
+            ContestPlatform.CODECHEF to listOf(
+                contest("starts-now", "2026-11-28T18:00:00Z").copy(duration = Duration.ofHours(1)),
+            ),
+            ContestPlatform.CODEFORCES to listOf(contest("not-selected", "2026-11-28T18:01:00Z")),
+        )
+        val selected = setOf(ContestPlatform.LEETCODE, ContestPlatform.ATCODER, ContestPlatform.CODECHEF)
+        val agenda = contestAgenda(schedules, selected, now, zone)
+
+        assertEquals(listOf("spans-midnight", "starts-now"), agenda.live.map { it.contest.id })
+        assertEquals(
+            listOf(
+                LocalDate.parse("2026-11-28") to listOf("first-today", "second-today"),
+                LocalDate.parse("2026-11-29") to listOf("tomorrow"),
+                LocalDate.parse("2026-11-30") to listOf("later"),
+            ),
+            agenda.upcoming.map { (day, contests) -> day to contests.map { it.contest.id } },
+        )
+
+        val liveOnly = contestAgenda(schedules, setOf(ContestPlatform.CODECHEF), now, zone)
+        assertEquals(listOf("starts-now"), liveOnly.live.map { it.contest.id })
+        assertTrue(liveOnly.upcoming.isEmpty())
+        assertTrue(contestAgenda(schedules, selected, now.plus(Duration.ofHours(26)), zone).live.isEmpty())
+    }
+
+    @Test
     fun refreshRetainsStartedContestsAndUsesCurrentScheduleForFutureContests() {
         val now = Instant.parse("2026-11-28T15:00:00Z")
         val started = contest("started", "2026-11-28T12:00:00Z").copy(duration = Duration.ofHours(2))

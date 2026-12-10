@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.streakguard.app.platform.contests.ContestPlatform
 import com.streakguard.app.domain.UsernameAccount
@@ -153,6 +154,29 @@ class SettingsStore(private val context: Context) {
     val syncInterval = context.dataStore.data.map { it[intPreferencesKey("sync_interval")] ?: 15 }
     val displayTimezone = context.dataStore.data.map { it[stringPreferencesKey("display_timezone")] ?: "UTC" }
     val use24HourTime = context.dataStore.data.map { it[booleanPreferencesKey("use_24_hour_time")] ?: true }
+    private val contestPlatformFilterKey = stringSetPreferencesKey("contest_platform_filter")
+
+    private fun Preferences.contestFilter(): Set<ContestPlatform> {
+        val keys = this[contestPlatformFilterKey].orEmpty()
+        return ContestPlatform.entries.filterTo(mutableSetOf()) { it.key in keys }
+    }
+
+    // An empty filter means All platforms. This preference only applies to the Contests tab.
+    internal val contestPlatformFilter = context.dataStore.data.map { it.contestFilter() }.distinctUntilChanged()
+
+    internal suspend fun selectContestFilter(platform: ContestPlatform?) {
+        context.dataStore.edit { prefs ->
+            val selected = prefs.contestFilter()
+            val updated = when {
+                platform == null -> emptySet()
+                platform in selected -> selected - platform
+                else -> selected + platform
+            }
+            if (updated.isEmpty()) prefs.remove(contestPlatformFilterKey)
+            else prefs[contestPlatformFilterKey] = updated.mapTo(mutableSetOf()) { it.key }
+        }
+    }
+
     val alarmsEnabled = context.dataStore.data.map { it[booleanPreferencesKey("alarms_enabled")] ?: false }
     val batteryPromptsSuppressed = context.dataStore.data.map {
         it[booleanPreferencesKey("battery_prompts_suppressed")] ?: false

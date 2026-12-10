@@ -21,6 +21,26 @@ import org.json.JSONObject
 internal enum class ContestFeedStatus { LOADING, READY, UNAVAILABLE }
 
 internal data class ScheduledContest(val platform: ContestPlatform, val contest: Contest)
+internal data class ContestAgenda(val live: List<ScheduledContest>, val upcoming: Map<LocalDate, List<ScheduledContest>>)
+
+private val byStartTime = compareBy<ScheduledContest>({ it.contest.start }, { it.platform.ordinal }, { it.contest.id })
+
+private fun Map<ContestPlatform, List<Contest>?>.selectedContests(platforms: Set<ContestPlatform>) = asSequence()
+    .filter { (platform, _) -> platform in platforms }
+    .flatMap { (platform, contests) -> contests.orEmpty().asSequence().map { ScheduledContest(platform, it) } }
+
+internal fun contestAgenda(
+    schedules: Map<ContestPlatform, List<Contest>?>,
+    selectedPlatforms: Set<ContestPlatform>,
+    now: Instant,
+    zone: ZoneId,
+): ContestAgenda {
+    val (live, upcoming) = schedules.selectedContests(selectedPlatforms)
+        .filter { it.contest.start > now || it.contest.isInProgress(now) }
+        .sortedWith(byStartTime)
+        .partition { it.contest.start <= now }
+    return ContestAgenda(live, upcoming.groupBy { it.contest.start.atZone(zone).toLocalDate() })
+}
 
 internal fun contestsStartingOn(
     schedules: Map<ContestPlatform, List<Contest>?>,
@@ -30,14 +50,9 @@ internal fun contestsStartingOn(
 ): List<ScheduledContest> {
     val start = day.atStartOfDay(zone).toInstant()
     val end = day.plusDays(1).atStartOfDay(zone).toInstant()
-    return schedules.asSequence()
-        .filter { (platform, _) -> platform in enabledPlatforms }
-        .flatMap { (platform, contests) ->
-            contests.orEmpty().asSequence()
-                .filter { it.start >= start && it.start < end }
-                .map { ScheduledContest(platform, it) }
-        }
-        .sortedWith(compareBy({ it.contest.start }, { it.platform.ordinal }, { it.contest.id }))
+    return schedules.selectedContests(enabledPlatforms)
+        .filter { it.contest.start >= start && it.contest.start < end }
+        .sortedWith(byStartTime)
         .toList()
 }
 
@@ -81,19 +96,21 @@ internal class ContestRepository(private val api: ContestApi, private val settin
             val now = Instant.now()
             val snapshot = settings.contestCacheSnapshot(platform).first()
             val cached = decode(snapshot.content)
+            val previousStatus = status.value[platform]
             val lastAttempt = synchronized(lastAttempts) { lastAttempts[platform] }
             // Codeforces limits calls to one per two seconds.
             if (lastAttempt != null && now.isBefore(lastAttempt.plusSeconds(2))) {
-                return@withLock cached?.contests?.takeIf { status.value[platform] == ContestFeedStatus.READY }
+                return@withLock cached?.contests?.takeIf { previousStatus == ContestFeedStatus.READY }
             }
-            if (!force && cached != null && now.isBefore(cached.fetchedAt.plusSeconds(900))) {
+            if (!force && previousStatus != ContestFeedStatus.UNAVAILABLE &&
+                cached != null && now.isBefore(cached.fetchedAt.plusSeconds(900))) {
                 setStatus(platform, ContestFeedStatus.READY)
                 if (!reconcile(platform)) return@withLock null
                 return@withLock cached.contests
             }
             synchronized(lastAttempts) { lastAttempts[platform] = now }
-            val previousStatus = status.value[platform]
-            setStatus(platform, ContestFeedStatus.LOADING)
+            // Keep cached entries marked as saved until the provider recovers.
+            if (previousStatus != ContestFeedStatus.UNAVAILABLE) setStatus(platform, ContestFeedStatus.LOADING)
             try {
                 val fresh = api.schedule(platform)
                 if (fresh == null) {

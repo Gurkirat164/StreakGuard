@@ -12,11 +12,23 @@
     <string name="contests_title">Contests</string>
     <string name="contest_local_time">Local time</string>
     <string name="contest_refresh">Refresh contests</string>
-    <string name="contest_saved_schedule">Showing saved schedule</string>
+    <string name="contest_all_platforms">All platforms</string>
+    <string name="contest_live_now">Live now</string>
+    <string name="contest_started_at">Started %1$s</string>
+    <string name="contest_today">Today</string>
+    <string name="contest_tomorrow">Tomorrow</string>
+    <string name="contest_upcoming">Upcoming</string>
+    <string name="contest_provider_unavailable">%1$s feed unavailable</string>
+    <string name="contest_saved_schedule">Showing the last saved schedule.</string>
+    <string name="contest_saved">Saved</string>
     <string name="contest_feed_unavailable">Some contest schedules could not be refreshed.</string>
-    <string name="contest_load_failed">Couldn’t load contests.</string>
     <string name="contest_loading">Loading contests…</string>
-    <string name="contest_none_scheduled">No contests scheduled.</string>
+    <string name="contest_no_upcoming">No upcoming contests</string>
+    <string name="contest_no_upcoming_platform">No upcoming %1$s contests</string>
+    <string name="contest_no_upcoming_selected">No upcoming contests for selected platforms</string>
+    <string name="contest_upcoming_unavailable">Upcoming contests unavailable</string>
+    <string name="contest_show_all">Show all</string>
+    <string name="contest_filter_save_failed">Couldn’t save platform filters. Try again.</string>
     <string name="contest_none_today">No contests scheduled today.</string>
     <string name="contest_open_failed">No browser available to open the contest.</string>
 </resources>
