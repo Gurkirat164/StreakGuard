@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/contest_widget_heading"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:accessibilityHeading="true"
+    android:fontFamily="@font/jetbrains_mono_medium"
+    android:includeFontPadding="false"
+    android:letterSpacing="0.09"
+    android:paddingStart="2dp"
+    android:paddingTop="5dp"
+    android:paddingEnd="2dp"
+    android:paddingBottom="7dp"
+    android:textAllCaps="true"
+    android:textColor="#ADB7CA"
+    android:textSize="10sp" />

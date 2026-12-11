@@ -31,4 +31,9 @@
     <string name="contest_filter_save_failed">Couldn’t save platform filters. Try again.</string>
     <string name="contest_none_today">No contests scheduled today.</string>
     <string name="contest_open_failed">No browser available to open the contest.</string>
+    <string name="contest_widget_name">StreakGuard Contests</string>
+    <string name="contest_widget_description">Browse live and upcoming coding contests from your home screen.</string>
+    <string name="contest_widget_up_next">Up next</string>
+    <string name="contest_widget_ends_at">Ends at</string>
+    <string name="contest_widget_open_contests">Open StreakGuard Contests</string>
 </resources>

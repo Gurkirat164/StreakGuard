@@ -1,6 +1,7 @@
 package com.streakguard.app.ui
 
 import android.animation.ObjectAnimator
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.activity.ComponentActivity
@@ -23,15 +24,19 @@ import com.streakguard.app.ui.home.HomeViewModel
 import com.streakguard.app.ui.permissions.StartupPermissions
 import com.streakguard.app.ui.splash.StaticSplashScreen
 import com.streakguard.app.ui.theme.StreakGuardTheme
+import com.streakguard.app.widget.ContestWidgetProvider
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import androidx.lifecycle.ViewModelProvider
 
 class MainActivity : ComponentActivity() {
+    private var openContestsFromWidget by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+        openContestsFromWidget = savedInstanceState?.getBoolean(STATE_OPEN_CONTESTS)
+            ?: (intent.action == ContestWidgetProvider.ACTION_OPEN_CONTESTS)
         splashScreen.setOnExitAnimationListener { splash ->
             ObjectAnimator.ofFloat(splash.view, View.ALPHA, 0f).apply {
                 duration = ControlMotionMillis.toLong()
@@ -83,7 +88,7 @@ class MainActivity : ComponentActivity() {
                     com.streakguard.app.ui.battery.BatteryReliabilityHost(
                         store = container.settingsStore, ready = permissionsNeeded == false,
                     ) {
-                        StreakGuardNav(container)
+                        StreakGuardNav(container, openContestsFromWidget) { openContestsFromWidget = false }
                         if (permissionsNeeded == true) {
                             StartupPermissions(
                                 container = container,
@@ -95,6 +100,16 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.action == ContestWidgetProvider.ACTION_OPEN_CONTESTS) openContestsFromWidget = true
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean(STATE_OPEN_CONTESTS, openContestsFromWidget)
+        super.onSaveInstanceState(outState)
+    }
+
     override fun onStart() {
         super.onStart()
         val container = (application as StreakGuardApp).container
@@ -115,5 +130,9 @@ class MainActivity : ComponentActivity() {
                     diagnostics.permissionFields() + mapOf("reason" to "app_background"))
             }.onFailure { com.streakguard.app.diagnostics.Diagnostics.failure("background_snapshot", it) }
         }
+    }
+
+    companion object {
+        private const val STATE_OPEN_CONTESTS = "open_contests_from_widget"
     }
 }

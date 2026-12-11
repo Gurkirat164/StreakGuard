@@ -21,6 +21,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -70,7 +71,7 @@ private fun screenOrder(route: String?): Int = Tabs.indexOfFirst { it.route == r
     .takeIf { it >= 0 } ?: Tabs.size
 
 @Composable
-fun StreakGuardNav(container: AppContainer) {
+fun StreakGuardNav(container: AppContainer, openContestsFromWidget: Boolean, onWidgetRouteOpened: () -> Unit) {
     val navController = rememberNavController()
     val platforms: PlatformsViewModel = viewModel(factory = remember(container) { PlatformsViewModel.Factory(container) })
     val backStack by navController.currentBackStackEntryAsState()
@@ -94,6 +95,12 @@ fun StreakGuardNav(container: AppContainer) {
     fun openReminder(kind: ReminderKind) {
         platforms.dismissError()
         navController.navigate("reminders/" + kind.key) { launchSingleTop = true }
+    }
+    LaunchedEffect(openContestsFromWidget) {
+        if (openContestsFromWidget) {
+            openTab("contests")
+            onWidgetRouteOpened()
+        }
     }
     Scaffold(
         containerColor = AppBackground,

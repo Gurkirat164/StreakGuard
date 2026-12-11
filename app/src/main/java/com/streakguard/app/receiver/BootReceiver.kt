@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.streakguard.app.StreakGuardApp
+import com.streakguard.app.widget.ContestWidgetProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -20,6 +21,9 @@ class BootReceiver : BroadcastReceiver() {
         if (intent.action !in listOf(Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_TIME_CHANGED,
                 Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_MY_PACKAGE_REPLACED,
             android.app.AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED)) return
+        if (intent.action != android.app.AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED) {
+            ContestWidgetProvider.refresh(context)
+        }
         com.streakguard.app.diagnostics.Diagnostics.critical(com.streakguard.app.diagnostics.DiagnosticEvent.SYSTEM_EVENT,
             "kind" to intent.action)
         val pending = goAsync()

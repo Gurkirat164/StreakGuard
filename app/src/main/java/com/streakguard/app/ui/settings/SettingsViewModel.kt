@@ -10,6 +10,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.streakguard.app.di.AppContainer
 import com.streakguard.app.schedule.ReminderSchedule
+import com.streakguard.app.widget.ContestWidgetProvider
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
@@ -148,7 +149,9 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         container.settingsStore.setHapticsEnabled(value); hapticsEnabled = value
     }
     fun setTimeFormat(value: Boolean) = edit {
-        container.settingsStore.setUse24HourTime(value); use24HourTime = value
+        container.settingsStore.setUse24HourTime(value)
+        use24HourTime = value
+        ContestWidgetProvider.refreshDisplay(container.appContext())
     }
     fun setAlarms(value: Boolean) = edit {
         if (value && !com.streakguard.app.notify.AlarmFeature.ENABLED) return@edit
