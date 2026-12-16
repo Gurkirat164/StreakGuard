@@ -9,7 +9,6 @@ import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.widget.RemoteViewsService
 import android.widget.Toast
@@ -72,7 +71,7 @@ class ContestWidgetLinkActivity : Activity() {
         val id = intent.getStringExtra(EXTRA_CONTEST_ID)
         if (platform != null && !id.isNullOrBlank()) {
             try {
-                startActivity(Intent(Intent.ACTION_VIEW, platform.contestUrl(Uri.encode(id)).toUri()))
+                startActivity(Intent(Intent.ACTION_VIEW, platform.contestUrl(id).toUri()))
             } catch (_: ActivityNotFoundException) {
                 Toast.makeText(this, R.string.contest_open_failed, Toast.LENGTH_SHORT).show()
             }

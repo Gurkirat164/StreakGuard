@@ -12,13 +12,11 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.streakguard.app.StreakGuardApp
-import com.streakguard.app.diagnostics.Diagnostics
 import com.streakguard.app.widget.ContestWidgetProvider
 import com.streakguard.app.widget.contestWidgetSchedule
 import com.streakguard.app.widget.publish
 import com.streakguard.app.widget.widgetContestPlatforms
 import java.util.concurrent.TimeUnit
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -32,15 +30,7 @@ class ContestWidgetWorker(context: Context, params: WorkerParameters) : Coroutin
         if (inputData.getBoolean(FETCH, false)) {
             coroutineScope {
                 widgetContestPlatforms.forEach { platform ->
-                    launch {
-                        try {
-                            container.contestRepository.refresh(platform)
-                        } catch (error: CancellationException) {
-                            throw error
-                        } catch (error: Exception) {
-                            Diagnostics.failure("contest_widget_feed", error)
-                        }
-                    }
+                    launch { container.contestRepository.refresh(platform) }
                 }
             }
         }
@@ -66,14 +56,17 @@ class ContestWidgetWorker(context: Context, params: WorkerParameters) : Coroutin
 
         internal fun start(context: Context) {
             val work = WorkManager.getInstance(context)
+            val online = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+            // Draw the saved schedule now; fetches wait for a connection instead of reporting feeds as unavailable.
             refreshDisplay(context, initial = true)
             work.enqueueUniquePeriodicWork(PERIODIC_WORK, ExistingPeriodicWorkPolicy.KEEP,
                 PeriodicWorkRequestBuilder<ContestWidgetWorker>(30, TimeUnit.MINUTES)
                     .setInitialDelay(30, TimeUnit.MINUTES)
-                    .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                    .setConstraints(online)
                     .setInputData(workDataOf(FETCH to true)).build())
             work.enqueueUniqueWork(FIRST_LOAD_WORK, ExistingWorkPolicy.KEEP,
                 OneTimeWorkRequestBuilder<ContestWidgetWorker>()
+                    .setConstraints(online)
                     .setInputData(workDataOf(FETCH to true)).build())
         }
 

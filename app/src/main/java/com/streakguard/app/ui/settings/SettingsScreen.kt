@@ -81,6 +81,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlin.math.roundToInt
+import com.streakguard.app.util.runSuspendCatching
 
 private const val PRIVACY_POLICY_URL = "https://gurkirat164.github.io/StreakGuard/Policies/"
 // Settings V2 palette and typography from the approved Figma design.
@@ -166,7 +167,7 @@ fun SettingsScreen(
                     container.diagnostics.permissionFields())
                 notifGranted = container.notificationHelper.notificationsEnabled()
                 exactGranted = container.alarmScheduler.isExactAlarmAllowed()
-                scope.launch { runCatching { container.alarmScheduler.rescheduleFromSettings() } }
+                scope.launch { runSuspendCatching { container.alarmScheduler.rescheduleFromSettings() } }
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)

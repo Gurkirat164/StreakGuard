@@ -16,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import com.streakguard.app.di.AppContainer
 import com.streakguard.app.diagnostics.Diagnostics
+import com.streakguard.app.util.runSuspendCatching
 
 private enum class PermissionStep { NOTIFICATIONS, EXACT_ALARMS, COMPLETE }
 
@@ -66,8 +67,8 @@ internal fun StartupPermissions(container: AppContainer, onDone: () -> Unit) {
             }
             PermissionStep.COMPLETE -> {
                 container.settingsStore.setPermissionSetupComplete(true)
-                runCatching { container.alarmScheduler.rescheduleFromSettings() }
-                runCatching { container.alarmScheduler.scheduleMidnightRefresh() }
+                runSuspendCatching { container.alarmScheduler.rescheduleFromSettings() }
+                runSuspendCatching { container.alarmScheduler.scheduleMidnightRefresh() }
                 onDone()
             }
         }

@@ -112,7 +112,7 @@ internal suspend fun AppContainer.contestWidgetSchedule(loading: Boolean = false
 internal fun ContestWidgetRow.views(context: Context): RemoteViews = when (this) {
     is ContestWidgetRow.Heading -> RemoteViews(context.packageName, R.layout.contest_widget_heading).apply {
         setTextViewText(R.id.contest_widget_heading, context.getText(label))
-        if (live) setTextColor(R.id.contest_widget_heading, 0xFFFFAD8D.toInt())
+        if (live) setTextColor(R.id.contest_widget_heading, context.getColor(R.color.contest_widget_live_heading))
     }
     is ContestWidgetRow.Entry -> RemoteViews(context.packageName, R.layout.contest_widget_item).apply {
         val platform = contest.platform
@@ -122,15 +122,15 @@ internal fun ContestWidgetRow.views(context: Context): RemoteViews = when (this)
         setTextViewText(R.id.contest_widget_item_time, time)
         setImageViewResource(R.id.contest_widget_platform_icon, platform.icon)
         val tint = when (platform) {
-            ContestPlatform.ATCODER -> 0xFF80D4C2
-            ContestPlatform.CODEFORCES -> 0xFF83B4FF
-            ContestPlatform.LEETCODE -> 0xFFFFAD6F
-            ContestPlatform.CODECHEF -> 0xFFC9AAF3
+            ContestPlatform.ATCODER -> R.color.contest_widget_tint_atcoder
+            ContestPlatform.CODEFORCES -> R.color.contest_widget_tint_codeforces
+            ContestPlatform.LEETCODE -> R.color.contest_widget_tint_leetcode
+            ContestPlatform.CODECHEF -> R.color.contest_widget_tint_codechef
         }
-        setInt(R.id.contest_widget_platform_icon, "setColorFilter", tint.toInt())
+        setInt(R.id.contest_widget_platform_icon, "setColorFilter", context.getColor(tint))
         if (live) {
             setInt(R.id.contest_widget_item_card, "setBackgroundResource", R.drawable.contest_widget_live_row)
-            setTextColor(R.id.contest_widget_item_time, 0xFFFFAC8E.toInt())
+            setTextColor(R.id.contest_widget_item_time, context.getColor(R.color.contest_widget_live_time))
         }
         setOnClickFillInIntent(R.id.contest_widget_item, Intent().apply {
             putExtra(ContestWidgetLinkActivity.EXTRA_PLATFORM, platform.key)

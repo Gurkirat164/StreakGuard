@@ -91,7 +91,21 @@ internal class ContestRepository(private val api: ContestApi, private val settin
         if (platforms.isEmpty()) flowOf(emptyMap())
         else combine(platforms.map { platform -> contests(platform).map { platform to it } }) { it.toMap() }
 
-    suspend fun refresh(platform: ContestPlatform, force: Boolean = false): List<Contest>? =
+    /**
+     * Fetches [platform]'s schedule when the cache is stale. Storage and parsing failures are logged and
+     * reported as an unavailable feed, so callers only need to handle cancellation.
+     */
+    suspend fun refresh(platform: ContestPlatform, force: Boolean = false): List<Contest>? = try {
+        refreshLocked(platform, force)
+    } catch (error: CancellationException) {
+        throw error
+    } catch (error: Exception) {
+        com.streakguard.app.diagnostics.Diagnostics.failure("contest_refresh", error)
+        setStatus(platform, ContestFeedStatus.UNAVAILABLE)
+        null
+    }
+
+    private suspend fun refreshLocked(platform: ContestPlatform, force: Boolean): List<Contest>? =
         locks.getValue(platform).withLock {
             val now = Instant.now()
             val snapshot = settings.contestCacheSnapshot(platform).first()

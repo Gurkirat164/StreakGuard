@@ -1,5 +1,6 @@
 package com.streakguard.app.platform.contests
 
+import android.net.Uri
 import android.text.Html
 import android.os.SystemClock
 import com.streakguard.app.diagnostics.DiagnosticEvent
@@ -27,7 +28,8 @@ enum class ContestPlatform(val key: String, val displayName: String, private val
     CODEFORCES("codeforces", "Codeforces", "https://codeforces.com/contest/"),
     CODECHEF("codechef", "CodeChef", "https://www.codechef.com/");
 
-    fun contestUrl(id: String): String = contestBase + id
+    /** Provider IDs come from network feeds, so they are encoded as a single path segment. */
+    fun contestUrl(id: String): String = contestBase + Uri.encode(id)
 }
 
 data class Contest(val id: String, val title: String, val start: Instant, val duration: Duration?)

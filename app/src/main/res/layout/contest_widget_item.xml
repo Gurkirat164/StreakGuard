@@ -42,7 +42,7 @@
                 android:fontFamily="@font/settings_geist_bold"
                 android:includeFontPadding="false"
                 android:maxLines="2"
-                android:textColor="#F5F2F5"
+                android:textColor="@color/contest_widget_item_title"
                 android:textSize="14sp" />
 
             <TextView
@@ -53,7 +53,7 @@
                 android:fontFamily="@font/geist_regular"
                 android:includeFontPadding="false"
                 android:maxLines="1"
-                android:textColor="#ADB7CA"
+                android:textColor="@color/contest_widget_muted"
                 android:textSize="11sp" />
         </LinearLayout>
 
@@ -68,7 +68,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/jetbrains_mono_regular"
                 android:includeFontPadding="false"
-                android:textColor="#ADB7CA"
+                android:textColor="@color/contest_widget_muted"
                 android:textSize="10sp" />
 
             <TextView
@@ -77,7 +77,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/jetbrains_mono_medium"
                 android:includeFontPadding="false"
-                android:textColor="#EBEEF6"
+                android:textColor="@color/contest_widget_time"
                 android:textSize="11sp" />
         </LinearLayout>
 

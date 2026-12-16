@@ -12,6 +12,7 @@ import com.streakguard.app.platform.contests.ContestRepository
 import com.streakguard.app.platform.leetcode.LeetCodeApi
 import com.streakguard.app.platform.leetcode.LeetCodePlatform
 import com.streakguard.app.schedule.AlarmScheduler
+import com.streakguard.app.widget.ContestWidgetProvider
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.first
 
@@ -37,6 +38,8 @@ class AppContainer(context: Context,
 
     val leetCodeApi: LeetCodeApi by lazy { LeetCodeApi(okHttpClient) }
     internal val contestRepository by lazy { ContestRepository(ContestApi(okHttpClient, leetCodeApi), settingsStore) { platform ->
+        // Redraw placed widgets from the updated cache, whichever screen or worker fetched it.
+        ContestWidgetProvider.refreshDisplay(appContext)
         platformReminderScheduler.reconcileContests(platform)
     } }
 

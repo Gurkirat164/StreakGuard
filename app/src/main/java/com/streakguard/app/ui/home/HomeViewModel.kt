@@ -16,6 +16,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.CancellationException
 import androidx.compose.runtime.snapshotFlow
+import com.streakguard.app.util.runSuspendCatching
 
 data class PlatformUiState(
     val platformId: String,
@@ -100,15 +101,15 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
         val todayUtc = TimeUtils.utcToday()
         var latestEpoch: Long? = null
         platforms = container.platformRegistry.platforms.map { platform ->
-            val username = runCatching { container.settingsStore.username(platform.id).first() }
+            val username = runSuspendCatching { container.settingsStore.username(platform.id).first() }
                 .getOrDefault("")
             val matchesUsername = !container.settingsStore.historyResetPending.first() &&
                 container.settingsStore.checkedUsername(platform.id).first() == username
-            val cached = runCatching {
+            val cached = runSuspendCatching {
                 container.database.checkLogDao().getForDate(platform.id, todayUtc)
             }.getOrNull().takeIf { matchesUsername }
             // Streak stays cached until a newer value arrives.
-            val latest = runCatching {
+            val latest = runSuspendCatching {
                 container.database.checkLogDao().getLatest(platform.id)
             }.getOrNull().takeIf { matchesUsername }
             cached?.checkedAtEpoch?.let { epoch ->

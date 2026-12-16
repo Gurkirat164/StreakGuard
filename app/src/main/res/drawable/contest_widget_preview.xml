@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Picker preview for Android 8–11, which cannot render previewLayout. Mirrors contest_widget.xml. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="250dp"
+    android:height="180dp"
+    android:viewportWidth="250"
+    android:viewportHeight="180">
+    <!-- Surface -->
+    <path android:fillColor="@color/contest_widget_surface_center"
+        android:strokeColor="@color/contest_widget_surface_outline" android:strokeWidth="1"
+        android:pathData="M28,0.5H222A27.5,27.5 0 0 1 249.5,28V152A27.5,27.5 0 0 1 222,179.5H28A27.5,27.5 0 0 1 0.5,152V28A27.5,27.5 0 0 1 28,0.5Z" />
+    <!-- Header icon tile, title and subtitle -->
+    <path android:fillColor="@color/contest_widget_live_row"
+        android:pathData="M28,15H46A12,12 0 0 1 58,27V45A12,12 0 0 1 46,57H28A12,12 0 0 1 16,45V27A12,12 0 0 1 28,15Z" />
+    <path android:fillColor="@color/contest_widget_live_accent"
+        android:pathData="M31,30H43V42H31Z" />
+    <path android:fillColor="@color/contest_widget_title"
+        android:pathData="M73,24H143A4,4 0 0 1 143,32H73A4,4 0 0 1 73,24Z" />
+    <path android:fillColor="@color/contest_widget_muted"
+        android:pathData="M73,40H113A3,3 0 0 1 113,46H73A3,3 0 0 1 73,40Z" />
+    <!-- Divider -->
+    <path android:fillColor="@color/contest_widget_divider" android:pathData="M16,68H234V69H16Z" />
+    <!-- Three contest rows -->
+    <path android:fillColor="@color/contest_widget_live_row"
+        android:pathData="M28,78H222A12,12 0 0 1 234,90V102A12,12 0 0 1 222,114H28A12,12 0 0 1 16,102V90A12,12 0 0 1 28,78Z" />
+    <path android:fillColor="@color/contest_widget_row"
+        android:pathData="M28,120H222A12,12 0 0 1 234,132V144A12,12 0 0 1 222,156H28A12,12 0 0 1 16,144V132A12,12 0 0 1 28,120Z" />
+    <path android:fillColor="@color/contest_widget_title"
+        android:pathData="M30,89H150A3,3 0 0 1 150,95H30A3,3 0 0 1 30,89Z M30,131H130A3,3 0 0 1 130,137H30A3,3 0 0 1 30,131Z" />
+    <path android:fillColor="@color/contest_widget_muted"
+        android:pathData="M30,101H80A2.5,2.5 0 0 1 80,106H30A2.5,2.5 0 0 1 30,101Z M30,143H80A2.5,2.5 0 0 1 80,148H30A2.5,2.5 0 0 1 30,143Z" />
+    <path android:fillColor="@color/contest_widget_live_time"
+        android:pathData="M190,101H220A2.5,2.5 0 0 1 220,106H190A2.5,2.5 0 0 1 190,101Z" />
+    <path android:fillColor="@color/contest_widget_muted"
+        android:pathData="M190,143H220A2.5,2.5 0 0 1 220,148H190A2.5,2.5 0 0 1 190,143Z" />
+</vector>

@@ -5,11 +5,16 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.streakguard.app.di.AppContainer
 import com.streakguard.app.platform.contests.ContestPlatform
+import com.streakguard.app.platform.contests.Contest
 import java.io.IOException
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -23,19 +28,26 @@ internal class ContestsViewModel(container: AppContainer) : ViewModel() {
     private val settings = container.settingsStore
     private val mutableRefreshing = MutableStateFlow(false)
 
+    private val filterSaveFailures = Channel<Unit>(Channel.CONFLATED)
+
     val refreshing = mutableRefreshing.asStateFlow()
     val statuses = repository.status
-    val schedules = repository.schedules(allContestPlatforms)
+    // Shared so a configuration change keeps the last schedule instead of starting from an empty map.
+    val schedules: StateFlow<Map<ContestPlatform, List<Contest>?>> = repository.schedules(allContestPlatforms)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
     val use24Hour = settings.use24HourTime
     val filters = settings.contestPlatformFilter
         .stateIn(viewModelScope, SharingStarted.Lazily, null as Set<ContestPlatform>?)
 
-    fun selectFilter(platform: ContestPlatform?, onSaveFailed: () -> Unit) {
+    /** One event per failed filter save, collected by the screen while it is shown. */
+    val filterSaveFailed: Flow<Unit> = filterSaveFailures.receiveAsFlow()
+
+    fun selectFilter(platform: ContestPlatform?) {
         viewModelScope.launch {
             try {
                 settings.selectContestFilter(platform)
             } catch (_: IOException) {
-                onSaveFailed()
+                filterSaveFailures.trySend(Unit)
             }
         }
     }

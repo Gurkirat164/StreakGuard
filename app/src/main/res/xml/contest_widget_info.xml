@@ -6,6 +6,7 @@
     android:minHeight="180dp"
     android:minResizeWidth="240dp"
     android:minResizeHeight="156dp"
+    android:previewImage="@drawable/contest_widget_preview"
     android:previewLayout="@layout/contest_widget"
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="4"

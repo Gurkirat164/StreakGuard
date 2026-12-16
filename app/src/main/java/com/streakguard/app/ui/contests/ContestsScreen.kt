@@ -98,7 +98,7 @@ import kotlinx.coroutines.delay
 internal fun ContestsScreen(container: AppContainer) {
     val model: ContestsViewModel = viewModel(factory = remember(container) { ContestsViewModel.Factory(container) })
     val statuses by model.statuses.collectAsStateWithLifecycle()
-    val schedules by model.schedules.collectAsStateWithLifecycle(initialValue = emptyMap())
+    val schedules by model.schedules.collectAsStateWithLifecycle()
     val use24Hour by model.use24Hour.collectAsStateWithLifecycle(initialValue = true)
     val filters by model.filters.collectAsStateWithLifecycle()
     val refreshing by model.refreshing.collectAsStateWithLifecycle()
@@ -122,11 +122,15 @@ internal fun ContestsScreen(container: AppContainer) {
     val openContest = rememberOpenContest()
     val context = LocalContext.current
     val saveError = stringResource(R.string.contest_filter_save_failed)
-    fun selectFilter(platform: ContestPlatform?) {
-        model.selectFilter(platform) { Toast.makeText(context, saveError, Toast.LENGTH_SHORT).show() }
-    }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    fun selectFilter(platform: ContestPlatform?) = model.selectFilter(platform)
 
     LaunchedEffect(model, today) { model.refresh(force = false) }
+    LaunchedEffect(model, lifecycle, context, saveError) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            model.filterSaveFailed.collect { Toast.makeText(context, saveError, Toast.LENGTH_SHORT).show() }
+        }
+    }
 
     LazyColumn(
         Modifier.fillMaxSize().background(AppBackground),
@@ -205,7 +209,7 @@ private fun ContestsHeader(refreshing: Boolean, onRefresh: () -> Unit) {
         IconButton(onClick = onRefresh, enabled = !refreshing, interactionSource = interactions) {
             Box(
                 Modifier.size(34.dp).pressScale(interactions)
-                    .background(Color(0xFF1F293B), ContestRowShape),
+                    .background(RefreshButtonSurface, ContestRowShape),
                 contentAlignment = Alignment.Center,
             ) {
                 if (refreshing) {
@@ -245,9 +249,9 @@ private fun PlatformFilterChip(
     onSelect: () -> Unit,
 ) {
     val interactions = remember { MutableInteractionSource() }
-    val textColor = if (selected) Color(0xFFFFD0BF) else TextPrimary
-    val surface = if (selected) Color(0xFF402A2D) else Color(0xFF171F30)
-    val outline = if (selected) Color(0xFFA65E4A) else ContestRowOutline
+    val textColor = if (selected) FilterSelectedText else TextPrimary
+    val surface = if (selected) FilterSelectedSurface else FilterSurface
+    val outline = if (selected) FilterSelectedOutline else ContestRowOutline
     Box(
         Modifier.heightIn(min = 48.dp).toggleable(
             value = selected, interactionSource = interactions, indication = null, enabled = enabled,
@@ -266,7 +270,7 @@ private fun PlatformFilterChip(
             if (selected) {
                 Icon(Icons.Filled.Check, null, Modifier.size(15.dp), tint = textColor)
             } else if (platform != null) {
-                Icon(painterResource(platform.icon), null, Modifier.size(15.dp), tint = Color(0xFFC0A09D))
+                Icon(painterResource(platform.icon), null, Modifier.size(15.dp), tint = FilterIconTint)
             }
             Text(label, color = textColor, fontSize = 12.sp, fontWeight = FontWeight.Medium)
         }
@@ -341,7 +345,7 @@ private fun ContestRow(
                     if (saved) {
                         ContestLabel(
                             stringResource(R.string.contest_saved), ContestTimeAccent,
-                            Modifier.background(Color(0xFF383040), RoundedCornerShape(5.dp)).padding(horizontal = 5.dp),
+                            Modifier.background(SavedBadgeSurface, RoundedCornerShape(5.dp)).padding(horizontal = 5.dp),
                         )
                     }
                 }
@@ -369,7 +373,7 @@ private fun ContestLabel(text: String, color: Color, modifier: Modifier = Modifi
 private fun FeedUnavailable(platform: ContestPlatform, showingSaved: Boolean) {
     Row(
         Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp)
-            .background(Color(0xFF28232D), ContestRowShape).border(1.dp, ContestWarmOutline, ContestRowShape)
+            .background(UnavailableSurface, ContestRowShape).border(1.dp, ContestWarmOutline, ContestRowShape)
             .padding(11.dp).semantics { liveRegion = LiveRegionMode.Polite },
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -481,3 +485,11 @@ private val ContestWarmOutline = Color(0xFF5A4449)
 private val NextContestBackground = Brush.horizontalGradient(listOf(Color(0xFF352832), Color(0xFF232534)))
 private val ContestTimeAccent = Color(0xFFFFC27C)
 private val LiveAccent = Color(0xFF57DBA9)
+private val RefreshButtonSurface = Color(0xFF1F293B)
+private val FilterSurface = Color(0xFF171F30)
+private val FilterSelectedSurface = Color(0xFF402A2D)
+private val FilterSelectedOutline = Color(0xFFA65E4A)
+private val FilterSelectedText = Color(0xFFFFD0BF)
+private val FilterIconTint = Color(0xFFC0A09D)
+private val SavedBadgeSurface = Color(0xFF383040)
+private val UnavailableSurface = Color(0xFF28232D)

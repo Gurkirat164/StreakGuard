@@ -28,6 +28,7 @@ import com.streakguard.app.widget.ContestWidgetProvider
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import androidx.lifecycle.ViewModelProvider
+import com.streakguard.app.util.runSuspendCatching
 
 class MainActivity : ComponentActivity() {
     private var openContestsFromWidget by mutableStateOf(false)
@@ -52,12 +53,12 @@ class MainActivity : ComponentActivity() {
 
         // Keep the silent midnight refresh armed (cheap, idempotent).
         lifecycleScope.launch {
-            runCatching { container.checkOrchestrator.recoverInterruptedHistoryReset() }
-            runCatching { container.alarmScheduler.scheduleMidnightRefresh() }
-            runCatching { container.platformReminderScheduler.refresh() }
-            runCatching { container.alarmScheduler.rescheduleFromSettings("app_open") }
-            runCatching { container.challengeAlarm.restore() }
-            runCatching { container.syncScheduler.schedule(container.settingsStore.syncInterval.first()) }
+            runSuspendCatching { container.checkOrchestrator.recoverInterruptedHistoryReset() }
+            runSuspendCatching { container.alarmScheduler.scheduleMidnightRefresh() }
+            runSuspendCatching { container.platformReminderScheduler.refresh() }
+            runSuspendCatching { container.alarmScheduler.rescheduleFromSettings("app_open") }
+            runSuspendCatching { container.challengeAlarm.restore() }
+            runSuspendCatching { container.syncScheduler.schedule(container.settingsStore.syncInterval.first()) }
             if (container.settingsStore.usernameAccount.first().status == com.streakguard.app.domain.UsernameStatus.PENDING) {
                 container.usernameValidationScheduler.enqueue()
             }
@@ -75,7 +76,7 @@ class MainActivity : ComponentActivity() {
                 var permissionsNeeded by remember { mutableStateOf<Boolean?>(null) }
                 LaunchedEffect(Unit) {
                     permissionsNeeded =
-                        !runCatching { container.settingsStore.permissionSetupComplete.first() }
+                        !runSuspendCatching { container.settingsStore.permissionSetupComplete.first() }
                             .getOrDefault(true)
                 }
 
@@ -125,7 +126,7 @@ class MainActivity : ComponentActivity() {
         super.onStop()
         val diagnostics = (application as StreakGuardApp).container.diagnostics
         lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-            runCatching {
+            runSuspendCatching {
                 diagnostics.critical(com.streakguard.app.diagnostics.DiagnosticEvent.RUNTIME_SNAPSHOT,
                     diagnostics.permissionFields() + mapOf("reason" to "app_background"))
             }.onFailure { com.streakguard.app.diagnostics.Diagnostics.failure("background_snapshot", it) }

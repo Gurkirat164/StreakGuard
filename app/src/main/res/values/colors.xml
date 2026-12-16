@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#061F3B</color>
+
+    <!-- Home-screen contests widget -->
+    <color name="contest_widget_surface_start">#101624</color>
+    <color name="contest_widget_surface_center">#172030</color>
+    <color name="contest_widget_surface_end">#30222B</color>
+    <color name="contest_widget_surface_outline">#34303B</color>
+    <color name="contest_widget_row">#1B2434</color>
+    <color name="contest_widget_row_outline">#30394B</color>
+    <color name="contest_widget_live_row">#30272F</color>
+    <color name="contest_widget_live_row_outline">#584039</color>
+    <color name="contest_widget_live_accent">#FF9671</color>
+    <color name="contest_widget_header_action">#E6C2B0</color>
+    <color name="contest_widget_title">#FAF5F2</color>
+    <color name="contest_widget_item_title">#F5F2F5</color>
+    <color name="contest_widget_time">#EBEEF6</color>
+    <color name="contest_widget_muted">#ADB7CA</color>
+    <color name="contest_widget_divider">#353A49</color>
+    <color name="contest_widget_chevron">#8691A7</color>
+    <color name="contest_widget_live_heading">#FFAD8D</color>
+    <color name="contest_widget_live_time">#FFAC8E</color>
+    <color name="contest_widget_tint_atcoder">#80D4C2</color>
+    <color name="contest_widget_tint_codeforces">#83B4FF</color>
+    <color name="contest_widget_tint_leetcode">#FFAD6F</color>
+    <color name="contest_widget_tint_codechef">#C9AAF3</color>
 </resources>

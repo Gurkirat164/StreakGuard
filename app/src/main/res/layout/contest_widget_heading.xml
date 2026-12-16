@@ -12,5 +12,5 @@
     android:paddingEnd="2dp"
     android:paddingBottom="7dp"
     android:textAllCaps="true"
-    android:textColor="#ADB7CA"
+    android:textColor="@color/contest_widget_muted"
     android:textSize="10sp" />
