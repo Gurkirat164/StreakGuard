@@ -16,8 +16,8 @@ android {
         applicationId = "com.streakguard.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 17
-        versionName = "0.5.0"
+        versionCode = 18
+        versionName = "0.5.1"
         testInstrumentationRunner = "com.streakguard.app.OptimizedSmokeRunner"
     }
 

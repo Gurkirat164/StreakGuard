@@ -24,3 +24,7 @@ repository cleanup, LeetCode app-opening, and permission navigation changes.
 
 The user explicitly approved `0.4.8` with `versionCode` `16` for the separate
 post-save submission-access check and Today privacy-settings warning/link.
+
+The user explicitly approved `0.5.1` with `versionCode` `18` for the Upcoming
+Contests schedule, the home-screen contests widget, and the v0.5.1 audit fixes on
+branch `v0.5.1-QOL-Changes`.

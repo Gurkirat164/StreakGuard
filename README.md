@@ -3,7 +3,7 @@
 StreakGuard is an Android app that checks LeetCode's Problem of the Day (POTD)
 and reminds you before the daily reset when it is still unsolved.
 
-Current app version **0.5.0** (`versionCode` **17**).
+Current app version **0.5.1** (`versionCode` **18**).
 
 ## How it works
 

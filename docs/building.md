@@ -11,7 +11,7 @@
 | Java/JVM target | 17 |
 | Android compile / target SDK | 37 / 37 |
 | Minimum Android SDK | 26 (Android 8.0) |
-| App version | 0.5.0 (`versionCode` 17) |
+| App version | 0.5.1 (`versionCode` 18) |
 
 Use JDK 17 and an Android Studio version compatible with the configured Android
 Gradle Plugin. Install Android SDK platform 37 and let Gradle resolve dependencies.

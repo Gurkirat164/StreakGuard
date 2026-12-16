@@ -1,7 +1,7 @@
 # Overview
 
 StreakGuard is an Android app written in Kotlin with Jetpack Compose, package
-`com.streakguard.app`. The current version is **0.5.0**, Android version code **17**.
+`com.streakguard.app`. The current version is **0.5.1**, Android version code **18**.
 
 It checks LeetCode's Problem of the Day using your public username. Three reminder
 stages default to 6, 3, and 1 hours before the **00:00 UTC** reset. A confirmed
