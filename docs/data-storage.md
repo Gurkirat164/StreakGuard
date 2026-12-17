@@ -51,7 +51,7 @@ matches the active username. Today can reuse the most recent streak across days.
 | `completed_day_<platform>_<username>` | absent | Last confirmed solved UTC day for this account; expired markers do not suppress a new day |
 | `display_timezone` | `UTC` | Settings reminder-time display zone; `DEVICE` resolves to device zone |
 | `platform_reminder_daily-potd_minutes` | `360,180,60` | Up to eight unique offsets in minutes before the UTC reset, including an empty schedule |
-| `use_24_hour_time` | `true` | 24-hour vs 12-hour clock display |
+| `use_24_hour_time` | absent | System follows Android. Explicit 24 hr stores `true`, 12 hr stores `false`. Selecting System removes the key. |
 | `alarms_enabled` | `false` | Ringing preference; Settings cannot enable it while the hard feature gate is false |
 | `battery_prompts_suppressed` | `false` | Permanently suppress automatic battery prompts; manual requests remain available |
 | `battery_request_attempted` | `false` | The system battery settings route has been opened; later visits use the single app reminder |
@@ -66,6 +66,8 @@ There is no current "confirm when done" setting. Legacy `reminder_hours` values 
 ## Contest and reset state
 
 - `contest_cache_<platform>` stores public contest schedules and their last fetch time.
+- `contest_failed_<platform>` records a failed refresh until the next successful write. Failures leave the saved schedule intact.
+- `contest_platform_filter` stores the Contests tab's selected provider keys. An absent key shows all platforms.
 - Contest enable switches and lead times are stored independently per provider, with the existing LeetCode preference keys preserved.
 - A cache generation rejects network results that started before local data was deleted. A separate pending-reset flag allows interrupted history deletion to finish on restart.
 - `platform_reminder_alarms` records scheduled contest alert identities and delivery receipts for deduplication across alarm and worker paths.

@@ -10,6 +10,9 @@ failures show one notice per continuous outage and use bounded retries.
 
 The Today screen displays cached challenge details, completion status, streak,
 and a countdown, with streak and contest cards when their reminders are enabled.
+Contests groups live and upcoming events by local date and remembers platform filters.
+The home-screen widget shows all four providers and includes a manual refresh button.
+Clock displays follow Android unless you choose 12 hr or 24 hr in Settings.
 Platforms manages the LeetCode connection toggle and separate Daily POTD,
 activity streak, and contest reminder schedules. Silent refreshes run periodically
 (15 minutes by default), on app open when enabled, and at UTC midnight. Settings

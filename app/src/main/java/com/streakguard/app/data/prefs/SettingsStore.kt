@@ -1,6 +1,11 @@
 package com.streakguard.app.data.prefs
 
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.text.format.DateFormat
+import androidx.core.content.ContextCompat
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -9,15 +14,19 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import com.streakguard.app.platform.contests.ContestPlatform
 import com.streakguard.app.domain.UsernameAccount
 import com.streakguard.app.domain.UsernameStatus
+import com.streakguard.app.platform.contests.ContestPlatform
 import com.streakguard.app.schedule.ReminderKind
 import com.streakguard.app.schedule.ReminderSchedule
+import com.streakguard.app.util.ClockMode
 import java.util.UUID
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
@@ -112,6 +121,21 @@ class SettingsStore(private val context: Context) {
         return applied
     }
 
+    private val clockKey = booleanPreferencesKey("use_24_hour_time")
+    val clockMode = context.dataStore.data.map { ClockMode.fromPreference(it[clockKey]) }.distinctUntilChanged()
+    private val systemClock = callbackFlow {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                trySend(DateFormat.is24HourFormat(context))
+            }
+        }
+        val filter = IntentFilter(Intent.ACTION_TIME_CHANGED).apply { addAction(Intent.ACTION_LOCALE_CHANGED) }
+        ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        trySend(DateFormat.is24HourFormat(context))
+        awaitClose { context.unregisterReceiver(receiver) }
+    }
+    val use24HourTime = combine(clockMode, systemClock) { mode, system -> mode.resolve(system) }.distinctUntilChanged()
+
     /** Only non-identifying values may cross into diagnostics. Never expose usernames or raw preferences. */
     val diagnosticSettings = context.dataStore.data.map { prefs ->
         mapOf<String, Any?>(
@@ -121,7 +145,7 @@ class SettingsStore(private val context: Context) {
             "sync_on_open" to (prefs[booleanPreferencesKey("sync_on_open")] ?: true),
             "sync_interval" to (prefs[intPreferencesKey("sync_interval")] ?: 15),
             "timezone" to (prefs[stringPreferencesKey("display_timezone")] ?: "UTC"),
-            "use_24_hour" to (prefs[booleanPreferencesKey("use_24_hour_time")] ?: true),
+            "use_24_hour" to (prefs[clockKey] ?: DateFormat.is24HourFormat(context)),
             "username_configured" to !prefs[stringPreferencesKey("username_leetcode")].isNullOrBlank(),
             "profile_verified" to (prefs[stringPreferencesKey("username_leetcode")]?.let {
                 it.isNotBlank() && it == prefs[stringPreferencesKey("verified_username_leetcode")]
@@ -153,7 +177,6 @@ class SettingsStore(private val context: Context) {
     val syncOnOpen = context.dataStore.data.map { it[booleanPreferencesKey("sync_on_open")] ?: true }
     val syncInterval = context.dataStore.data.map { it[intPreferencesKey("sync_interval")] ?: 15 }
     val displayTimezone = context.dataStore.data.map { it[stringPreferencesKey("display_timezone")] ?: "UTC" }
-    val use24HourTime = context.dataStore.data.map { it[booleanPreferencesKey("use_24_hour_time")] ?: true }
     private val contestPlatformFilterKey = stringSetPreferencesKey("contest_platform_filter")
 
     private fun Preferences.contestFilter(): Set<ContestPlatform> {
@@ -210,16 +233,24 @@ class SettingsStore(private val context: Context) {
     }
 
     private val cacheGenerationKey = stringPreferencesKey("contest_cache_generation")
-    internal data class ContestCache(val generation: String, val content: String?)
+    internal data class ContestCache(val generation: String, val content: String?, val failed: Boolean)
+    private fun contestFailureKey(platform: ContestPlatform) = booleanPreferencesKey("contest_failed_${platform.key}")
     internal fun contestCacheSnapshot(platform: ContestPlatform) = context.dataStore.data.map {
-        ContestCache(it[cacheGenerationKey].orEmpty(), it[stringPreferencesKey("contest_cache_${platform.key}")])
+        ContestCache(it[cacheGenerationKey].orEmpty(), it[stringPreferencesKey("contest_cache_${platform.key}")],
+            it[contestFailureKey(platform)] == true)
     }.distinctUntilChanged()
 
-    internal suspend fun setContestCache(platform: ContestPlatform, generation: String, value: String): Boolean {
+    // A failed fetch records the outage without overwriting the last good schedule.
+    internal suspend fun setContestCache(platform: ContestPlatform, generation: String, value: String?): Boolean {
         var applied = false
         context.dataStore.edit {
             if (it[cacheGenerationKey].orEmpty() == generation) {
-                it[stringPreferencesKey("contest_cache_${platform.key}")] = value
+                if (value == null) {
+                    it[contestFailureKey(platform)] = true
+                } else {
+                    it[stringPreferencesKey("contest_cache_${platform.key}")] = value
+                    it.remove(contestFailureKey(platform))
+                }
                 applied = true
             }
         }
@@ -278,7 +309,12 @@ class SettingsStore(private val context: Context) {
         if (value != "DEVICE") java.time.ZoneId.of(value)
         context.dataStore.edit { it[stringPreferencesKey("display_timezone")] = value }
     }
-    suspend fun setUse24HourTime(value: Boolean) { context.dataStore.edit { it[booleanPreferencesKey("use_24_hour_time")] = value } }
+    suspend fun setClockMode(mode: ClockMode) {
+        context.dataStore.edit { prefs ->
+            val value = mode.override24Hour
+            if (value == null) prefs.remove(clockKey) else prefs[clockKey] = value
+        }
+    }
     suspend fun setAlarmsEnabled(value: Boolean) { context.dataStore.edit { it[booleanPreferencesKey("alarms_enabled")] = value } }
     suspend fun setBatteryPromptsSuppressed(value: Boolean) {
         context.dataStore.edit { it[booleanPreferencesKey("battery_prompts_suppressed")] = value }

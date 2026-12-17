@@ -64,6 +64,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.streakguard.app.R
 import com.streakguard.app.schedule.ReminderSchedule
+import com.streakguard.app.util.ClockMode
 import com.streakguard.app.di.AppContainer
 import com.streakguard.app.ui.components.AppHeader
 import com.streakguard.app.ui.components.ApplyDialogMotion
@@ -121,6 +122,8 @@ fun SettingsScreen(
     onEditReminderSchedule: () -> Unit,
 ) {
     val context = LocalContext.current
+    val use24Hour by container.settingsStore.use24HourTime.collectAsState(
+        initial = android.text.format.DateFormat.is24HourFormat(context))
     val reminderMinutes by container.settingsStore.reminderMinutes.collectAsState(initial = ReminderSchedule.defaultMinutes)
     val dailyRemindersEnabled by container.settingsStore.remindersEnabled.collectAsState(initial = true)
     val activity = LocalActivity.current as androidx.activity.ComponentActivity
@@ -311,7 +314,7 @@ fun SettingsScreen(
                     val style = if (tier == reminderMinutes.lastIndex) 2 else tier.coerceAtMost(1)
                     val instant = now.atZone(ZoneOffset.UTC).toLocalDate().plusDays(1).atStartOfDay(ZoneOffset.UTC)
                         .minusMinutes(minutes.toLong()).toInstant()
-                    val time = com.streakguard.app.util.ClockFormat.format(instant.atZone(zone).toLocalTime(), vm.use24HourTime)
+                    val time = com.streakguard.app.util.ClockFormat.format(instant.atZone(zone).toLocalTime(), use24Hour)
                     Row(Modifier.fillMaxWidth().background(Sunken, RoundedCornerShape(8.dp))
                         .border(1.dp, SettingsInset, RoundedCornerShape(8.dp))
                         .padding(horizontal = 14.dp, vertical = 10.dp),
@@ -422,7 +425,7 @@ fun SettingsScreen(
         }
         SettingsModule("Others", R.drawable.ic_settings_tune, contentSpacing = 14.dp, headerFont = SettingsCardFont) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                TimeFormatRow(vm.use24HourTime, vm.initialized && !vm.isClearing, vm::setTimeFormat)
+                TimeFormatRow(vm.clockMode, vm.initialized && !vm.isClearing, vm::setTimeFormat)
                 SettingsActionRow("Send test notification", "Trigger instant test ping to verify", R.drawable.ic_settings_send,
                     SettingsMuted, "Test", enabled = notifGranted && vm.initialized,
                     onClick = { container.notificationHelper.sendTest(vm.hapticsEnabled) })
@@ -579,37 +582,34 @@ private fun SettingsActionRow(
 }
 
 @Composable
-private fun TimeFormatRow(use24Hour: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 70.dp)
+private fun TimeFormatRow(mode: ClockMode, enabled: Boolean, onChange: (ClockMode) -> Unit) {
+    Column(Modifier.fillMaxWidth()
         .background(Sunken, RoundedCornerShape(12.dp))
         .border(1.dp, SettingsBorder, RoundedCornerShape(12.dp)).padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.size(40.dp).background(Color(0xFF151D2E), RoundedCornerShape(12.dp))
-            .border(1.dp, SettingsBorder, RoundedCornerShape(12.dp)),
-            contentAlignment = Alignment.Center) {
-            DesignIcon(R.drawable.ic_settings_schedule, SettingsMuted, 24)
-        }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            DesignIcon(R.drawable.ic_settings_schedule, SettingsMuted, 22)
             Text("Time format", color = Color.White, fontFamily = SettingsCardFont,
-                fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1,
-                overflow = TextOverflow.Ellipsis)
-            Text("Clock display style", color = SettingsMuted, fontFamily = SettingsCardFont,
-                fontSize = 11.sp, lineHeight = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                fontSize = 14.sp, fontWeight = FontWeight.Bold)
         }
-        Row(Modifier.background(SettingsButton, RoundedCornerShape(7.dp))
+        Row(Modifier.fillMaxWidth().background(SettingsButton, RoundedCornerShape(7.dp))
             .border(1.dp, Color(0xFF263049), RoundedCornerShape(7.dp)).padding(2.dp)
             .semantics { contentDescription = "Time format" }.selectableGroup()
-            .selectionTrack(if (use24Hour) 1 else 0, 2, 0.dp, 5.dp, Color.Transparent)) {
-            listOf(false to "12 hr", true to "24 hr").forEach { (value, label) ->
-                val tint by animateColorAsState(if (use24Hour == value) SettingsThumb else SettingsMuted,
+            .selectionTrack(mode.ordinal, ClockMode.entries.size, 0.dp, 5.dp, Color.Transparent)) {
+            ClockMode.entries.forEach { value ->
+                val label = when (value) {
+                    ClockMode.SYSTEM -> "System"
+                    ClockMode.TWELVE -> "12 hr"
+                    ClockMode.TWENTY_FOUR -> "24 hr"
+                }
+                val tint by animateColorAsState(if (mode == value) SettingsThumb else SettingsMuted,
                     tween(ControlMotionMillis), label = "Clock format label")
-                Box(Modifier.size(43.dp, 22.dp)
-                    .selectable(selected = use24Hour == value, enabled = enabled,
+                Box(Modifier.weight(1f).heightIn(min = 48.dp)
+                    .selectable(selected = mode == value, enabled = enabled,
                         role = Role.RadioButton, onClick = { onChange(value) }),
                     contentAlignment = Alignment.Center) {
-                    Mono(label, tint, 10,
-                        weight = if (use24Hour == value) FontWeight.Bold else FontWeight.Normal,
+                    Mono(label, tint, 12,
+                        weight = if (mode == value) FontWeight.Bold else FontWeight.Normal,
                         family = CountdownFont)
                 }
             }

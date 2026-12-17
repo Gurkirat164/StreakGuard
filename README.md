@@ -35,14 +35,18 @@ checks disabled until a valid username is saved.
 Today shows Daily POTD and activity streak counts when activity reminders are
 on. Today shows contests starting on the current local date for platforms with contest
 reminders enabled. The Contests tab shows available schedules for LeetCode, AtCoder,
-Codeforces, and CodeChef, with times in your device timezone.
+Codeforces, and CodeChef, with times in your device timezone. Filter the list
+by platform or choose All platforms. The home-screen widget shows all four
+platforms. Tap its title to open Contests, the refresh button to check for
+updates, or a contest to open its page.
 
 ## Timezones
 
 LeetCode resets at **UTC midnight** (5:30 AM in India). Reminder offsets always
 refer to that reset. The Settings display-timezone picker defaults to UTC and
 only changes the reminder times shown there; it does not move scheduled reminders.
-The 12 hr / 24 hr selector under Others controls reminder, last-checked, and
+The time format under Others follows Android by default. Choose System,
+12 hr or 24 hr to control reminder, last-checked, and
 contest time formatting. Today shows the last check and contest starts in the
 device timezone.
 
@@ -84,7 +88,8 @@ three-ring limit are implemented but inactive; see [Features](docs/features.md).
 - `schedule/` and `receiver/` — UTC reminder tiers, workers, retries, and midnight refresh.
 - `notify/` — notification channels and the disabled ringing system.
 - `data/` — Room history, DataStore settings, and related state.
-- `ui/` — Today, Platforms, and Settings screens, native permission setup, splash, and theme.
+- `ui/` — Today, Contests, Platforms, and Settings screens, native permission setup, splash, and theme.
+- `widget/` — the home-screen contest list, refresh action, and contest links.
 - [Documentation index](docs/README.md) — features, architecture, storage, design, build, and versioning.
 
 Paths after the first bullet are relative to the same application package directory.

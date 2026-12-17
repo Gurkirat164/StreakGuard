@@ -37,11 +37,15 @@ class AppContainer(context: Context,
     }
 
     val leetCodeApi: LeetCodeApi by lazy { LeetCodeApi(okHttpClient) }
-    internal val contestRepository by lazy { ContestRepository(ContestApi(okHttpClient, leetCodeApi), settingsStore) { platform ->
-        // Redraw placed widgets from the updated cache, whichever screen or worker fetched it.
-        ContestWidgetProvider.refreshDisplay(appContext)
-        platformReminderScheduler.reconcileContests(platform)
-    } }
+    internal val contestRepository by lazy {
+        ContestRepository(
+            fetch = ContestApi(okHttpClient, leetCodeApi)::schedule,
+            readCache = settingsStore::contestCacheSnapshot,
+            writeCache = settingsStore::setContestCache,
+            onUpdated = { platform -> platformReminderScheduler.reconcileContests(platform) },
+            onFeedsChanged = { ContestWidgetProvider.refreshDisplay(appContext) },
+        )
+    }
 
     val platformRegistry: PlatformRegistry by lazy {
         PlatformRegistry(

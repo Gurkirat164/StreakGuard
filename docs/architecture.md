@@ -13,7 +13,8 @@ Source root: `app/src/main/java/com/streakguard/app/`.
 | Package | Responsibility |
 |---------|----------------|
 | `diagnostics/` | Sanitized event collection, segmented rolling storage, access policy, retention worker, and report export/delivery |
-| `ui/` | Today and Settings navigation, view models, native permission setup, splash, theme |
+| `ui/` | Today, Contests, Platforms and Settings navigation, view models, native permission setup, splash, theme |
+| `widget/` | Home-screen contest schedule, collection adapters, refresh action and contest links |
 | `domain/` | `DailyCheckOrchestrator`: checks, cache preservation, outage recovery, deletion; `UsernameManager`: profile validation and account revisions |
 | `platform/` | `StreakPlatform`, registry, LeetCode API implementation |
 | `data/local/` | Room database and check history |
@@ -93,5 +94,10 @@ Settings edits serialize through a mutex. Local deletion cancels countdown work
 and scheduled reminders, then clears preferences/history and notification/alarm
 state under the check mutex so an in-flight fetch cannot repopulate deleted data.
 Default periodic sync is re-established afterwards.
+
+Contest refreshes isolate provider failures, retain saved data and request one widget redraw per changed batch.
+The widget polls on a connected network every 30 minutes and requests a non-waking update at contest boundaries, cache expiry and local midnight.
+Android can defer these updates. The widget reads the same clock preference as the app. Clearing local data also refreshes the widget.
+Android 8–11 use a collection service. Android 12 and later receive the rows directly.
 
 The V2 time popup edits UTC clock times to the minute. `ReminderSchedule` converts them into minute offsets before reset and validates the order and retry windows. DataStore reads legacy hour offsets as minutes until the first custom save. `ClockFormat` handles 12/24-hour display independently of scheduling. The alarm switch remains disabled behind the hard feature gate; reminder workers also check the saved ringing preference before any future alarm start.

@@ -1,18 +1,29 @@
 package com.streakguard.app.platform.contests
 
 import com.streakguard.app.data.prefs.SettingsStore
+import com.streakguard.app.diagnostics.Diagnostics
+import java.io.IOException
+import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray
@@ -77,74 +88,109 @@ internal fun mergeContestSchedule(fresh: List<Contest>, cached: List<Contest>, n
         }
 }
 
-internal class ContestRepository(private val api: ContestApi, private val settings: SettingsStore,
+internal data class ContestFeed(val fetchedAt: Instant, val contests: List<Contest>) {
+    fun isFresh(now: Instant): Boolean = now >= fetchedAt && now < fetchedAt.plusSeconds(900)
+}
+
+internal data class ContestSnapshot(val feed: ContestFeed?, val failed: Boolean)
+
+// Keep active UI collectors subscribed across transient read failures.
+internal fun <T> Flow<T>.retryContestReads() = retryWhen { error, attempt ->
+    if (error !is IOException) return@retryWhen false
+    if (attempt == 0L) Diagnostics.failure("contest_read", error)
+    delay(1_000L shl attempt.coerceAtMost(5).toInt())
+    true
+}
+
+internal class ContestRepository(
+    private val fetch: suspend (ContestPlatform) -> List<Contest>?,
+    private val readCache: (ContestPlatform) -> Flow<SettingsStore.ContestCache>,
+    private val writeCache: suspend (ContestPlatform, String, String?) -> Boolean,
     private val onUpdated: suspend (ContestPlatform) -> Unit,
+    private val onFeedsChanged: () -> Unit,
+    private val clock: Clock = Clock.systemUTC(),
 ) {
     private val locks = ContestPlatform.entries.associateWith { Mutex() }
-    private val lastAttempts = mutableMapOf<ContestPlatform, Instant>()
+    private val lastAttempts = ConcurrentHashMap<ContestPlatform, Instant>()
     private val mutableStatus = MutableStateFlow(emptyMap<ContestPlatform, ContestFeedStatus>())
     val status = mutableStatus.asStateFlow()
 
-    fun contests(platform: ContestPlatform) = settings.contestCacheSnapshot(platform).map { decode(it.content)?.contests }
+    fun contests(platform: ContestPlatform) = readCache(platform).map { decode(it.content)?.contests }
 
-    fun schedules(platforms: Set<ContestPlatform>) =
+    fun snapshots(platforms: Set<ContestPlatform>): Flow<Map<ContestPlatform, ContestSnapshot>> =
         if (platforms.isEmpty()) flowOf(emptyMap())
-        else combine(platforms.map { platform -> contests(platform).map { platform to it } }) { it.toMap() }
+        else combine(platforms.map { platform ->
+            readCache(platform).map { platform to ContestSnapshot(decode(it.content), it.failed) }
+        }) { it.toMap() }
 
-    /**
-     * Fetches [platform]'s schedule when the cache is stale. Storage and parsing failures are logged and
-     * reported as an unavailable feed, so callers only need to handle cancellation.
-     */
-    suspend fun refresh(platform: ContestPlatform, force: Boolean = false): List<Contest>? = try {
-        refreshLocked(platform, force)
-    } catch (error: CancellationException) {
-        throw error
-    } catch (error: Exception) {
-        com.streakguard.app.diagnostics.Diagnostics.failure("contest_refresh", error)
-        setStatus(platform, ContestFeedStatus.UNAVAILABLE)
-        null
+    fun schedules(platforms: Set<ContestPlatform>) = snapshots(platforms)
+        .map { feeds -> feeds.mapValues { it.value.feed?.contests } }
+        .retryContestReads()
+
+    // Publish once even if the screen closes after only some providers have saved their results.
+    suspend fun refresh(
+        platforms: Set<ContestPlatform>,
+        force: Boolean = false,
+        notifyWidget: Boolean = true,
+    ): Set<ContestPlatform> {
+        val changed = AtomicBoolean()
+        try {
+            return supervisorScope {
+                platforms.map { platform ->
+                    async {
+                        locks.getValue(platform).withLock {
+                            try {
+                                if (refreshLocked(platform, force, changed)) platform else null
+                            } catch (error: CancellationException) {
+                                throw error
+                            } catch (error: Exception) {
+                                Diagnostics.failure("contest_refresh_${platform.key}", error)
+                                setStatus(platform, ContestFeedStatus.UNAVAILABLE)
+                                changed.set(true)
+                                null
+                            }
+                        }
+                    }
+                }.awaitAll().filterNotNull().toSet()
+            }
+        } finally {
+            if (notifyWidget && changed.get()) onFeedsChanged()
+        }
     }
 
-    private suspend fun refreshLocked(platform: ContestPlatform, force: Boolean): List<Contest>? =
-        locks.getValue(platform).withLock {
-            val now = Instant.now()
-            val snapshot = settings.contestCacheSnapshot(platform).first()
-            val cached = decode(snapshot.content)
-            val previousStatus = status.value[platform]
-            val lastAttempt = synchronized(lastAttempts) { lastAttempts[platform] }
-            // Codeforces limits calls to one per two seconds.
-            if (lastAttempt != null && now.isBefore(lastAttempt.plusSeconds(2))) {
-                return@withLock cached?.contests?.takeIf { previousStatus == ContestFeedStatus.READY }
+    private suspend fun refreshLocked(platform: ContestPlatform, force: Boolean, changed: AtomicBoolean): Boolean {
+        val now = clock.instant()
+        val snapshot = readCache(platform).first()
+        val cached = decode(snapshot.content)
+        val previousStatus = status.value[platform]
+        val lastAttempt = lastAttempts[platform]
+        // Codeforces limits calls to one per two seconds. Ignore clock adjustments backwards.
+        if (lastAttempt != null && now >= lastAttempt && now < lastAttempt.plusSeconds(2)) {
+            return cached != null && !snapshot.failed && previousStatus == ContestFeedStatus.READY
+        }
+        val unavailable = snapshot.failed || previousStatus == ContestFeedStatus.UNAVAILABLE
+        if (!force && !unavailable && cached?.isFresh(now) == true) {
+            setStatus(platform, ContestFeedStatus.READY)
+            return reconcile(platform)
+        }
+        lastAttempts[platform] = now
+        setStatus(platform, if (unavailable) ContestFeedStatus.UNAVAILABLE else ContestFeedStatus.LOADING)
+        try {
+            val fresh = fetch(platform)
+            val fetchedAt = clock.instant()
+            val content = fresh?.let {
+                encode(ContestFeed(fetchedAt, mergeContestSchedule(it, cached?.contests.orEmpty(), fetchedAt)))
             }
-            if (!force && previousStatus != ContestFeedStatus.UNAVAILABLE &&
-                cached != null && now.isBefore(cached.fetchedAt.plusSeconds(900))) {
-                setStatus(platform, ContestFeedStatus.READY)
-                if (!reconcile(platform)) return@withLock null
-                return@withLock cached.contests
-            }
-            synchronized(lastAttempts) { lastAttempts[platform] = now }
-            // Keep cached entries marked as saved until the provider recovers.
-            if (previousStatus != ContestFeedStatus.UNAVAILABLE) setStatus(platform, ContestFeedStatus.LOADING)
-            try {
-                val fresh = api.schedule(platform)
-                if (fresh == null) {
-                    setStatus(platform, ContestFeedStatus.UNAVAILABLE)
-                    return@withLock null
-                }
-                val fetchedAt = Instant.now()
-                val contests = mergeContestSchedule(fresh, cached?.contests.orEmpty(), fetchedAt)
-                if (!settings.setContestCache(platform, snapshot.generation, encode(Feed(fetchedAt, contests)))) {
-                    return@withLock null
-                }
-                setStatus(platform, ContestFeedStatus.READY)
-                if (!reconcile(platform)) return@withLock null
-                contests
-            } finally {
-                if (status.value[platform] == ContestFeedStatus.LOADING) {
-                    setStatus(platform, previousStatus ?: ContestFeedStatus.UNAVAILABLE)
-                }
+            if (!writeCache(platform, snapshot.generation, content)) return false
+            changed.set(true)
+            setStatus(platform, if (fresh == null) ContestFeedStatus.UNAVAILABLE else ContestFeedStatus.READY)
+            return fresh != null && reconcile(platform)
+        } finally {
+            if (status.value[platform] == ContestFeedStatus.LOADING) {
+                setStatus(platform, previousStatus ?: ContestFeedStatus.UNAVAILABLE)
             }
         }
+    }
 
     private suspend fun reconcile(platform: ContestPlatform): Boolean = try {
         onUpdated(platform)
@@ -152,7 +198,7 @@ internal class ContestRepository(private val api: ContestApi, private val settin
     } catch (error: CancellationException) {
         throw error
     } catch (error: Exception) {
-        com.streakguard.app.diagnostics.Diagnostics.failure("contest_schedule", error)
+        Diagnostics.failure("contest_schedule", error)
         false
     }
 
@@ -160,16 +206,14 @@ internal class ContestRepository(private val api: ContestApi, private val settin
         mutableStatus.update { it + (platform to next) }
     }
 
-    private data class Feed(val fetchedAt: Instant, val contests: List<Contest>)
-
-    private fun encode(feed: Feed): String = JSONObject()
+    private fun encode(feed: ContestFeed): String = JSONObject()
         .put("fetchedAt", feed.fetchedAt.epochSecond)
         .put("contests", JSONArray(feed.contests.map {
             JSONObject().put("id", it.id).put("title", it.title).put("start", it.start.epochSecond)
                 .put("duration", it.duration?.seconds)
         })).toString()
 
-    private fun decode(raw: String?): Feed? = raw?.let {
+    private fun decode(raw: String?): ContestFeed? = raw?.let {
         runCatching {
             val data = JSONObject(it)
             val rows = data.getJSONArray("contests")
@@ -182,7 +226,7 @@ internal class ContestRepository(private val api: ContestApi, private val settin
                     row.optLong("duration").takeIf { value -> value > 0 }?.let(Duration::ofSeconds),
                 )
             }
-            Feed(Instant.ofEpochSecond(data.getLong("fetchedAt")), contests)
+            ContestFeed(Instant.ofEpochSecond(data.getLong("fetchedAt")), contests)
         }.getOrNull()
     }
 }

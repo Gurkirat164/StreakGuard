@@ -104,7 +104,8 @@ fun HomeScreen(
     val settings = container.settingsStore
     val leetCodeEnabled by remember(settings) { settings.enabled("leetcode") }.collectAsStateWithLifecycle(initialValue = null)
     val contestPlatforms by remember(settings) { settings.todayContestPlatforms }.collectAsStateWithLifecycle(initialValue = null)
-    val use24Hour by settings.use24HourTime.collectAsStateWithLifecycle(initialValue = true)
+    val use24Hour by settings.use24HourTime.collectAsStateWithLifecycle(
+        initialValue = android.text.format.DateFormat.is24HourFormat(container.appContext()))
     val enabled = contestPlatforms.orEmpty()
     val repository = container.contestRepository
     val schedules by remember(repository, enabled) { repository.schedules(enabled) }.collectAsStateWithLifecycle(initialValue = emptyMap())

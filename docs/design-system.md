@@ -44,7 +44,8 @@ captions, buttons and timers via `JetBrainsMonoFontFamily`.
 - **Status banner** — platform card: icon tile, name + status pill
   (SOLVED = secondary, PENDING = tertiary, UNKNOWN = muted), mono inspection
   line, SOLVE NOW button (primary), "day closes in" live countdown strip.
-- **Bottom nav** — Today / Platforms / Settings.
+- **Bottom nav** — Today / Contests / Platforms / Settings.
+- **Contests widget** — fixed title, schedule timestamp and refresh action above a scrollable list. Live rows use a warm background and show the end date when the contest continues past midnight.
 
 ## Today cards
 
@@ -77,7 +78,7 @@ a conditional Permissions block, and Others. The permission block lists only
 missing notification/exact-alarm access and battery exemption. Each granted row
 disappears; the module hides when all three are granted. The reminder timezone selector remains
 inside Streak Reminders, and reminder times keep time and timezone on one line.
-Alarm Settings has a bold outlined clock icon, OFF badge, disabled ringing toggle, and availability note. A compact 12 hr / 24 hr segmented control is first under Others, with the same 40 dp icon tile and text alignment as adjacent action rows. Reminder clock values are bold in their tier colors; timezone suffixes stay regular in `#94A3B8`.
+Alarm Settings has a bold outlined clock icon, OFF badge, disabled ringing toggle, and availability note. The first control under Others offers System, 12 hr and 24 hr in equal-width segments with 48 dp touch targets. Reminder clock values are bold in their tier colors. Timezone suffixes stay regular in `#94A3B8`.
 
 The custom notification-time popup shares the Streak Reminders icon, 16 dp card corners, dark inset rows, and monospaced bold time values. Cancel and Save have equal widths and 36 dp visible heights. It opens native time pickers. The shared screen background extends through the version/privacy footer. A separate timezone block remains pending; see [TODO.md](../TODO.md).
 

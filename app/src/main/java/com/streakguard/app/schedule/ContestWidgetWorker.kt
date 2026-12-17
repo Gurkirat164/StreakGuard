@@ -12,13 +12,13 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.streakguard.app.StreakGuardApp
+import com.streakguard.app.diagnostics.Diagnostics
 import com.streakguard.app.widget.ContestWidgetProvider
 import com.streakguard.app.widget.contestWidgetSchedule
 import com.streakguard.app.widget.publish
 import com.streakguard.app.widget.widgetContestPlatforms
+import java.io.IOException
 import java.util.concurrent.TimeUnit
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -28,14 +28,16 @@ class ContestWidgetWorker(context: Context, params: WorkerParameters) : Coroutin
     override suspend fun doWork(): Result {
         if (ContestWidgetProvider.widgetIds(applicationContext).isEmpty()) return Result.success()
         if (inputData.getBoolean(FETCH, false)) {
-            coroutineScope {
-                widgetContestPlatforms.forEach { platform ->
-                    launch { container.contestRepository.refresh(platform) }
-                }
-            }
+            container.contestRepository.refresh(widgetContestPlatforms,
+                force = inputData.getBoolean(FORCE, false), notifyWidget = false)
         }
-        updateWidget(loading = inputData.getBoolean(INITIAL_DISPLAY, false))
-        return Result.success()
+        return try {
+            updateWidget(loading = inputData.getBoolean(INITIAL_DISPLAY, false))
+            Result.success()
+        } catch (error: IOException) {
+            Diagnostics.failure("contest_widget_read", error)
+            if (runAttemptCount < 3) Result.retry() else Result.failure()
+        }
     }
 
     private suspend fun updateWidget(loading: Boolean = false) = updateMutex.withLock {
@@ -51,12 +53,13 @@ class ContestWidgetWorker(context: Context, params: WorkerParameters) : Coroutin
         private const val FIRST_LOAD_WORK = "contest_widget_initial_load"
         private const val DISPLAY_WORK = "contest_widget_display"
         private const val FETCH = "fetch"
+        private const val FORCE = "force"
         private const val INITIAL_DISPLAY = "initial_display"
         private val updateMutex = Mutex()
+        private val online = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 
         internal fun start(context: Context) {
             val work = WorkManager.getInstance(context)
-            val online = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
             // Draw the saved schedule now; fetches wait for a connection instead of reporting feeds as unavailable.
             refreshDisplay(context, initial = true)
             work.enqueueUniquePeriodicWork(PERIODIC_WORK, ExistingPeriodicWorkPolicy.KEEP,
@@ -64,10 +67,16 @@ class ContestWidgetWorker(context: Context, params: WorkerParameters) : Coroutin
                     .setInitialDelay(30, TimeUnit.MINUTES)
                     .setConstraints(online)
                     .setInputData(workDataOf(FETCH to true)).build())
-            work.enqueueUniqueWork(FIRST_LOAD_WORK, ExistingWorkPolicy.KEEP,
+            fetch(context, force = false)
+        }
+
+        internal fun fetch(context: Context, force: Boolean) {
+            WorkManager.getInstance(context).enqueueUniqueWork(FIRST_LOAD_WORK,
+                if (force) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP,
                 OneTimeWorkRequestBuilder<ContestWidgetWorker>()
-                    .setConstraints(online)
-                    .setInputData(workDataOf(FETCH to true)).build())
+                    // A user refresh runs now so an offline device shows the saved schedule instead of waiting.
+                    .apply { if (!force) setConstraints(online) }
+                    .setInputData(workDataOf(FETCH to true, FORCE to force)).build())
         }
 
         internal fun refreshDisplay(context: Context, initial: Boolean = false) {

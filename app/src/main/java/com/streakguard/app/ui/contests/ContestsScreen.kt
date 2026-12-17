@@ -39,6 +39,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -61,6 +62,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
@@ -99,7 +101,8 @@ internal fun ContestsScreen(container: AppContainer) {
     val model: ContestsViewModel = viewModel(factory = remember(container) { ContestsViewModel.Factory(container) })
     val statuses by model.statuses.collectAsStateWithLifecycle()
     val schedules by model.schedules.collectAsStateWithLifecycle()
-    val use24Hour by model.use24Hour.collectAsStateWithLifecycle(initialValue = true)
+    val use24Hour by model.use24Hour.collectAsStateWithLifecycle(
+        initialValue = android.text.format.DateFormat.is24HourFormat(LocalContext.current))
     val filters by model.filters.collectAsStateWithLifecycle()
     val refreshing by model.refreshing.collectAsStateWithLifecycle()
     val now by rememberContestClock(schedules)
@@ -125,7 +128,9 @@ internal fun ContestsScreen(container: AppContainer) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     fun selectFilter(platform: ContestPlatform?) = model.selectFilter(platform)
 
-    LaunchedEffect(model, today) { model.refresh(force = false) }
+    key(today) {
+        LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { model.refresh(force = false) }
+    }
     LaunchedEffect(model, lifecycle, context, saveError) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             model.filterSaveFailed.collect { Toast.makeText(context, saveError, Toast.LENGTH_SHORT).show() }
@@ -176,7 +181,7 @@ internal fun ContestsScreen(container: AppContainer) {
                 item(key = "empty") {
                     SectionHeading(stringResource(R.string.contest_upcoming))
                     val message = when {
-                        allUnavailable && platforms.none { schedules[it] != null } ->
+                        allUnavailable ->
                             stringResource(R.string.contest_upcoming_unavailable)
                         selected.size == 1 ->
                             stringResource(R.string.contest_no_upcoming_platform, selected.first().displayName)

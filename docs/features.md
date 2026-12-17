@@ -95,10 +95,12 @@ No automatic report upload is configured. See [Debug diagnostics](diagnostics.md
   POTD and Activity counts side by side. When contest reminders are enabled,
   Today lists every contest starting on the current local date for enabled contest
   platforms, and labels unavailable feeds without hiding available contests.
+- **Contests** groups live and upcoming events by local date. Platform filters persist across visits. Returning to the tab refreshes feeds older than 15 minutes and retries unavailable feeds.
+- **Home-screen widget** shows all providers. The header opens Contests, the refresh button checks the feeds, and each row opens a contest page. The timestamp reflects the oldest available feed. A failed or hour-old feed marks the schedule as saved. Android may delay background updates.
 - **Platforms:** enable LeetCode and configure separate schedules for Daily POTD,
   activity streak, and contest reminders.
 - **Settings:** LeetCode username and public-profile connection test; daily reminder
-  enable switch and schedule shortcut; display-timezone selector; haptics; Alarm Settings; compact 12 hr / 24 hr selector first under Others; sync interval
+  enable switch and schedule shortcut, display-timezone selector, haptics, Alarm Settings, System / 12 hr / 24 hr selector first under Others, sync interval
   and sync-on-open toggle; actions for missing notification/exact-alarm access
   and battery exemption (the Permissions module hides when all are granted);
   test notification; local-data deletion; version and privacy link.
@@ -117,8 +119,9 @@ No automatic report upload is configured. See [Debug diagnostics](diagnostics.md
 Settings displays reminder times in the selected zone (UTC by default). Today
 shows the last check and each contest's calendar date, weekday, and start time
 in the device timezone. Daily and activity reminder offsets, the LeetCode reset,
-and platform-day keys remain anchored to UTC. The 12 hr / 24 hr preference
-(default 24 hr) controls reminder times, last-checked times, and contest start times.
+and platform-day keys remain anchored to UTC. The default System option follows
+Android's clock format. A 12 hr or 24 hr override applies to reminders, last-checked
+times, contest times, and the widget. Existing overrides survive upgrades.
 
 ## Implemented but disabled: ringing alarms
 

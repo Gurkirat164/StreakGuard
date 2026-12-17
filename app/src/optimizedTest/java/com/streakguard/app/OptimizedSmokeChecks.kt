@@ -12,6 +12,15 @@ import com.streakguard.app.platform.PlatformRegistry
 import com.streakguard.app.platform.StreakPlatform
 import com.streakguard.app.schedule.StatusSyncWorker
 import com.streakguard.app.util.TimeUtils
+import com.streakguard.app.util.ClockMode
+import com.streakguard.app.platform.contests.Contest
+import com.streakguard.app.platform.contests.ContestPlatform
+import com.streakguard.app.platform.contests.ScheduledContest
+import com.streakguard.app.widget.ContestWidgetRow
+import com.streakguard.app.widget.contestWidgetSchedule
+import com.streakguard.app.widget.views
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import java.time.LocalDate
@@ -30,6 +39,22 @@ object OptimizedSmokeChecks {
                 val c = app.container
                 val settings = c.settingsStore
                 c.checkOrchestrator.clearUserData()
+                check(settings.clockMode.first() == ClockMode.SYSTEM)
+                for (mode in listOf(ClockMode.TWELVE, ClockMode.TWENTY_FOUR, ClockMode.SYSTEM)) {
+                    settings.setClockMode(mode)
+                    check(settings.clockMode.first() == mode)
+                    check(settings.use24HourTime.first() == mode.resolve(android.text.format.DateFormat.is24HourFormat(context)))
+                }
+                val platform = ContestPlatform.LEETCODE
+                val generation = settings.contestCacheSnapshot(platform).first().generation
+                check(settings.setContestCache(platform, generation, """{"fetchedAt":1,"contests":[]}"""))
+                check(settings.setContestCache(platform, generation, null))
+                val saved = settings.contestCacheSnapshot(platform).first()
+                check(saved.failed && saved.content != null)
+                c.checkOrchestrator.clearUserData()
+                check(!settings.setContestCache(platform, generation, saved.content))
+                check(c.contestWidgetSchedule().rows.isEmpty())
+                checkWidgetRecycling(context)
                 settings.setUsername("leetcode", "smoke-alice")
                 val fake = FakePlatform()
                 fun checker() = DailyCheckOrchestrator(PlatformRegistry(listOf(fake)), settings,
@@ -85,7 +110,22 @@ object OptimizedSmokeChecks {
                 fake.solved = true
                 checker().runCheck(manual = false)
             }
-        return "PASS: optimized Room, persisted completion, no-fetch solved refresh, account change, UTC rollover, retry/poll cancellation, reflective worker startup, stale delivery guard."
+        return "PASS: clock modes, contest cache reset, widget recycling, optimized Room, persisted completion, no-fetch solved refresh, account change, UTC rollover, retry/poll cancellation, reflective worker startup, stale delivery guard."
+    }
+
+    private suspend fun checkWidgetRecycling(context: Context) = withContext(Dispatchers.Main) {
+        val contest = ScheduledContest(ContestPlatform.LEETCODE, Contest("round", "Round", Instant.now(), null))
+        val live = ContestWidgetRow.Entry(contest, "Ends at", "16:00", true)
+        val next = live.copy(day = "Today", time = "18:00", live = false)
+        val parent = android.widget.FrameLayout(context)
+        val row = live.views(context).apply(context, parent)
+        val time = row.findViewById<android.widget.TextView>(R.id.contest_widget_item_time)
+        check(time.currentTextColor == 0xFFFFAC8E.toInt())
+        next.views(context).reapply(context, row)
+        check(time.currentTextColor == 0xFFEBEEF6.toInt() && time.text.toString() == next.time)
+        val heading = ContestWidgetRow.Heading(R.string.contest_live_now, true).views(context).apply(context, parent)
+        ContestWidgetRow.Heading(R.string.contest_widget_up_next).views(context).reapply(context, heading)
+        check((heading as android.widget.TextView).currentTextColor == 0xFFADB7CA.toInt())
     }
     @JvmStatic fun verifyRestart(context: Context): String = runBlocking {
         val c = (context.applicationContext as StreakGuardApp).container

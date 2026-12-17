@@ -35,5 +35,7 @@
     <string name="contest_widget_description">Browse live and upcoming coding contests from your home screen.</string>
     <string name="contest_widget_up_next">Up next</string>
     <string name="contest_widget_ends_at">Ends at</string>
-    <string name="contest_widget_open_contests">Open StreakGuard Contests</string>
+    <string name="contest_widget_updated">Updated %1$s</string>
+    <string name="contest_widget_saved">Saved · %1$s</string>
+    <string name="contest_widget_ends_date">Ends %1$s</string>
 </resources>

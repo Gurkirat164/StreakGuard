@@ -59,11 +59,7 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
         refreshingPlatforms = platforms
         if (platforms.isEmpty()) return
         contestRefresh = viewModelScope.launch {
-            platforms.forEach { platform ->
-                launch {
-                    container.contestRepository.refresh(platform, force)
-                }
-            }
+            container.contestRepository.refresh(platforms, force)
         }
     }
 

@@ -226,8 +226,8 @@ class PlatformReminderRefreshWorker(context: Context, params: WorkerParameters) 
         val container = (applicationContext as StreakGuardApp).container
         if (platform !in container.settingsStore.todayContestPlatforms.first() ||
             container.settingsStore.contestReminderMinutes(platform).first().isEmpty()) return Result.success()
-        val fetched = container.contestRepository.refresh(platform)
-        return if (fetched == null && runAttemptCount < 3) Result.retry() else Result.success()
+        val refreshed = container.contestRepository.refresh(setOf(platform))
+        return if (platform !in refreshed && runAttemptCount < 3) Result.retry() else Result.success()
     }
 }
 

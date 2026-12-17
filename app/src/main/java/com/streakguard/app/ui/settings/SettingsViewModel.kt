@@ -11,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import com.streakguard.app.di.AppContainer
 import com.streakguard.app.schedule.ReminderSchedule
 import com.streakguard.app.widget.ContestWidgetProvider
+import com.streakguard.app.util.ClockMode
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
@@ -39,7 +40,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         private set
     var reminderMinutes by mutableStateOf(ReminderSchedule.defaultMinutes)
         private set
-    var use24HourTime by mutableStateOf(true)
+    var clockMode by mutableStateOf(ClockMode.SYSTEM)
         private set
     var alarmsEnabled by mutableStateOf(false)
         private set
@@ -91,7 +92,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         hapticsEnabled = store.hapticsEnabled.first()
         syncOnOpen = store.syncOnOpen.first()
         syncInterval = store.syncInterval.first()
-        use24HourTime = store.use24HourTime.first()
+        clockMode = store.clockMode.first()
         alarmsEnabled = store.alarmsEnabled.first()
         displayTimezone = store.displayTimezone.first()
     }
@@ -148,9 +149,9 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
     fun setHaptics(value: Boolean) = edit {
         container.settingsStore.setHapticsEnabled(value); hapticsEnabled = value
     }
-    fun setTimeFormat(value: Boolean) = edit {
-        container.settingsStore.setUse24HourTime(value)
-        use24HourTime = value
+    fun setTimeFormat(value: ClockMode) = edit {
+        container.settingsStore.setClockMode(value)
+        clockMode = value
         ContestWidgetProvider.refreshDisplay(container.appContext())
     }
     fun setAlarms(value: Boolean) = edit {
@@ -180,6 +181,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                     container.usernameValidationScheduler.cancel()
                     container.alarmScheduler.cancel()
                     container.checkOrchestrator.clearUserData()
+                    ContestWidgetProvider.refreshDisplay(container.appContext())
                     container.platformReminderScheduler.refresh()
                     container.diagnostics.clear()
                     loadSettings()
