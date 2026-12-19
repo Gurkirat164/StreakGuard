@@ -96,7 +96,7 @@ No automatic report upload is configured. See [Debug diagnostics](diagnostics.md
   Today lists every contest starting on the current local date for enabled contest
   platforms, and labels unavailable feeds without hiding available contests.
 - **Contests** groups live and upcoming events by local date. Platform filters persist across visits. Returning to the tab refreshes feeds older than 15 minutes and retries unavailable feeds.
-- **Home-screen widget** shows all providers. The header opens Contests, the refresh button checks the feeds, and each row opens a contest page. The timestamp reflects the oldest available feed. A failed or hour-old feed marks the schedule as saved. Android may delay background updates.
+- **Home-screen widget** shows all providers. The header opens Contests, the refresh button checks the feeds (it ripples on tap and shows a spinner with "Refreshing…" until the check finishes), and each row opens a contest page. The timestamp reflects the oldest available feed. A failed or hour-old feed marks the schedule as saved. Android may delay background updates.
 - **Platforms:** enable LeetCode and configure separate schedules for Daily POTD,
   activity streak, and contest reminders.
 - **Settings:** LeetCode username and public-profile connection test; daily reminder

@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.view.View
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 import androidx.core.net.toUri
@@ -171,8 +172,24 @@ internal fun ContestWidgetRow.views(context: Context): RemoteViews = when (this)
     }
 }
 
+/** Swaps the refresh button for a spinner; the button stays hidden so a refresh cannot be queued twice. */
+private fun RemoteViews.showRefreshState(context: Context, refreshing: Boolean, subtitle: String) {
+    setViewVisibility(R.id.contest_widget_refresh, if (refreshing) View.GONE else View.VISIBLE)
+    setViewVisibility(R.id.contest_widget_refreshing, if (refreshing) View.VISIBLE else View.GONE)
+    setTextViewText(R.id.contest_widget_status,
+        if (refreshing) context.getString(R.string.contest_widget_refreshing) else subtitle)
+}
+
+/** Acknowledges a refresh tap at once, before WorkManager starts the fetch. */
+internal fun showWidgetRefreshing(context: Context, ids: IntArray) {
+    val views = RemoteViews(context.packageName, R.layout.contest_widget).apply {
+        showRefreshState(context, refreshing = true, subtitle = "")
+    }
+    AppWidgetManager.getInstance(context).partiallyUpdateAppWidget(ids, views)
+}
+
 @Suppress("DEPRECATION") // The service adapter is required on API 26–30.
-internal fun ContestWidgetSchedule.publish(context: Context, ids: IntArray) {
+internal fun ContestWidgetSchedule.publish(context: Context, ids: IntArray, refreshing: Boolean) {
     val manager = AppWidgetManager.getInstance(context)
     val header = PendingIntent.getActivity(context, 0,
         Intent(context, MainActivity::class.java).setAction(ContestWidgetProvider.ACTION_OPEN_CONTESTS)
@@ -186,7 +203,7 @@ internal fun ContestWidgetSchedule.publish(context: Context, ids: IntArray) {
     val views = RemoteViews(context.packageName, R.layout.contest_widget).apply {
         setOnClickPendingIntent(R.id.contest_widget_header, header)
         setOnClickPendingIntent(R.id.contest_widget_refresh, refresh)
-        setTextViewText(R.id.contest_widget_status, subtitle)
+        showRefreshState(context, refreshing, subtitle)
         setTextViewText(R.id.contest_widget_empty, context.getText(emptyMessage))
         setEmptyView(R.id.contest_widget_list, R.id.contest_widget_empty)
         setPendingIntentTemplate(R.id.contest_widget_list, rowTemplate)

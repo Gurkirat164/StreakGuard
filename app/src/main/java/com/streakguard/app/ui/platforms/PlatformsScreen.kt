@@ -87,10 +87,8 @@ internal fun PlatformsScreen(
 ) {
     val enabled by vm.enabled.collectAsState()
     val reminderSwitches by vm.reminderSwitches.collectAsState()
-    val saving by vm.saving.collectAsState()
     val error by vm.error.collectAsState()
     val platformEnabled = enabled == true
-    val controlsEnabled = platformEnabled && !saving
     val activation = animateFloatAsState(
         if (platformEnabled) 1f else 0f, tween(ControlMotionMillis), label = "LeetCode card",
     )
@@ -111,7 +109,7 @@ internal fun PlatformsScreen(
             Modifier.fillMaxWidth().platformCardSurface(platformEnabled, activation)
                 .padding(start = 12.dp, end = 12.dp, bottom = 18.dp),
         ) {
-            LeetCodeHeader(platformEnabled, enabled != null, saving, vm::setPlatformEnabled)
+            LeetCodeHeader(platformEnabled, enabled != null, vm::setPlatformEnabled)
             HorizontalDivider(
                 Modifier.padding(horizontal = 4.dp),
                 color = if (platformEnabled) Color(0xFF454051) else Color(0xFF313B4E),
@@ -133,7 +131,7 @@ internal fun PlatformsScreen(
                         summary = reminderSummary(kind, minutes, platformEnabled),
                         checked = platformEnabled && reminderSwitches[kind] == true,
                         platformEnabled = platformEnabled,
-                        settingsEnabled = controlsEnabled,
+                        settingsEnabled = platformEnabled,
                         switchAvailable = platformEnabled && kind in reminderSwitches,
                         onOpenSettings = { openReminder(kind) },
                         onCheckedChange = { vm.setReminderEnabled(kind, it) },
@@ -168,7 +166,7 @@ internal fun PlatformsScreen(
         }
         ContestPlatform.entries.filter { it != ContestPlatform.LEETCODE }.forEach { platform ->
             Spacer(Modifier.height(12.dp))
-            ContestPlatformSettingsCard(vm, platform, saving) { openContestReminder(platform) }
+            ContestPlatformSettingsCard(vm, platform) { openContestReminder(platform) }
         }
         Spacer(Modifier.height(16.dp))
     }
@@ -178,7 +176,6 @@ internal fun PlatformsScreen(
 private fun ContestPlatformSettingsCard(
     vm: PlatformsViewModel,
     platform: ContestPlatform,
-    saving: Boolean,
     openSettings: () -> Unit,
 ) {
     val kind = ReminderKind.CONTESTS
@@ -210,20 +207,20 @@ private fun ContestPlatformSettingsCard(
         }
         ReminderSettingsButton(
             label = "$controlLabel settings",
-            enabled = minutes != null && !saving,
+            enabled = minutes != null,
             platformEnabled = true,
             onClick = openSettings,
         )
         PlatformSwitch(
             label = controlLabel, checked = enabled == true, available = enabled != null,
-            enabled = enabled != null && !saving, width = 42.dp, height = 23.dp,
+            enabled = enabled != null, width = 42.dp, height = 23.dp,
             onCheckedChange = { vm.setContestRemindersEnabled(platform, it) },
         )
     }
 }
 
 @Composable
-private fun LeetCodeHeader(checked: Boolean, available: Boolean, saving: Boolean, onCheckedChange: (Boolean) -> Unit) {
+private fun LeetCodeHeader(checked: Boolean, available: Boolean, onCheckedChange: (Boolean) -> Unit) {
     val shape = RoundedCornerShape(13.dp)
     val tile = Modifier.size(46.dp)
     val background = if (checked) tile.background(CoralTile, shape) else tile.background(Color(0xFF253044), shape)
@@ -253,7 +250,7 @@ private fun LeetCodeHeader(checked: Boolean, available: Boolean, saving: Boolean
                 fontSize = 12.sp, lineHeight = 16.sp,
             )
         }
-        PlatformSwitch("LeetCode", checked, available, available && !saving, 49.dp, 27.dp, onCheckedChange)
+        PlatformSwitch("LeetCode", checked, available, available, 49.dp, 27.dp, onCheckedChange)
     }
 }
 

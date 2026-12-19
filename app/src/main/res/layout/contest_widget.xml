@@ -56,14 +56,30 @@
                 android:textSize="12sp" />
         </LinearLayout>
 
-        <ImageView
-            android:id="@+id/contest_widget_refresh"
+        <FrameLayout
             android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:contentDescription="@string/contest_refresh"
-            android:padding="14dp"
-            android:src="@drawable/ic_refresh"
-            android:tint="@color/contest_widget_header_action" />
+            android:layout_height="48dp">
+
+            <ImageView
+                android:id="@+id/contest_widget_refresh"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/contest_widget_action_ripple"
+                android:contentDescription="@string/contest_refresh"
+                android:padding="14dp"
+                android:src="@drawable/ic_refresh"
+                android:tint="@color/contest_widget_header_action" />
+
+            <ProgressBar
+                android:id="@+id/contest_widget_refreshing"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="center"
+                android:contentDescription="@string/contest_widget_refreshing"
+                android:indeterminate="true"
+                android:indeterminateTint="@color/contest_widget_header_action"
+                android:visibility="gone" />
+        </FrameLayout>
     </LinearLayout>
 
     <TextView

@@ -33,8 +33,8 @@ class ContestWidgetProvider : AppWidgetProvider() {
         when (intent.action) {
             ACTION_BOUNDARY, Intent.ACTION_LOCALE_CHANGED -> refreshDisplay(context)
             ACTION_REFRESH -> {
-                // Advance local start/end labels immediately, even if a provider is slow.
-                refreshDisplay(context)
+                val ids = widgetIds(context)
+                if (ids.isNotEmpty()) showWidgetRefreshing(context, ids)
                 ContestWidgetWorker.fetch(context, force = true)
             }
             else -> super.onReceive(context, intent)

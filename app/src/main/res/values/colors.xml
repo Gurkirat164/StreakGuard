@@ -13,6 +13,7 @@
     <color name="contest_widget_live_row_outline">#584039</color>
     <color name="contest_widget_live_accent">#FF9671</color>
     <color name="contest_widget_header_action">#E6C2B0</color>
+    <color name="contest_widget_action_ripple">#40FF9671</color>
     <color name="contest_widget_title">#FAF5F2</color>
     <color name="contest_widget_item_title">#F5F2F5</color>
     <color name="contest_widget_time">#EBEEF6</color>
